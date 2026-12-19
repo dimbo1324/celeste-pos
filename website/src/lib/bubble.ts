@@ -67,7 +67,7 @@ function around(w: number, h: number, side: Side, out: number, power: number) {
     );
     const [p, q] = [points[i - 1] as Point, points[i] as Point];
     const [from, to] = [lengths[i - 1] as number, lengths[i] as number];
-    const k = to > from ? (s - from) / (to - from) : 0;
+    const k = (s - from) / (to - from);
     return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
   };
   return { length, walk };
@@ -136,7 +136,7 @@ export function ink(
       // The spike that points at the speaker is the longest.
       if (i === 0) points.push(tip);
       else {
-        const away = Math.hypot(x - w / 2, y - h / 2) || 1;
+        const away = Math.hypot(x - w / 2, y - h / 2);
         const reach = 13 + next() * 13;
         points.push([x + ((x - w / 2) / away) * reach, y + ((y - h / 2) / away) * reach]);
       }
@@ -191,7 +191,7 @@ export function scrap(w: number, h: number, random: () => number): string {
   const wild = 8 + random() * 9;
   const points = Array.from({ length: count }, (_, i): Point => {
     const [x, y] = walk(((i + (random() - 0.5) * 0.5 + 0.5) / count) * length);
-    const away = Math.hypot(x - w / 2, y - h / 2) || 1;
+    const away = Math.hypot(x - w / 2, y - h / 2);
     const reach = 2 + (i % 2 ? random() * 4 : 5 + random() * wild);
     return [x + ((x - w / 2) / away) * reach, y + ((y - h / 2) / away) * reach];
   });

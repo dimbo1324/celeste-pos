@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import en from "../../src/i18n/dict/en-US";
 import { FORM } from "../../src/config/form";
@@ -48,6 +49,15 @@ describe("the gallery", () => {
       expect(en.gallery.items[place.words]).toBeTruthy();
       expect(place.ratio).toBeGreaterThan(0);
       expect(Math.abs(place.tilt)).toBeLessThan(5);
+    }
+  });
+
+  it("has its living pictures in public/media, small enough for a phone", () => {
+    const alive = GALLERY.filter((place) => place.clip);
+    expect(alive).toHaveLength(1);
+    for (const { clip = "" } of alive) {
+      expect(clip).toMatch(/^\/media\/[\w-]+\.mp4$/);
+      expect(statSync(`public${clip}`).size).toBeLessThan(900 * 1024);
     }
   });
 });

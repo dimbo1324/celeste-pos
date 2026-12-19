@@ -151,11 +151,13 @@ export function pickPair(
   for (const l of layouts(who, bubble, between))
     for (let y = view.t; y + l.h <= view.b; y += step)
       for (let x = view.l; x + l.w <= view.r; x += step) {
+        const at = { x: x + l.who.x, y: y + l.who.y };
+        const far = (prefer ? Math.hypot(at.x - prefer.x, at.y - prefer.y) : 0) * 0.15;
+        // Even with all the air there is it would not be better: no need to measure.
+        if (cap - far <= bestScore) continue;
         const free = clearance(x, y, l.w, l.h, boxes, cap, need);
         if (free < 0) continue;
-        const at = { x: x + l.who.x, y: y + l.who.y };
-        const far = prefer ? Math.hypot(at.x - prefer.x, at.y - prefer.y) : 0;
-        const score = free - far * 0.15;
+        const score = free - far;
         if (score > bestScore) {
           bestScore = score;
           best = { who: at, bubble: { x: x + l.bubble.x, y: y + l.bubble.y }, side: l.side };
@@ -204,11 +206,12 @@ export function cheapestPair(
     for (let y = view.t; y + l.h <= view.b; y += step)
       for (let x = view.l; x + l.w <= view.r; x += step) {
         const at = { x: x + l.who.x, y: y + l.who.y };
+        const far = (prefer ? Math.hypot(at.x - prefer.x, at.y - prefer.y) : 0) * way;
+        if (far >= bestScore) continue;
         const says = { x: x + l.bubble.x, y: y + l.bubble.y };
         const price =
           toll(at.x, at.y, who, covers) + (bubble ? toll(says.x, says.y, bubble, covers) : 0);
-        const far = prefer ? Math.hypot(at.x - prefer.x, at.y - prefer.y) : 0;
-        const score = price + far * way;
+        const score = price + far;
         if (score < bestScore) {
           bestScore = score;
           best = { who: at, bubble: says, side: l.side, toll: price };

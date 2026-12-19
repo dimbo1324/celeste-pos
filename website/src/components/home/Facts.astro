@@ -1,6 +1,6 @@
 ---
-/** 0.3 seconds, the best result so far, and the honest state of the project. */
-import { FASTEST_PAYMENT, TRIAL_SINCE } from "../../data/facts";
+/** The honest state of the project: a prototype, what works, what is being tuned, what is next. */
+import { TRIAL_SINCE } from "../../data/facts";
 import Edge from "../ui/Edge.astro";
 import type { I18n } from "../../i18n";
 import { pathFor } from "../../i18n/routes";
@@ -11,18 +11,14 @@ interface Props {
 
 const { i18n } = Astro.props;
 const { t } = i18n;
-const statement = i18n.rich(t.facts.statement, { seconds: FASTEST_PAYMENT.value.seconds });
-const note = i18n.fill(t.facts.note, {
-  date: i18n.date(FASTEST_PAYMENT.date),
-  ms: FASTEST_PAYMENT.value.measuredMs,
-});
+const statement = i18n.rich(t.facts.statement);
 ---
 
 <section class="facts" id="facts" data-anchor data-reveal aria-labelledby="facts-title">
   <Edge color="var(--rust-soot)" />
   <div class="wrap">
     <p id="facts-title" class="statement" set:html={statement} />
-    <p class="note">{note}</p>
+    <p class="note">{t.facts.note}</p>
     <ul class="status">
       {t.facts.status.map((item) => (
         <li>
@@ -49,7 +45,7 @@ const note = i18n.fill(t.facts.note, {
     font-size: clamp(2.25rem, 1.6rem + 3.9vw, 6rem);
     font-weight: 360;
     letter-spacing: -0.04em;
-    /* Where the text wraps, the smile under the figure needs air above the next line. */
+    /* Where the text wraps, the smile under the word needs air above the next line. */
     line-height: 1.28;
     text-wrap: balance;
   }
@@ -61,7 +57,7 @@ const note = i18n.fill(t.facts.note, {
     white-space: nowrap;
   }
 
-  /* The smile under "0.3 seconds", drawn from left to right when the section arrives. */
+  /* The smile under the bold word, drawn from left to right when the section arrives. */
   .statement :global(b)::after {
     content: "";
     position: absolute;

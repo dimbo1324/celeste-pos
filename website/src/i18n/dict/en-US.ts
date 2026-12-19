@@ -11,7 +11,7 @@ const en = {
       home: {
         title: "Celeste POS: pay with a smile",
         description:
-          "Celeste POS lets people pay at the counter with their face and a smile. It’s a working prototype with a Rust server, built by a single independent developer in Montevideo.",
+          "Celeste POS lets people pay at the counter with their face and a smile. It’s a working prototype with a Rust server, built by a small team. The chief architect is Dmitrii Prikhodko.",
       },
       how: {
         title: "How it works · Celeste POS",
@@ -67,7 +67,7 @@ const en = {
   },
   hero: {
     title: ["No\u00a0card. No\u00a0phone.", "Just a\u00a0smile."],
-    sub: "Celeste POS lets people pay at the counter with their face and a smile. A working prototype with a Rust server, built by one independent developer.",
+    sub: "Celeste POS lets people pay at the counter with their face and a smile. A working prototype with a Rust server, built by a small team.",
     hint: "Pull the line down",
     handle: "Pull the line down to pay with a smile",
     paid: "Paid. That’s the whole idea.",
@@ -133,8 +133,8 @@ const en = {
     ],
   },
   facts: {
-    statement: "Our fastest payment so far took\n**{seconds} seconds** from smile to answer.",
-    note: "Measured on a terminal with our test server on {date}: {ms} ms. That’s the best run so far, and it isn’t a promise.",
+    statement: "Celeste POS today is\na working **prototype**.",
+    note: "The terminals and the server are real, the bank is a simulator. No real money moves yet.",
     status: [
       {
         title: "Works today",
@@ -182,14 +182,14 @@ const en = {
       },
       {
         title: "Employers",
-        text: "To hire the engineer who built all of this.",
+        text: "To hire the chief architect of this project.",
         go: "Talk about a role",
       },
     ],
   },
   me: {
     title: "Hi, I’m Dmitrii.",
-    text: "I’m an independent software and automation engineer, and I’m open to work. I live in Montevideo and build Celeste POS on my own.",
+    text: "I’m the chief architect of Celeste POS, and the idea behind it is mine. I build it with a small team. By trade I’m a software and automation engineer. I live in Montevideo, and I’m open to work.",
     cv: "Read my résumé",
     photo: "Dmitrii Prikhodko",
     turn: "Dmitrii turns toward you",
@@ -200,7 +200,7 @@ const en = {
       },
       {
         title: "Programming languages",
-        text: "C++ and Python. I’ve been writing Rust for three months, and it’s taking over from C++ for me.",
+        text: "C++, Python and Rust. Rust is the newest of them, and it’s taking over from C++ for me.",
       },
       {
         title: "Education",
@@ -297,7 +297,7 @@ const en = {
       ],
       smile: "Smile",
       noSmile: "Don’t smile",
-      note: "The checks are slowed down here so you can watch them. The best real run so far took {seconds} seconds.",
+      note: "The checks are slowed down here so you can watch them.",
     },
     mode: {
       name: "Terminal mode",
@@ -324,7 +324,7 @@ const en = {
       },
       {
         title: "This site",
-        text: "Made by the same developer, around a single line that can smile.",
+        text: "Made by the same team, around a single line that can smile.",
       },
       {
         title: "Trial run",
@@ -341,10 +341,6 @@ const en = {
       {
         title: "A small server is enough",
         text: "Everything runs on {cores} cores and {memory} GB, with no graphics card.",
-      },
-      {
-        title: "{ms} milliseconds",
-        text: "The fastest payment so far, timed on a terminal from smile to answer.",
       },
       {
         title: "A bank simulator with accounts",
@@ -372,8 +368,8 @@ const en = {
     opening: "Opening {name}",
   },
   footer: {
-    title: "Built in Montevideo by one developer.",
-    text: "The Rust server, the Android app and the brand are all the work of Dmitrii Prikhodko. In Spanish, celeste means sky blue.",
+    title: "Built in Montevideo by a small team.",
+    text: "Dmitrii Prikhodko is the chief architect of the project and the author of its idea. In Spanish, celeste means sky blue.",
     contacts: "Contact",
     email: "Email",
     telegram: "Telegram",
@@ -419,7 +415,7 @@ const en = {
     asks: [
       {
         q: "Is it a live person?",
-        a: "A photo or a video on a screen won’t get through.",
+        a: "This check is there to stop a photo or a video on a screen.",
       },
       {
         q: "Who is it?",

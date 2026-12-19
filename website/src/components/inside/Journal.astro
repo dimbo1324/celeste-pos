@@ -3,7 +3,7 @@
  * The journal: short notes on one line, the newest on top. The line draws itself with the scroll
  * and every day hangs on it like a dot; the last one, today, smiles.
  */
-import { FASTEST_PAYMENT, SERVER } from "../../data/facts";
+import { SERVER } from "../../data/facts";
 import { JOURNAL } from "../../data/journal";
 import { longest, type I18n } from "../../i18n";
 import Edge from "../ui/Edge.astro";
@@ -15,7 +15,6 @@ interface Props {
 const { i18n } = Astro.props;
 const { t } = i18n;
 const values = {
-  ms: FASTEST_PAYMENT.value.measuredMs,
   cores: SERVER.value.cores,
   memory: SERVER.value.memoryGb,
 };

@@ -81,7 +81,6 @@ template.
 
 | | |
 | ---: | --- |
-| **1** | developer |
 | **7** | services on the server, all in Rust |
 | **~115,000** | lines of Rust |
 | **~50,000** | lines of Kotlin in the terminal app |
@@ -158,8 +157,8 @@ with those stripes.
 
 ## Contact
 
-Celeste POS is made by Dmitrii Prikhodko, an independent developer in Montevideo, Uruguay. Banks, payment
-companies, investors and curious people are welcome.
+Celeste POS is built by a small team. Dmitrii Prikhodko, in Montevideo, Uruguay, is its chief architect
+and the author of the idea. Banks, payment companies, investors and curious people are welcome.
 
 - Watch: [YouTube][youtube]
 - Read: [Telegram channel][telegram] (in Russian)

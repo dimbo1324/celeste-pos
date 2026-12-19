@@ -39,16 +39,6 @@ export const KOTLIN_LINES: Fact<number> = {
   date: "2026-12-18",
 };
 
-/**
- * From smile to answer: 0.3 s. The best result so far, not a promise:
- * 316 ms measured on a terminal against the test server.
- */
-export const FASTEST_PAYMENT: Fact<{ seconds: number; measuredMs: number }> = {
-  value: { seconds: 0.3, measuredMs: 316 },
-  source: "Measured on a terminal with the test server",
-  date: "2026-12-03",
-};
-
 /** The test server: 2 CPU cores, 4 GB of memory, no graphics card. */
 export const SERVER: Fact<{ cores: number; memoryGb: number; gpu: false }> = {
   value: { cores: 2, memoryGb: 4, gpu: false },

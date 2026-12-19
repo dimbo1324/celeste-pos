@@ -8,7 +8,7 @@ const dict = {
       home: {
         title: "Celeste POS: pague com um sorriso",
         description:
-          "Com o Celeste POS, as pessoas pagam no caixa com o rosto e um sorriso. É um protótipo funcional, com servidor em Rust, criado por um único desenvolvedor independente em Montevidéu.",
+          "Com o Celeste POS, as pessoas pagam no caixa com o rosto e um sorriso. É um protótipo funcional, com servidor em Rust, criado por uma equipe pequena. O arquiteto-chefe é Dmitrii Prikhodko.",
       },
       how: {
         title: "Como funciona · Celeste POS",
@@ -64,7 +64,7 @@ const dict = {
   },
   hero: {
     title: ["Sem\u00a0cartão. Sem\u00a0celular.", "Só um\u00a0sorriso."],
-    sub: "Com o Celeste POS, as pessoas pagam no caixa com o rosto e um sorriso. Um protótipo funcional, com servidor em Rust, criado por um único desenvolvedor independente.",
+    sub: "Com o Celeste POS, as pessoas pagam no caixa com o rosto e um sorriso. Um protótipo funcional, com servidor em Rust, criado por uma equipe pequena.",
     hint: "Puxe a linha para baixo",
     handle: "Puxe a linha para baixo e pague com um sorriso",
     paid: "Pago. É só isso.",
@@ -130,9 +130,8 @@ const dict = {
     ],
   },
   facts: {
-    statement:
-      "O pagamento mais rápido até agora levou\n**{seconds} segundo** do sorriso à resposta.",
-    note: "Medido em um terminal com o nosso servidor de testes em {date}: {ms} ms. É o melhor resultado até agora, e não é promessa.",
+    statement: "Hoje, o Celeste POS é\num **protótipo** que funciona.",
+    note: "Os terminais e o servidor são reais, o banco é um simulador. Ainda não há dinheiro de verdade envolvido.",
     status: [
       {
         title: "Já funciona",
@@ -180,14 +179,14 @@ const dict = {
       },
       {
         title: "Empresas que contratam",
-        text: "Para trazer para o seu time o engenheiro que construiu tudo isso.",
+        text: "Para trazer para o seu time o arquiteto-chefe deste projeto.",
         go: "Falar sobre uma vaga",
       },
     ],
   },
   me: {
     title: "Oi, eu sou o Dmitrii.",
-    text: "Sou engenheiro independente de software e automação, e estou aberto a oportunidades. Moro em Montevidéu e desenvolvo o Celeste POS sozinho.",
+    text: "Sou o arquiteto-chefe e idealizador do Celeste POS, que desenvolvo com uma equipe pequena. Sou engenheiro de software e automação, moro em Montevidéu e estou aberto a oportunidades.",
     cv: "Ver meu currículo",
     photo: "Dmitrii Prikhodko",
     turn: "Dmitrii se vira para você",
@@ -198,7 +197,7 @@ const dict = {
       },
       {
         title: "Linguagens de programação",
-        text: "C++ e Python. Programo em Rust há três meses, e ele está tomando o lugar do C++ para mim.",
+        text: "C++, Python e Rust. O Rust é o mais novo para mim e está tomando o lugar do C++.",
       },
       {
         title: "Formação",
@@ -295,7 +294,7 @@ const dict = {
       ],
       smile: "Sorrir",
       noSmile: "Não sorrir",
-      note: "Aqui as verificações estão mais lentas para você conseguir ver. O melhor resultado real até agora foi de {seconds} segundo.",
+      note: "Aqui as verificações estão mais lentas para você conseguir ver.",
     },
     mode: {
       name: "Modo terminal",
@@ -322,7 +321,7 @@ const dict = {
       },
       {
         title: "Este site",
-        text: "Feito pelo mesmo desenvolvedor, em torno de uma única linha que sabe sorrir.",
+        text: "Feito pela mesma equipe, em torno de uma única linha que sabe sorrir.",
       },
       {
         title: "Fase de testes",
@@ -339,10 +338,6 @@ const dict = {
       {
         title: "Um servidor pequeno basta",
         text: "Tudo roda em {cores} núcleos e {memory} GB, sem placa de vídeo.",
-      },
-      {
-        title: "{ms} milissegundos",
-        text: "O pagamento mais rápido até agora, medido em um terminal, do sorriso até a resposta.",
       },
       {
         title: "Simulador de banco com contas",
@@ -370,8 +365,8 @@ const dict = {
     opening: "Abrindo {name}",
   },
   footer: {
-    title: "Feito em Montevidéu por um único desenvolvedor.",
-    text: "O servidor em Rust, o app Android e a marca são trabalho de Dmitrii Prikhodko. Em espanhol, celeste é o nome do azul do céu.",
+    title: "Feito em Montevidéu por uma equipe pequena.",
+    text: "Dmitrii Prikhodko é o arquiteto-chefe e idealizador do projeto. Em espanhol, celeste é o nome do azul do céu.",
     contacts: "Contato",
     email: "E-mail",
     telegram: "Telegram",
@@ -417,7 +412,7 @@ const dict = {
     asks: [
       {
         q: "É uma pessoa de verdade?",
-        a: "Foto ou vídeo numa tela não passa.",
+        a: "Esta verificação existe para barrar foto ou vídeo numa tela.",
       },
       {
         q: "Quem é?",

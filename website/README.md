@@ -1,7 +1,7 @@
 # The Celeste POS website
 
 The site of **[Celeste POS](../README.md)**, a system for paying at an Android terminal with your face and a smile. It
-is the title page of the project and a portfolio of its author, Dmitrii Prikhodko. Celeste POS is
+is the title page of the project and a portfolio of its chief architect, Dmitrii Prikhodko. Celeste POS is
 non-commercial at this stage, and payments go through a bank simulator.
 
 One idea runs through every page: **a flat line means no, a curved line means yes, a smile.** The

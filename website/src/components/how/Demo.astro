@@ -3,7 +3,6 @@
  * Try it yourself: a drawn terminal the visitor can really use, from the amount to the paper slip.
  * The words on the left follow it. Below them, the way into the terminal mode with a real camera.
  */
-import { FASTEST_PAYMENT } from "../../data/facts";
 import { longest, type I18n } from "../../i18n";
 import Device from "../terminal/Device.astro";
 import Edge from "../ui/Edge.astro";
@@ -14,7 +13,6 @@ interface Props {
 
 const { i18n } = Astro.props;
 const t = i18n.t.terminal;
-const note = i18n.fill(t.try.note, { seconds: FASTEST_PAYMENT.value.seconds });
 ---
 
 <section
@@ -47,7 +45,7 @@ const note = i18n.fill(t.try.note, { seconds: FASTEST_PAYMENT.value.seconds });
           {t.try.noSmile}
         </button>
       </div>
-      <p class="demo-note">{note}</p>
+      <p class="demo-note">{t.try.note}</p>
       <div class="real">
         <h3>{t.mode.title}</h3>
         <p>{t.mode.offer}</p>

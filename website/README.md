@@ -121,6 +121,10 @@ Without a camera a button answers for the smile. The browser gives the camera on
 over HTTPS or from `localhost`. The model and its engine (about 18 MB, less when compressed) load
 only when somebody opens the mode.
 
+The drawn terminal of `/how-it-works/` needs no camera. On a narrow screen its two buttons come out under
+it when it is time to smile, and the page leads the visitor to them and then up to the receipt
+(`lead` in `src/scripts/terminal.ts`).
+
 ## Where to change things
 
 | What                            | File                                                     |

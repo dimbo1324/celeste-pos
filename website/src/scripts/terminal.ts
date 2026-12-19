@@ -7,7 +7,9 @@
  * - "camera": a real camera and a real smile, in the terminal mode (`terminalMode.ts`).
  * Nothing is paid and nothing is sent.
  */
+import { shiftFor } from "../lib/in-view";
 import { parseJson } from "../lib/json";
+import { glide } from "./glide";
 import { animate, back, clamp, lerp, reducedMotion } from "./motion";
 import type { Camera } from "./smile";
 
@@ -337,6 +339,31 @@ export class Terminal {
   }
 }
 
+/**
+ * On a phone the terminal fills the window, so the page leads the visitor: down to the buttons under
+ * the terminal when it is time to smile, up to the receipt when it comes out. Only as far as needed,
+ * and only for somebody who is looking at the terminal.
+ */
+function lead(root: HTMLElement, state: State): void {
+  const at = (sel: string) => root.querySelector<HTMLElement>(sel)?.getBoundingClientRect();
+  const device = at("[data-device]");
+  const dock = at("[data-demo-dock]");
+  const face = at("[data-stage]");
+  const printer = at("[data-paper]");
+  const verdict = at("[data-verdict]");
+  // No height: a wide screen, where the buttons stand beside the terminal.
+  if (!device || !dock?.height || !face || !printer || !verdict) return;
+  const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+  // The line of the scroll lies along the bottom of the window.
+  const free = { top: header + 12, bottom: innerHeight - 48 };
+  if (device.bottom < free.top || device.top > free.bottom) return;
+  if (state === "smile") glide(shiftFor({ top: face.top, bottom: dock.bottom }, free, "bottom"));
+  if (state !== "paid") return;
+  // The paper is still inside the printer: this is where its top will be.
+  const slip = root.querySelector<HTMLElement>("[data-slip]")?.offsetHeight ?? 0;
+  glide(shiftFor({ top: printer.bottom - slip, bottom: verdict.bottom }, free, "top"));
+}
+
 /** The drawn terminal of "Try it yourself". */
 export function initDemo(root: HTMLElement): void {
   const screen = root.querySelector<HTMLElement>("[data-terminal]");
@@ -346,6 +373,7 @@ export function initDemo(root: HTMLElement): void {
   terminal.onState = (state) => {
     root.dataset.state = state;
     for (const b of buttons) b.disabled = state !== "smile";
+    lead(root, state);
   };
   root.dataset.state = terminal.state;
   for (const b of buttons) {

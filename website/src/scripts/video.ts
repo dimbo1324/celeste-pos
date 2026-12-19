@@ -1,6 +1,7 @@
 /**
  * The latest video. The coin is the play button; after the press it drops onto the track under
- * the video and rolls along it, the track bending a little under it. YouTube loads only now.
+ * the video and rolls along it, the track bending a little under it. YouTube loads only now; it has
+ * its own controls, so with it the track and the coin are not shown (styles of Video.astro).
  * On wide screens a playing video follows into a corner when its place scrolls away: only the
  * player's position and size change, the iframe is never moved, so it never reloads. On a phone
  * the video stays where it is. Our own file has our own controls; they read the picture under them
@@ -300,14 +301,14 @@ export function initVideo(root: HTMLElement): void {
     frame.prepend(media);
     player.classList.add("playing");
     if (youtube) {
-      // The YouTube player has its own controls; the coin only marks the track.
+      // The YouTube player has its own controls: the coin is away until it closes.
       coin.tabIndex = -1;
       coin.setAttribute("aria-hidden", "true");
     }
     if (media instanceof HTMLVideoElement) media.play().catch(() => label(false));
     setProgress(0);
     const last = coin.getBoundingClientRect();
-    if (!reduce) {
+    if (!reduce && !youtube) {
       coin.animate(
         [
           {

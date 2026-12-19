@@ -4,7 +4,8 @@
  * the button. YouTube (or, until the channel has a video, the film fragment) loads only after the
  * press. The coin drops onto the line under the video and rolls along it: that line is the only
  * progress bar. Our own file gets our own controls, drawn with the same line, dark over a bright
- * picture and yellow over a dark one; YouTube keeps its own, and nothing ever lies on top of it.
+ * picture and yellow over a dark one. YouTube keeps its own and tells us no progress, so with it the
+ * line and the rolling coin are not shown; they come back by themselves in the "clip" mode.
  * On wide screens a playing video follows into a corner.
  */
 import { VIDEO } from "../../config/video";
@@ -202,8 +203,21 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
 
   .player {
     --track-h: 2.5rem;
+    --track-gap: 0.5rem;
     position: relative;
     width: 100%;
+  }
+
+  /* A YouTube video: our line could not follow it, so it is away, and so is the coin after the press.
+     Nothing is removed: another kind of video gets both back. */
+  .player[data-mode="youtube"] {
+    --track-h: 0rem;
+    --track-gap: 0rem;
+  }
+
+  .player[data-mode="youtube"] .track,
+  .player[data-mode="youtube"].playing .coin-play {
+    display: none;
   }
 
   .frame {
@@ -498,7 +512,7 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
     display: block;
     width: 100%;
     height: var(--track-h);
-    margin-top: 0.5rem;
+    margin-top: var(--track-gap);
     overflow: visible;
   }
 
@@ -522,7 +536,7 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
     --size: clamp(3.5rem, 6.4vw, 5.75rem);
     position: absolute;
     left: clamp(1rem, 2vw, 1.875rem);
-    bottom: calc(var(--track-h) + 0.5rem + clamp(1rem, 2vw, 1.875rem));
+    bottom: calc(var(--track-h) + var(--track-gap) + clamp(1rem, 2vw, 1.875rem));
     z-index: 2;
     display: grid;
     place-items: center;

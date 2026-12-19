@@ -315,6 +315,21 @@ function chooseTopic(root: ParentNode, topic: string | undefined) {
   if (radio) radio.checked = true;
 }
 
+/**
+ * On the contact page the form is a card on the page, and a pointer is often beside it. Only once
+ * something is written does leaving the card mean leaving.
+ */
+function watchCard(root: HTMLElement, handle: FormHandle | null): void {
+  let begun = false;
+  root.addEventListener("input", () => (begun = true));
+  const tell = (on: boolean) => (e: PointerEvent) => {
+    if (begun && e.pointerType !== "touch")
+      handle?.mate?.leaving(on, { x: e.clientX, y: e.clientY });
+  };
+  root.addEventListener("pointerleave", tell(true));
+  root.addEventListener("pointerenter", tell(false));
+}
+
 export function initForms(): void {
   const sheet = document.querySelector<HTMLDialogElement>("[data-sheet]");
   let inSheet: FormHandle | null = null;
@@ -322,7 +337,10 @@ export function initForms(): void {
     const inside = sheet?.contains(root);
     const handle = initForm(root, inside ? root.closest<HTMLElement>("[data-edge-scroll]") : null);
     if (inside) inSheet = handle;
-    else handle?.mate?.wake();
+    else {
+      handle?.mate?.wake();
+      watchCard(root, handle);
+    }
   }
   if (sheet) initEdge(sheet);
 
@@ -421,16 +439,23 @@ export function initForms(): void {
       close();
     }, CRY_FOR);
   });
-  // A hand on the cross frightens the smiley. The sheet opens under a resting pointer, often with the
-  // cross right below it: that is no wish to leave, so the pointer must have been elsewhere first.
+  // A hand on the cross, or one that leaves the sheet or the window, frightens the smiley: it runs up to
+  // the pointer. The sheet opens under a resting pointer, often with the cross right below it: that is
+  // no wish to leave, so the pointer must have been in the form first.
   let elsewhere = false;
-  sheet?.addEventListener("pointermove", (e) => {
-    if (!cross?.contains(e.target as Node)) elsewhere = true;
+  document.addEventListener("pointermove", (e) => {
+    if (!sheet?.open || e.pointerType === "touch") return;
+    const r = sheet.getBoundingClientRect();
+    const inside =
+      e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    const onCross = Boolean(cross?.contains(e.target as Node));
+    if (inside && !onCross) elsewhere = true;
+    if (elsewhere) inSheet?.mate?.leaving(!inside || onCross, { x: e.clientX, y: e.clientY });
   });
-  cross?.addEventListener("pointerenter", (e) => {
-    if (e.pointerType !== "touch" && elsewhere) inSheet?.mate?.leaving(true);
+  document.documentElement.addEventListener("pointerleave", (e) => {
+    if (sheet?.open && elsewhere && e.pointerType !== "touch")
+      inSheet?.mate?.leaving(true, { x: e.clientX, y: e.clientY });
   });
-  cross?.addEventListener("pointerleave", () => inSheet?.mate?.leaving(false));
   cross?.addEventListener("focus", () => {
     if (cross.matches(":focus-visible")) inSheet?.mate?.leaving(true);
   });

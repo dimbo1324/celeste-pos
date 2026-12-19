@@ -1,12 +1,12 @@
 ---
 /**
- * The language menu: a small glass panel with the names of the languages, nothing else. Up to four
- * languages make one column; from five on there are two, so eight or ten still fit in a palm.
+ * The language menu, behind the sign of translation (A and 文): a small glass panel with the names of
+ * the languages, nothing else. Up to four languages make one column; from five on there are two, so eight or ten still fit in a palm.
  * A drop of clear glass runs to the language under the pointer and the others go out of focus;
  * a press turns the drop yellow (src/scripts/langdrop.ts). A <details>, so it opens without
  * JavaScript, and the blur works without it too.
  */
-import { Globe } from "@lucide/astro";
+import { Languages } from "@lucide/astro";
 import type { I18n } from "../../i18n";
 import { type Locale, chipLabel } from "../../i18n/locales";
 
@@ -21,7 +21,7 @@ const { t, locale } = i18n;
 
 <details class="lang" data-lang-menu>
   <summary aria-label={i18n.fill(t.a11y.language, { name: locale.label })}>
-    <Globe size={19} stroke-width={1.9} aria-hidden="true" />
+    <Languages size={21} stroke-width={2} aria-hidden="true" />
     <span translate="no">{locale.short}</span>
   </summary>
   <div class="lang-list glass" data-glass data-lang-drops>

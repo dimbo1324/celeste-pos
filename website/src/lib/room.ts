@@ -185,7 +185,7 @@ const WAY_PRICE = 5;
 
 /**
  * Where the speaker and its bubble cover the least that matters, when no place is free. Without a
- * bubble the speaker is placed alone. Null when every place in `view` is forbidden or too small.
+ * bubble the speaker is placed alone. `way` is what a px farther from `prefer` costs. Null when every place in `view` is forbidden or too small.
  */
 export function cheapestPair(
   view: Box,
@@ -195,6 +195,7 @@ export function cheapestPair(
   covers: readonly Cover[],
   prefer: Spot | null,
   step = 12,
+  way = WAY_PRICE,
 ): (Pair & { toll: number }) | null {
   const alone: Pair & Size = { ...who, side: "above", who: { x: 0, y: 0 }, bubble: { x: 0, y: 0 } };
   let best: (Pair & { toll: number }) | null = null;
@@ -207,7 +208,7 @@ export function cheapestPair(
         const price =
           toll(at.x, at.y, who, covers) + (bubble ? toll(says.x, says.y, bubble, covers) : 0);
         const far = prefer ? Math.hypot(at.x - prefer.x, at.y - prefer.y) : 0;
-        const score = price + far * WAY_PRICE;
+        const score = price + far * way;
         if (score < bestScore) {
           bestScore = score;
           best = { who: at, bubble: says, side: l.side, toll: price };

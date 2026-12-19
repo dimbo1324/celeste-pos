@@ -177,3 +177,30 @@ export function ink(
     apart: sparks(w, h, side),
   };
 }
+
+/**
+ * A scrap of paper torn by hand around a `w` × `h` box: no two are alike. It always covers the whole box
+ * and reaches some 4 to 22 px outside it. The number of curves never changes, so one scrap can turn
+ * into the next.
+ */
+export function scrap(w: number, h: number, random: () => number): string {
+  const { length, walk } = around(w, h, "above", 5, 4.4);
+  const count = 17;
+  // Some are soft and wavy, some sharp and ragged.
+  const soft = random() * 0.85;
+  const wild = 8 + random() * 9;
+  const points = Array.from({ length: count }, (_, i): Point => {
+    const [x, y] = walk(((i + (random() - 0.5) * 0.5 + 0.5) / count) * length);
+    const away = Math.hypot(x - w / 2, y - h / 2) || 1;
+    const reach = 2 + (i % 2 ? random() * 4 : 5 + random() * wild);
+    return [x + ((x - w / 2) / away) * reach, y + ((y - h / 2) / away) * reach];
+  });
+  const p = (i: number) => points[(i + count) % count] as Point;
+  let d = `M${at(p(0))}`;
+  for (let i = 0; i < count; i++) {
+    const [a, b, c2, e] = [p(i - 1), p(i), p(i + 1), p(i + 2)];
+    const k = soft / 5;
+    d += ` C${at([b[0] + (c2[0] - a[0]) * k, b[1] + (c2[1] - a[1]) * k])} ${at([c2[0] - (e[0] - b[0]) * k, c2[1] - (e[1] - b[1]) * k])} ${at(c2)}`;
+  }
+  return `${d}Z`;
+}

@@ -1,0 +1,527 @@
+{
+  "app": {
+    "pay": "Charge with face",
+    "currency": "US$",
+    "code": "USD",
+    "decimal": ".",
+    "total": "Total",
+    "look": [
+      "Look at the camera",
+      "Place your face inside the oval"
+    ],
+    "analysing": [
+      "Analyzing your face",
+      "Look calmly at the camera"
+    ],
+    "smile": [
+      "Smile to pay",
+      "First look calmly at the camera, then smile"
+    ],
+    "confirmed": [
+      "Done! Smile confirmed",
+      "Processing the payment…"
+    ],
+    "paid": "Paid",
+    "ref": "Ref. 1f9c2b7a",
+    "void": "Void",
+    "new": "New payment",
+    "chips": [
+      [
+        "Distance",
+        "40 cm"
+      ],
+      [
+        "Light",
+        "Good"
+      ],
+      [
+        "Liveness",
+        "Yes"
+      ],
+      [
+        "Smile",
+        "Yes"
+      ]
+    ]
+  },
+  "s02": {
+    "objects": "Card. Wallet. Phone.",
+    "not_needed": "You don't need them to pay.",
+    "face": [
+      "Your face",
+      "is always with you."
+    ],
+    "smile": [
+      "Your smile",
+      "says yes",
+      "to the payment."
+    ],
+    "cards": [
+      [
+        "Nothing to carry",
+        "no card, no phone at checkout"
+      ],
+      [
+        "A smile to confirm",
+        "no smile, no payment"
+      ],
+      [
+        "A new payment channel",
+        "for a bank and its shops"
+      ]
+    ]
+  },
+  "s03": {
+    "kicker": "AT THE CHECKOUT",
+    "steps": [
+      [
+        "The cashier enters the amount",
+        "and taps “Charge with face.”"
+      ],
+      [
+        "The shopper looks at the camera",
+        "The terminal finds the face and takes a few calm frames."
+      ],
+      [
+        "Then smiles",
+        "The terminal sends the series of frames to the server."
+      ],
+      [
+        "The server decides",
+        "Live person, known customer, real smile: paid."
+      ]
+    ],
+    "plates": [
+      [
+        "Distance",
+        "40 cm"
+      ],
+      [
+        "Light",
+        "good"
+      ],
+      [
+        "Liveness",
+        "live person"
+      ],
+      [
+        "Smile",
+        "consent"
+      ]
+    ],
+    "fact": "Measured on a terminal: approved 0.3 s after the smile"
+  },
+  "s04": {
+    "kicker": "UNDER THE HOOD",
+    "title": "One payment, step by step",
+    "steps": [
+      [
+        "The terminal sends the frames",
+        "Over mutual TLS. Each terminal has its own certificate."
+      ],
+      [
+        "The gateway checks the terminal",
+        "Every request is single-use, so a copy can’t be replayed."
+      ],
+      [
+        "The server checks the face",
+        "A live person, a known customer, a real smile."
+      ],
+      [
+        "The payment bridge charges the account",
+        "Today it talks to a bank simulator. A real bank plugs in through the same bridge."
+      ],
+      [
+        "Every decision is logged",
+        "No photos, no names."
+      ]
+    ],
+    "nodes": {
+      "till": [
+        "Terminal",
+        "Android POS"
+      ],
+      "gateway": [
+        "Gateway",
+        "checks every request"
+      ],
+      "server": [
+        "Celeste server",
+        "runs on your server"
+      ],
+      "recognition": [
+        "Recognition",
+        "face and liveness"
+      ],
+      "search": [
+        "Customer search",
+        "enrolled customers"
+      ],
+      "payment": [
+        "Payment bridge",
+        "one interface for any bank"
+      ],
+      "journal": [
+        "Audit log",
+        "no photos or names"
+      ],
+      "bank": [
+        "Bank",
+        "simulator today"
+      ],
+      "perimeter": "your server"
+    },
+    "packets": [
+      "face frames",
+      "customer found",
+      "US$ 55.00",
+      "approved"
+    ],
+    "states": [
+      "terminal verified",
+      "live person",
+      "customer found",
+      "payment cleared",
+      "approved",
+      "decision logged"
+    ],
+    "detail": {
+      "photo": "frame",
+      "points": "facial features",
+      "template": "digital template",
+      "deleted": "photo deleted",
+      "db": [
+        "enrolled",
+        "customers"
+      ],
+      "client": "ID",
+      "sale": [
+        "sale",
+        "US$ 55.00"
+      ],
+      "approved": "approved",
+      "smile_ok": [
+        "smile",
+        "confirmed"
+      ]
+    },
+    "journal": [
+      "terminal verified",
+      "live person",
+      "customer found",
+      "smile: consent",
+      "payment approved"
+    ],
+    "checks": [
+      "certificate",
+      "single-use",
+      "rate limit"
+    ],
+    "wire": "mutual TLS",
+    "stores": [
+      "face templates",
+      "audit records"
+    ]
+  },
+  "s05": {
+    "kicker": "SECURITY",
+    "title": "If any check fails, nothing is charged",
+    "steps": [
+      [
+        "Four checks on every payment",
+        "If any one fails, nothing is charged."
+      ],
+      [
+        "A real shopper passes all four",
+        "A live person, a known customer, a smile, enough funds."
+      ],
+      [
+        "A photo or video on a screen",
+        "Fails the liveness check. The payment stops right there."
+      ],
+      [
+        "No smile or not enough funds",
+        "Declined at that step, and nothing is charged."
+      ],
+      [
+        "The checks back each other up",
+        "Protection comes from the whole chain, not a single check."
+      ]
+    ],
+    "gates": [
+      [
+        "Liveness",
+        "a live person"
+      ],
+      [
+        "Customer",
+        "enrolled and found"
+      ],
+      [
+        "Smile",
+        "consent to pay"
+      ],
+      [
+        "Funds",
+        "enough in account"
+      ]
+    ],
+    "results": {
+      "paid": "Paid",
+      "stopped": "Stopped",
+      "declined": "Declined",
+      "nocharge": "nothing charged",
+      "nothing": "Nothing charged",
+      "result": "Result"
+    },
+    "fact": "In our tests: 10 of 10 screen attacks stopped (December 2026)",
+    "attempts": [
+      [
+        "Shopper",
+        "pays with face"
+      ],
+      [
+        "Photo on a screen",
+        "fraud attempt"
+      ],
+      [
+        "No smile",
+        "no consent given"
+      ],
+      [
+        "Low funds",
+        "not enough money"
+      ]
+    ]
+  },
+  "s06": {
+    "kicker": "ENROLLMENT",
+    "title": "Turn it on in online banking",
+    "steps": [
+      [
+        "All it takes is a camera",
+        "The customer opens online banking and takes a photo."
+      ],
+      [
+        "The server checks liveness",
+        "Just like at checkout. The customer gives consent."
+      ],
+      [
+        "Turned on",
+        "Or enroll right at the terminal."
+      ],
+      [
+        "Turn it off any time",
+        "Deleting the enrollment deletes the face template."
+      ]
+    ],
+    "cabinet": {
+      "bank": "Your Bank",
+      "section": "Pay with face",
+      "camera": "Turn on camera",
+      "capture": "Take photo",
+      "consent": "Customer consent",
+      "connect": "Turn on",
+      "connected": "Turned on",
+      "disconnect": "Delete enrollment",
+      "deleted": "Enrollment deleted"
+    },
+    "flow": [
+      "online banking",
+      "bank server",
+      "Celeste server"
+    ],
+    "liveness_ok": "liveness verified",
+    "deleted_ok": "template deleted"
+  },
+  "s07": {
+    "kicker": "DEPLOYMENT",
+    "title": "Runs on a small server",
+    "inputs": [
+      "Terminals",
+      "Online banking"
+    ],
+    "core": [
+      "Celeste",
+      "your server"
+    ],
+    "modules": [
+      "recognition",
+      "decisions",
+      "audit log"
+    ],
+    "bank": [
+      "Payment bridge",
+      "bank simulator today"
+    ],
+    "steps": [
+      [
+        "Docker on a Linux server",
+        "Even a small one: 2 CPU cores and 4 GB of memory."
+      ],
+      [
+        "No GPU required",
+        "Standard hardware keeps it affordable."
+      ],
+      [
+        "Open-source components",
+        "With permissive licenses."
+      ],
+      [
+        "The bank’s look",
+        "Light and dark themes. Spanish, English and Russian."
+      ]
+    ],
+    "server_badge": "2 vCPU · 4 GB · no GPU"
+  },
+  "s09": {
+    "kicker": "THE MARKET",
+    "title": "The world is moving to biometrics",
+    "facts": [
+      {
+        "number": 3.5,
+        "decimals": 1,
+        "unit": "B",
+        "label": "people will pay with biometrics by 2030",
+        "source": "Goode Intelligence, 2025"
+      },
+      {
+        "number": 85,
+        "decimals": 0,
+        "unit": "%",
+        "label": "of shoppers in Latin America prefer biometrics to passwords when buying online",
+        "source": "Mastercard, 2024"
+      },
+      {
+        "text": "2022",
+        "label": "Mastercard pilots paying with a smile in Brazilian supermarkets",
+        "source": "Mastercard, 2022"
+      }
+    ]
+  },
+  "s10": {
+    "title": [
+      "Pay with your face.",
+      "No card.",
+      "Just a smile."
+    ],
+    "strengths": [
+      [
+        "Secure",
+        "nothing charged on a decline"
+      ],
+      [
+        "Fast",
+        "0.3 s measured on a terminal"
+      ],
+      [
+        "Your brand",
+        "themes and languages"
+      ],
+      [
+        "Your server",
+        "you choose where it runs"
+      ]
+    ],
+    "closing": "Pay with a smile.",
+    "note": "Celeste is a non-commercial project at this stage."
+  },
+  "hook": {
+    "lines": [
+      "No card. No phone.",
+      "Just a smile."
+    ]
+  },
+  "meet": {
+    "word": "Celeste",
+    "tagline": "Face payments for Android POS terminals",
+    "line": "Look at the camera. Smile. Paid.",
+    "beats": [
+      [
+        "Look at the camera",
+        "scan-face"
+      ],
+      [
+        "Smile",
+        "smile"
+      ],
+      [
+        "Paid",
+        "check"
+      ]
+    ]
+  },
+  "smile": {
+    "kicker": "WHY A SMILE",
+    "steps": [
+      [
+        "Looking is not paying",
+        "Your face is recognized, but nothing happens until you smile."
+      ],
+      [
+        "The server judges the smile",
+        "It compares the smile with your calm face, frame by frame."
+      ],
+      [
+        "No smile, no charge",
+        "The shopper can try again. Or just walk away."
+      ]
+    ],
+    "curve": [
+      "calm face",
+      "smile",
+      "the rise the server looks for"
+    ],
+    "labels": [
+      "calm",
+      "smiling"
+    ]
+  },
+  "privacy": {
+    "kicker": "PRIVACY",
+    "items": [
+      [
+        "No photos are stored on the server",
+        "Frames live in memory only for one request."
+      ],
+      [
+        "A face becomes a template",
+        "Linked to a pseudonymous ID, not a name."
+      ],
+      [
+        "A tamper-evident audit log",
+        "Each record is chained to the previous one and signed every hour."
+      ]
+    ],
+    "labels": {
+      "frame": "camera frame",
+      "template": "face template",
+      "deleted": "frame deleted",
+      "id": "ID 7f3a…c91e",
+      "signed": "signed every hour",
+      "noname": "no name here"
+    }
+  },
+  "today": {
+    "kicker": "WHERE WE ARE TODAY",
+    "columns": [
+      [
+        "Working today",
+        "Enrollment, face recognition, liveness, smile confirmation, payments through a bank simulator, audit log, opt-out."
+      ],
+      [
+        "Fine-tuning on real terminals",
+        "We are calibrating the smile and liveness thresholds with live tests. In trial operation on our test server since December 2026."
+      ],
+      [
+        "Next",
+        "Connecting a real bank."
+      ]
+    ],
+    "asof": "As of December 2026",
+    "next_nodes": [
+      "Celeste",
+      "Real bank"
+    ]
+  }
+}

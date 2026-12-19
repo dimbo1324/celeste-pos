@@ -31,7 +31,8 @@ repository.
 
 ## Before a commit that touches `website/`
 
-No CI does it for you, so run it here, from `website/`:
+No CI does it for you, and a push to `main` publishes the site (Cloudflare Pages builds it), so run it
+here, from `website/`:
 
 ```bash
 npm run fmt && npm run check && npm run test:coverage && npm run build

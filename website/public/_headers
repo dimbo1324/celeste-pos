@@ -1,8 +1,8 @@
 # Response headers for a static host that reads this file (Cloudflare Pages, Netlify).
 # tests/serve.mjs applies it too, so the end-to-end tests run under the same rules.
 #
-# The policy starts in report-only mode: the browser names what it would block and blocks nothing.
-# Once the live site shows no reports, rename the header to Content-Security-Policy.
+# The policy blocks since 2026-12-19, after the live site had shown no reports. To try a change first,
+# rename the header to Content-Security-Policy-Report-Only: the browser then names and blocks nothing.
 # The form service, Formspree, is already allowed in connect-src.
 # Pages keep the host's own short cache; only the hashed build files are cached for a year.
 
@@ -11,7 +11,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: mediastream:; connect-src 'self' https://formspree.io; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: mediastream:; connect-src 'self' https://formspree.io; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

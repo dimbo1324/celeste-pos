@@ -55,38 +55,38 @@ language on a computer and a phone and check the theme, the gallery, the gates, 
 Rust block. They run under the headers of `public/_headers`, as a host would serve them, with a made-up
 camera and without one request to Formspree. `E2E_PORT=4410` moves them to another port.
 
-## What is still a stub, and where to switch it on
+## Switches: what is on, and what is still a stub
 
 Each switch is one file; nothing else changes.
 
-| What                          | File                  | How                                                                                                                                                            |
-| ----------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The domain                    | `src/config/site.ts`  | Set `DOMAIN`. Until then the site is `noindex`, with no canonical, hreflang, sitemap, social image or structured data                                          |
-| Sending the form              | `src/config/form.ts`  | Set `endpoint` and `mode: "live"`, the service is Formspree: `https://formspree.io/f/<form id>`, already allowed in `public/_headers` and named on `/privacy/` |
-| The newest video from YouTube | `src/config/video.ts` | On: the uploads playlist always plays the channel's latest video, with no rebuild. `mode: "clip"` brings back the film fragment                                |
-| The channel links             | `src/data/contact.ts` | `LINKS`: YouTube, Telegram, GitHub and LinkedIn, in one place; keep them equal to the bottom of the root README                                                |
-| A Telegram chat               | `src/data/contact.ts` | Off. Fill the username and set `mode: "live"`. There is no WhatsApp on purpose: it would show the owner's phone number                                         |
-| Photos of the gallery         | `src/assets/gallery/` | Stock photos for now. Put your own under the same numbers, `01.jpg` … `08.jpg`, then the captions                                                              |
-| "Read my CV"                  | `src/data/contact.ts` | Set `CV_URL`. Check the file first: the site never shows a phone number                                                                                        |
+| What                          | File                  | How                                                                                                                                                                    |
+| ----------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The domain                    | `src/config/site.ts`  | Set by `PUBLIC_SITE_URL` in Cloudflare, see Hosting. A build without it is `noindex`, with no canonical, sitemap or social image                                       |
+| Sending the form              | `src/config/form.ts`  | On, through Formspree: 50 letters a month on the free plan. `mode: "stub"` turns it off. Another service must be allowed in `public/_headers` and named on `/privacy/` |
+| The newest video from YouTube | `src/config/video.ts` | On: the uploads playlist always plays the channel's latest video, with no rebuild. `mode: "clip"` brings back the film fragment                                        |
+| The channel links             | `src/data/contact.ts` | `LINKS`: YouTube, Telegram, GitHub and LinkedIn, in one place; keep them equal to the bottom of the root README                                                        |
+| A Telegram chat               | `src/data/contact.ts` | On. `mode: "off"` hides it. There is no WhatsApp on purpose: it would show the owner's phone number                                                                    |
+| Photos of the gallery         | `src/assets/gallery/` | Stock photos for now. Put your own under the same numbers, `01.jpg` … `08.jpg`, then the captions                                                                      |
+| "Read my CV"                  | `src/data/contact.ts` | Set `CV_URL`. Check the file first: the site never shows a phone number                                                                                                |
 
 ## Hosting
 
-The build is a folder of static files, `dist/`, and every address starts from the root, so the site
-needs a domain or a subdomain of its own (a path like `user.github.io/repo/` breaks it). The camera
-works only over HTTPS. `public/_headers` gives a host that reads it (Cloudflare Pages, Netlify) the
-cache rules, the security headers and a Content Security Policy, which starts in report-only mode.
+The site is live at **https://celeste-pos.pages.dev**, on Cloudflare Pages, free plan, since 2026-12-19.
+Cloudflare builds it from this repository: **a push to `main` publishes the site** a few minutes later.
+It runs no tests, so run them here before the push. A build that fails leaves the last good version up;
+an older version comes back from the project's "Deployments" list.
 
-The plan is Cloudflare Pages, Direct Upload, on the free plan: no CI, the folder is dragged into the
-dashboard.
+| Setting in Cloudflare | Value                                                                   |
+| --------------------- | ----------------------------------------------------------------------- |
+| Root directory        | `website`                                                               |
+| Build command, output | `npm run build`, `dist`                                                 |
+| `NODE_VERSION`        | `24`                                                                    |
+| `PUBLIC_SITE_URL`     | The address of the site. Without it a build is closed to search engines |
 
-1. `npm run build` with no domain set: the site is closed to search engines. Upload `dist/` and note
-   the address the project gets.
-2. On that address, try every language, the 404 page, the camera from a phone, the video and one real
-   letter from the form. The browser console must name nothing the policy would block.
-3. Write the address into `DOMAIN` in `src/config/site.ts`, build and upload again: search engines,
-   the sitemap and the pictures of shared links switch on together.
-4. Rename the header in `public/_headers` to `Content-Security-Policy`, and let Formspree accept
-   letters from this address only.
+With a domain of our own: add it under "Custom domains", change `PUBLIC_SITE_URL`, build again, and let
+Formspree accept letters from it. Every address starts from the root, so the site needs a domain or a
+subdomain of its own; the camera works only over HTTPS. `public/_headers` holds the cache rules, the
+security headers and the Content Security Policy: a new outside service must be added there.
 
 `tests/e2e/hosting.spec.ts` checks the folder itself: its limits (1,000 files by drag and drop, 25 MiB
 a file), dead links, what must not be public, and that a build is wholly closed or wholly open.

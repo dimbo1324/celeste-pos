@@ -10,6 +10,7 @@
 **Pay with a smile.**
 No card, no phone, no PIN: look at the terminal, smile, and the payment goes through.
 
+[![Website](https://img.shields.io/badge/Website-visit-FFC83D?style=for-the-badge&labelColor=12123F)][website]
 [![YouTube](https://img.shields.io/badge/YouTube-watch-1B1464?style=for-the-badge&logo=youtube&logoColor=white)][youtube]
 [![Telegram](https://img.shields.io/badge/Telegram-follow-0073BA?style=for-the-badge&logo=telegram&logoColor=white)][telegram]
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-connect-4F95E6?style=for-the-badge)][linkedin]
@@ -115,7 +116,7 @@ This is the public side of the project. The source code of the product itself is
 
 | Folder                     | What you find there                                                                         |
 | -------------------------- | ------------------------------------------------------------------------------------------- |
-| [`website/`](website/)     | The Celeste POS website: Astro, nine languages, a terminal you can try with your own camera |
+| [`website/`](website/)     | The code of [the website][website]: Astro, nine languages, a terminal for your own camera   |
 | [`studio/`](studio/)       | Films, music, sound design, 3D and the emblem, all made by code                             |
 | [`brand/`](brand/)         | The emblem, fonts and icons                                                                 |
 | [`downloads/`](downloads/) | Where ready-made builds will appear                                                         |
@@ -160,6 +161,7 @@ with those stripes.
 Celeste POS is built by a small team. Dmitrii Prikhodko, in Montevideo, Uruguay, is its chief architect
 and the author of the idea. Banks, payment companies, investors and curious people are welcome.
 
+- Visit: [celeste-pos.pages.dev][website], in nine languages
 - Watch: [YouTube][youtube]
 - Read: [Telegram channel][telegram] (in Russian)
 - Write: [LinkedIn][linkedin]
@@ -171,6 +173,7 @@ licences. See [LICENSE.md](LICENSE.md).
 
 <!-- The only place where the addresses are set: every badge and link above follows. -->
 
+[website]: https://celeste-pos.pages.dev
 [youtube]: https://www.youtube.com/@celeste-pos
 [telegram]: https://t.me/celeste_pos
 [linkedin]: https://www.linkedin.com/in/dimbo1324/

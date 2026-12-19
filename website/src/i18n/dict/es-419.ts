@@ -208,7 +208,7 @@ const dict = {
   },
   gallery: {
     title: "Detrás de la sonrisa",
-    text: "La caja, el código y la ciudad donde se hace Celeste POS. Por ahora las fotos son de Unsplash; pronto las van a reemplazar las mías.",
+    text: "La terminal, el escritorio y la ciudad donde se hace Celeste POS. Nada de fotos de stock, todas son nuestras.",
     open: "Abrir imagen: {title}",
     prev: "Imagen anterior",
     next: "Imagen siguiente",
@@ -217,35 +217,35 @@ const dict = {
     items: [
       {
         title: "La terminal",
-        alt: "Sobre una taza de café, alguien le acerca una tarjeta a la terminal",
+        alt: "Una terminal de pago roja en la mano; la pantalla pide mirar a la cámara",
       },
       {
         title: "El lugar de trabajo",
-        alt: "Pantallas llenas de código bajo luz de neón",
+        alt: "Un escritorio junto a una pared azul: dos pantallas, un micrófono, una cámara web y auriculares",
       },
       {
-        title: "La sonrisa",
-        alt: "Una carita feliz de neón sobre una pared de ladrillo",
+        title: "No se convence",
+        alt: "La misma terminal con una cruz roja en la pantalla: no pudo confirmar a una persona real",
       },
       {
-        title: "En la caja",
-        alt: "El mostrador de madera de una cafetería pequeña",
+        title: "No y sí",
+        alt: "Dmitrii dos veces: serio sobre una línea recta y sonriente sobre una curva",
       },
       {
-        title: "La rambla",
-        alt: "La rambla de Montevideo, junto al agua",
+        title: "La playa",
+        alt: "Una playa de Montevideo bajo un cielo cargado de nubes",
       },
       {
-        title: "Palacio Salvo",
-        alt: "La torre del Palacio Salvo, en pleno centro de Montevideo",
+        title: "Una pausa",
+        alt: "Dmitrii junto al agua al atardecer",
       },
       {
-        title: "Ya de noche",
-        alt: "Una laptop con código sobre un escritorio de madera, de noche",
+        title: "Combustible",
+        alt: "Asado de tira a la parrilla en un plato blanco",
       },
       {
-        title: "Montevideo",
-        alt: "Las grandes letras blancas de Montevideo frente a la bahía",
+        title: "Palacio Legislativo",
+        alt: "El Palacio Legislativo de Montevideo bajo un cielo azul",
       },
     ],
   },

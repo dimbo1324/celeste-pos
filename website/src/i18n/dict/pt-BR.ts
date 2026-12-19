@@ -207,7 +207,7 @@ const dict = {
   },
   gallery: {
     title: "Por trás do sorriso",
-    text: "O caixa, o código e a cidade onde o Celeste POS é feito. Por enquanto as fotos são do Unsplash; logo as minhas vão ficar no lugar delas.",
+    text: "O terminal, a mesa de trabalho e a cidade onde o Celeste POS é feito. Nada de banco de imagens, as fotos são todas nossas.",
     open: "Abrir imagem: {title}",
     prev: "Imagem anterior",
     next: "Próxima imagem",
@@ -216,35 +216,35 @@ const dict = {
     items: [
       {
         title: "O terminal",
-        alt: "Sobre uma xícara de café, alguém aproxima um cartão do terminal",
+        alt: "Um terminal de pagamento vermelho na mão; a tela pede para olhar para a câmera",
       },
       {
         title: "O local de trabalho",
-        alt: "Telas cheias de código sob luz neon",
+        alt: "Uma mesa junto a uma parede azul: duas telas, um microfone, uma webcam e fones de ouvido",
       },
       {
-        title: "O sorriso",
-        alt: "Uma carinha sorridente de neon numa parede de tijolos",
+        title: "Não se convenceu",
+        alt: "O mesmo terminal com um X vermelho na tela: não conseguiu confirmar uma pessoa real",
       },
       {
-        title: "No caixa",
-        alt: "O balcão de madeira de uma cafeteria pequena",
+        title: "Não e sim",
+        alt: "Dmitrii duas vezes: sério sobre uma linha reta e sorrindo sobre uma curva",
       },
       {
-        title: "A rambla",
-        alt: "A orla de Montevidéu, pertinho da água",
+        title: "A praia",
+        alt: "Uma praia de Montevidéu sob um céu carregado de nuvens",
       },
       {
-        title: "Palacio Salvo",
-        alt: "A torre do Palacio Salvo, no centro de Montevidéu",
+        title: "Uma pausa",
+        alt: "Dmitrii à beira da água ao pôr do sol",
       },
       {
-        title: "Fim de noite",
-        alt: "Um notebook com código numa mesa de madeira, à noite",
+        title: "Combustível",
+        alt: "Costela bovina grelhada num prato branco",
       },
       {
-        title: "Montevidéu",
-        alt: "As grandes letras brancas de Montevideo de frente para a baía",
+        title: "Palácio Legislativo",
+        alt: "O Palácio Legislativo de Montevidéu sob um céu azul",
       },
     ],
   },

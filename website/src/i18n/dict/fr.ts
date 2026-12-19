@@ -212,7 +212,7 @@ const dict = {
   },
   gallery: {
     title: "Derrière le sourire",
-    text: "La caisse, le code et la ville où naît Celeste POS. Pour l’instant, les photos viennent d’Unsplash\u00a0; les miennes les remplaceront bientôt.",
+    text: "Le terminal, le bureau et la ville où naît Celeste POS. Aucune photo de banque d’images, rien que les nôtres.",
     open: "Ouvrir l’image\u00a0: {title}",
     prev: "Image précédente",
     next: "Image suivante",
@@ -221,35 +221,35 @@ const dict = {
     items: [
       {
         title: "Le terminal",
-        alt: "Au-dessus d’une tasse de café, une carte tendue vers un terminal",
+        alt: "Un terminal de paiement rouge tenu en main\u00a0; l’écran demande de regarder la caméra",
       },
       {
         title: "Le poste de travail",
-        alt: "Des écrans remplis de code sous une lumière néon",
+        alt: "Un bureau contre un mur bleu\u00a0: deux écrans, un micro, une webcam et un casque",
       },
       {
-        title: "Le sourire",
-        alt: "Un smiley en néon sur un mur de briques",
+        title: "Pas convaincu",
+        alt: "Le même terminal, une croix rouge à l’écran\u00a0: il n’a pas pu confirmer une personne réelle",
       },
       {
-        title: "En caisse",
-        alt: "Le comptoir en bois d’un petit café",
+        title: "Non et oui",
+        alt: "Dmitrii deux fois\u00a0: sérieux au-dessus d’une ligne droite, souriant au-dessus d’une courbe",
       },
       {
-        title: "La rambla",
-        alt: "Le front de mer de Montevideo, tout près de l’eau",
+        title: "La plage",
+        alt: "Une plage de Montevideo sous un ciel chargé de nuages",
       },
       {
-        title: "Palacio Salvo",
-        alt: "La tour du Palacio Salvo, au centre de Montevideo",
+        title: "Une pause",
+        alt: "Dmitrii au bord de l’eau, au coucher du soleil",
       },
       {
-        title: "Tard le soir",
-        alt: "Un ordinateur portable avec du code sur un bureau en bois, la nuit",
+        title: "Le carburant",
+        alt: "Des côtes de bœuf grillées sur une assiette blanche",
       },
       {
-        title: "Montevideo",
-        alt: "Les grandes lettres blanches de Montevideo face à la baie",
+        title: "Palais législatif",
+        alt: "Le parlement à Montevideo sous un ciel bleu",
       },
     ],
   },

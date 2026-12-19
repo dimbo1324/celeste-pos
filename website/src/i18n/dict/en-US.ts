@@ -210,7 +210,7 @@ const en = {
   },
   gallery: {
     title: "Behind the smile",
-    text: "The counter, the code and the city where Celeste POS is made. For now these photos are from Unsplash; mine will take their place soon.",
+    text: "The terminal, the desk and the city where Celeste POS is made. No stock photos, only our own.",
     open: "Open picture: {title}",
     prev: "Previous picture",
     next: "Next picture",
@@ -219,35 +219,35 @@ const en = {
     items: [
       {
         title: "The terminal",
-        alt: "A card held out to a terminal over a cup of coffee",
+        alt: "A red payment terminal held in a hand; its screen asks you to look at the camera",
       },
       {
         title: "The workplace",
-        alt: "Screens full of code in neon light",
+        alt: "A desk by a blue wall: two screens, a microphone, a webcam and headphones",
       },
       {
-        title: "The smile",
-        alt: "A neon smiley on a brick wall",
+        title: "Not convinced",
+        alt: "The same terminal with a red cross on its screen: it could not confirm a live person",
       },
       {
-        title: "At the counter",
-        alt: "The wooden counter of a small coffee shop",
+        title: "No and yes",
+        alt: "Dmitrii twice: a straight face over a flat line, a smile over a curved one",
       },
       {
-        title: "The rambla",
-        alt: "Montevideo’s waterfront, right by the water",
+        title: "The beach",
+        alt: "A sandy beach in Montevideo under heavy clouds",
       },
       {
-        title: "Palacio Salvo",
-        alt: "The tower of Palacio Salvo in downtown Montevideo",
+        title: "A break",
+        alt: "Dmitrii by the water at sunset",
       },
       {
-        title: "Late evening",
-        alt: "A laptop with code on a wooden desk at night",
+        title: "Developer fuel",
+        alt: "Grilled beef ribs on a white plate",
       },
       {
-        title: "Montevideo",
-        alt: "Big white letters spelling Montevideo above the bay",
+        title: "Palacio Legislativo",
+        alt: "The parliament building in Montevideo under a blue sky",
       },
     ],
   },

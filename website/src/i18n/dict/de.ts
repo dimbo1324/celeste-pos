@@ -207,7 +207,7 @@ const dict = {
   },
   gallery: {
     title: "Hinter dem Lächeln",
-    text: "Die Kasse, der Code und die Stadt, in der Celeste POS entsteht. Die Fotos stammen vorerst von Unsplash, bald kommen meine eigenen.",
+    text: "Das Terminal, der Schreibtisch und die Stadt, in der Celeste POS entsteht. Keine Stockfotos, nur eigene Bilder.",
     open: "Bild öffnen: {title}",
     prev: "Vorheriges Bild",
     next: "Nächstes Bild",
@@ -216,35 +216,35 @@ const dict = {
     items: [
       {
         title: "Das Terminal",
-        alt: "Über einer Tasse Kaffee wird eine Karte an ein Terminal gehalten",
+        alt: "Ein rotes Zahlungsterminal in der Hand, der Bildschirm bittet um einen Blick in die Kamera",
       },
       {
         title: "Der Arbeitsplatz",
-        alt: "Bildschirme voller Code im Neonlicht",
+        alt: "Ein Schreibtisch vor einer blauen Wand: zwei Bildschirme, Mikrofon, Webcam und Kopfhörer",
       },
       {
-        title: "Das Lächeln",
-        alt: "Ein Neon-Smiley an einer Backsteinwand",
+        title: "Nicht überzeugt",
+        alt: "Dasselbe Terminal mit rotem Kreuz auf dem Bildschirm: Es konnte keinen echten Menschen bestätigen",
       },
       {
-        title: "An der Kasse",
-        alt: "Die Holztheke eines kleinen Cafés",
+        title: "Nein und ja",
+        alt: "Dmitrii zweimal: ernst über einer geraden Linie, lächelnd über einer gebogenen",
       },
       {
-        title: "Die Rambla",
-        alt: "Die Uferpromenade von Montevideo, direkt am Wasser",
+        title: "Der Strand",
+        alt: "Ein Sandstrand in Montevideo unter schweren Wolken",
       },
       {
-        title: "Palacio Salvo",
-        alt: "Der Turm des Palacio Salvo im Zentrum von Montevideo",
+        title: "Eine Pause",
+        alt: "Dmitrii am Wasser bei Sonnenuntergang",
       },
       {
-        title: "Später Abend",
-        alt: "Ein Laptop mit Code auf einem Holztisch bei Nacht",
+        title: "Treibstoff",
+        alt: "Gegrillte Rinderrippen auf einem weißen Teller",
       },
       {
-        title: "Montevideo",
-        alt: "Der Schriftzug Montevideo in großen weißen Buchstaben über der Bucht",
+        title: "Palacio Legislativo",
+        alt: "Das Parlamentsgebäude in Montevideo unter blauem Himmel",
       },
     ],
   },

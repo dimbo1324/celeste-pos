@@ -66,7 +66,7 @@ Each switch is one file; nothing else changes.
 | The newest video from YouTube | `src/config/video.ts` | On: the uploads playlist always plays the channel's latest video, with no rebuild. `mode: "clip"` brings back the film fragment                                        |
 | The channel links             | `src/data/contact.ts` | `LINKS`: YouTube, Telegram, GitHub and LinkedIn, in one place; keep them equal to the bottom of the root README                                                        |
 | A Telegram chat               | `src/data/contact.ts` | On. `mode: "off"` hides it. There is no WhatsApp on purpose: it would show the owner's phone number                                                                    |
-| Photos of the gallery         | `src/assets/gallery/` | Our own. To change one, put a photo under the same number, `01.jpg` … `08.jpg`, then the captions                                                                      |
+| Photos of the gallery         | `src/assets/gallery/` | Our own. To change one, put a photo under the same number, `01.jpg` … `09.jpg`, then the captions                                                                      |
 | "Read my CV"                  | `src/data/contact.ts` | Set `CV_URL`. Check the file first: the site never shows a phone number                                                                                                |
 
 ## Hosting
@@ -148,6 +148,8 @@ only when somebody opens the mode.
   Rust Foundation.
 - Face landmarker: MediaPipe by Google, Apache 2.0 (`src/assets/models/face_landmarker.task`).
 - Ferris the crab: Karen Rustad Tölva, [public domain](https://rustacean.net).
+- The clip on the way to Russian (`public/media/russian.*`) is not our own work; it stands here at the
+  owner's word.
 - Gallery: the author's own photographs, see `src/assets/gallery/README.md`.
 - Photographs of the author, emblem, film and the picture of the flag: from the Celeste POS project.
 

@@ -9,10 +9,13 @@ import { composeLetter, fillThanks, mailLink, mailSubject, validField } from "..
 import { initEdge } from "./edge";
 import { type Mate, makeMate } from "./mate";
 import { recall, remember, returned } from "./memory";
-import { animate, clamp, reducedMotion, spring } from "./motion";
+import { animate, clamp, reducedMotion, spring, touchScreen } from "./motion";
 
 /** How long the copy button says "Copied" before it is itself again. */
 const COPIED_FOR = 2200; // ms
+
+/** A finger gives no warning before it presses the cross: the smiley gets this long to cry out. */
+const CRY_FOR = 750; // ms
 
 type Panel = "stub" | "failed" | "sent";
 
@@ -109,9 +112,18 @@ function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle |
   }
   const mate = makeMate(root, scroller);
   for (const event of ["input", "change"])
-    form.addEventListener(event, () => {
+    form.addEventListener(event, (e) => {
       keepDraft();
       mate?.wrote(fields.every(check));
+      // A field is filled once the visitor goes on to the next one.
+      const input = e.target;
+      if (event !== "change") return;
+      if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) return;
+      if (input.type === "radio") return mate?.heard(input.value, true);
+      const field = input.closest<HTMLElement>("[data-field]");
+      const filled =
+        input.type === "checkbox" ? (input as HTMLInputElement).checked : input.value.trim();
+      if (field && filled) mate?.heard(field.dataset.field ?? "", check(field));
     });
 
   const value = (name: string) =>
@@ -200,6 +212,7 @@ function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle |
     summary.hidden = bad.length === 0;
     if (bad.length) {
       bad[0]?.querySelector<HTMLElement>("input, textarea")?.focus();
+      mate?.missed();
       return;
     }
     // A hidden field that only robots fill in: nothing is sent.
@@ -320,9 +333,15 @@ export function initForms(): void {
   const open = (topic?: string, quietly = false) => {
     if (!sheet) return;
     chooseTopic(sheet, topic);
+    elsewhere = false;
     sheet.showModal();
     remember("sheet", location.pathname);
-    sheet.querySelector<HTMLInputElement>(".cf-form:not([hidden]) .fields input")?.focus();
+    // On a phone the keyboard would cover half of the form, and the smiley's hello with it.
+    sheet
+      .querySelector<HTMLElement>(
+        touchScreen() ? "[data-edge-scroll]" : ".cf-form:not([hidden]) .fields input",
+      )
+      ?.focus();
     inSheet?.mate?.wake();
     if (!reduce && !quietly) {
       sheet.animate([{ transform: "translateX(100%)" }, { transform: "none" }], {
@@ -387,7 +406,35 @@ export function initForms(): void {
     }
   });
 
-  sheet?.querySelector("[data-sheet-close]")?.addEventListener("click", close);
+  const cross = sheet?.querySelector<HTMLElement>("[data-sheet-close]");
+  let crying = 0;
+  cross?.addEventListener("click", (e) => {
+    const finger = (e as PointerEvent).pointerType === "touch";
+    // The sheet closes by itself a moment later; a second tap closes it at once.
+    if (!finger || crying || !inSheet?.mate?.leaving(true)) {
+      clearTimeout(crying);
+      crying = 0;
+      return close();
+    }
+    crying = window.setTimeout(() => {
+      crying = 0;
+      close();
+    }, CRY_FOR);
+  });
+  // A hand on the cross frightens the smiley. The sheet opens under a resting pointer, often with the
+  // cross right below it: that is no wish to leave, so the pointer must have been elsewhere first.
+  let elsewhere = false;
+  sheet?.addEventListener("pointermove", (e) => {
+    if (!cross?.contains(e.target as Node)) elsewhere = true;
+  });
+  cross?.addEventListener("pointerenter", (e) => {
+    if (e.pointerType !== "touch" && elsewhere) inSheet?.mate?.leaving(true);
+  });
+  cross?.addEventListener("pointerleave", () => inSheet?.mate?.leaving(false));
+  cross?.addEventListener("focus", () => {
+    if (cross.matches(":focus-visible")) inSheet?.mate?.leaving(true);
+  });
+  cross?.addEventListener("blur", () => inSheet?.mate?.leaving(false));
   sheet?.addEventListener("cancel", (e) => {
     e.preventDefault();
     close();

@@ -20,7 +20,7 @@ const { i18n } = Astro.props;
       <path d="M6 6l12 12M18 6L6 18"></path>
     </svg>
   </button>
-  <div class="sheet-scroll" data-edge-scroll>
+  <div class="sheet-scroll" data-edge-scroll tabindex="-1">
     <ContactForm i18n={i18n} prefix="sheet" />
   </div>
   <svg class="sheet-edge" data-edge aria-hidden="true">
@@ -50,6 +50,7 @@ const { i18n } = Astro.props;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
+    outline: none;
   }
 
   .sheet-scroll::-webkit-scrollbar {

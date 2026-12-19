@@ -224,6 +224,27 @@ export function initGallery(root: HTMLElement): void {
   addEventListener("pointercancel", drop);
   row.addEventListener("dragstart", (e) => e.preventDefault());
 
+  // ---- the living pictures: they play while they are on the screen, and only then ----
+  const clips = [...root.querySelectorAll<HTMLVideoElement>("[data-gallery-clip]")];
+  const run = (clip: HTMLVideoElement) => {
+    // Its first frame must not flash in white over the photo: it shows once it really plays.
+    clip.addEventListener("playing", () => clip.classList.add("alive"), { once: true });
+    void clip.play().catch(() => {});
+  };
+  if (!reduce) {
+    const eye = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          const clip = target as HTMLVideoElement;
+          if (isIntersecting) run(clip);
+          else clip.pause();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    clips.forEach((clip) => eye.observe(clip));
+  }
+
   // ---- the whole screen ----
   const viewer = root.querySelector<HTMLDialogElement>("[data-gallery-viewer]");
   const stage = viewer?.querySelector<HTMLElement>("[data-gallery-stage]");
@@ -249,6 +270,13 @@ export function initGallery(root: HTMLElement): void {
       img?.width && img.height ? img.width / img.height : shot.offsetWidth / shot.offsetHeight;
     stage.style.setProperty("--r", ratio.toFixed(4));
     stage.replaceChildren(...(copy ? [copy] : []));
+    const film = shot.querySelector("video")?.cloneNode(true) as HTMLVideoElement | undefined;
+    if (film && !reduce) {
+      film.classList.remove("alive");
+      film.muted = true; // a copied element forgets that it was silent
+      stage.append(film);
+      run(film);
+    }
     caption.textContent = button.querySelector(".caption")?.textContent ?? "";
     count.textContent = (viewer.dataset.counter ?? "{n} / {all}")
       .replace("{n}", String(at + 1))
@@ -285,6 +313,7 @@ export function initGallery(root: HTMLElement): void {
   const close = () => {
     const done = () => {
       viewer.close();
+      stage.querySelector("video")?.remove();
       shots[at]?.focus({ preventScroll: true });
     };
     if (reduce) return done();

@@ -73,6 +73,19 @@ const items = GALLERY.map((place) => {
                     decoding="async"
                     draggable="false"
                   />
+                  {item.clip && (
+                    <video
+                      data-gallery-clip
+                      src={item.clip}
+                      preload="none"
+                      muted
+                      loop
+                      playsinline
+                      disablepictureinpicture
+                      aria-hidden="true"
+                      tabindex="-1"
+                    />
+                  )}
                 </span>
                 <span class="caption">{item.title}</span>
               </button>
@@ -336,6 +349,30 @@ const items = GALLERY.map((place) => {
     height: 100%;
     object-fit: cover;
     transition: transform 0.7s var(--ease-out);
+  }
+
+  /* A living picture: the film lies over its own photo and shows once it plays. */
+  .shot video,
+  .stage :global(video) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.3s,
+      transform 0.7s var(--ease-out);
+  }
+
+  .shot video:global(.alive),
+  .stage :global(video.alive) {
+    opacity: 1;
+  }
+
+  .frame:hover .shot video {
+    transform: scale(1.06);
   }
 
   .frame:hover .shot :global(img) {

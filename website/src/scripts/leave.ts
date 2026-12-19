@@ -5,7 +5,8 @@
  *   still refuses, the site opens here;
  * - into the terminal mode, which opens under it;
  * - to another language: the new page starts under the same glass (`restore.js`), so the text
- *   changes out of sight and nothing jumps.
+ *   changes out of sight and nothing jumps. On the way to Russian a short film plays in the place
+ *   of the sign, once it is loaded.
  */
 import { parsePoint } from "../lib/json";
 import { remember } from "./memory";
@@ -24,6 +25,8 @@ const NAMES: Record<string, string> = {
   "github.com": "GitHub",
 };
 const OPEN_AFTER = 950; // ms from the click to the new tab
+/** The way to Russian, in ms from the click: the film starts, the name shows, the page goes. */
+const FILM = { from: 200, name: 600, until: 3600 };
 const EASE = "cubic-bezier(0.3, 0.75, 0.25, 1)";
 
 const nameOf = (url: URL) => {
@@ -48,6 +51,9 @@ export function initLeave(): void {
   const line = root?.querySelector<SVGPathElement>("[data-leave-line]");
   const dots = [...(root?.querySelectorAll<SVGCircleElement>("[data-leave-dot]") ?? [])];
   const text = root?.querySelector<HTMLElement>("[data-leave-text]");
+  const film = root?.querySelector<HTMLVideoElement>("[data-leave-film]");
+  const last = root?.querySelector<HTMLImageElement>("[data-leave-end]");
+  const arc = root?.querySelector<SVGEllipseElement>("[data-leave-arc]");
   if (!root || !drop || !ring || !body || !line || !text) return;
   if (!("showPopover" in root) || reducedMotion()) return;
 
@@ -98,7 +104,10 @@ export function initLeave(): void {
       fill: "both",
     });
     const done = () => {
-      if (!busy && root.matches(":popover-open")) root.hidePopover();
+      if (busy) return;
+      if (root.matches(":popover-open")) root.hidePopover();
+      film?.pause();
+      root.classList.remove("with-film", "lit", "arrived");
     };
     spread(false).finished.then(done, done);
   };
@@ -108,9 +117,11 @@ export function initLeave(): void {
     ring.style.cssText = `left:${x - at.r}px;top:${y - at.r}px;width:${2 * at.r}px;height:${2 * at.r}px`;
   };
 
-  /** The drop spreads, the line draws itself and smiles; then `go` runs. */
-  const cover = (words: string, x: number, y: number, go: () => void) => {
+  /** The drop spreads, the line draws itself and plays; then `go` runs. */
+  const cover = (words: string, x: number, y: number, go: () => void, plays = false) => {
     busy = true;
+    root.classList.toggle("with-film", plays);
+    root.classList.remove("lit", "arrived");
     place(x, y);
     text.textContent = "";
     sign(0);
@@ -123,8 +134,28 @@ export function initLeave(): void {
         { opacity: 0, transform: "translateY(0.5rem)" },
         { opacity: 1, transform: "none" },
       ],
-      { duration: 320, delay: 220, easing: EASE, fill: "both" },
+      { duration: 320, delay: plays ? FILM.name : 220, easing: EASE, fill: "both" },
     );
+    if (plays && film) {
+      film.currentTime = 0;
+      body.firstElementChild?.animate(
+        [
+          { opacity: 0, transform: "scale(0.6)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 480, delay: 120, easing: "cubic-bezier(0.34, 1.5, 0.6, 1)", fill: "both" },
+      );
+      arc?.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+        duration: FILM.until - FILM.from - 500,
+        delay: FILM.from,
+        easing: "cubic-bezier(0.5, 0.1, 0.3, 1)",
+        fill: "both",
+      });
+      setTimeout(() => busy && void film.play().catch(() => {}), FILM.from);
+      setTimeout(() => busy && root.classList.add("lit"), FILM.name);
+      timer = window.setTimeout(go, FILM.until);
+      return;
+    }
     animate((t) => {
       sign(t);
       return busy && t < 1;
@@ -150,11 +181,30 @@ export function initLeave(): void {
 
   const speak = (link: HTMLAnchorElement, x: number, y: number) => {
     const words = link.textContent?.trim() ?? "";
-    cover(words, x, y, () => {
-      remember("glass", { x, y, text: words });
-      location.href = link.href;
-    });
+    const plays = link.dataset.langLink === "ru" && (film?.readyState ?? 0) > 2;
+    cover(
+      words,
+      x,
+      y,
+      () => {
+        remember("glass", { x, y, text: words, plays });
+        location.href = link.href;
+      },
+      plays,
+    );
   };
+
+  // The film loads when somebody looks at the list of languages, not with the page.
+  if (film) {
+    const eye = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      eye.disconnect();
+      film.preload = "auto";
+      film.load();
+      if (last) last.src = last.dataset.src ?? "";
+    });
+    document.querySelectorAll('[data-lang-link="ru"]').forEach((link) => eye.observe(link));
+  }
 
   pane = {
     through: (words, x, y, change) => {

@@ -1,21 +1,67 @@
 ---
 /**
- * Company for whoever fills the form in: two dots and a line. It smiles while something is being
- * written, goes flat when the writing stops, then grows sad and cries a little. It looks for
- * empty room in the visible part of the form, well away from the words and fields, and never covers
- * anything. See src/scripts/mate.ts.
+ * Company for whoever fills the form in: two dots and a line. It says hello and asks to fill the
+ * form in, smiles while something is being written, goes flat when the writing stops, then grows sad
+ * and cries a little. A hand on the cross frightens it: it grows and begs not to go. What it says
+ * stands in a bubble, as in a comic. It looks for empty room in the visible part of the form, well
+ * away from the words and fields. Where a big zoom leaves no room it steps onto the page all the same:
+ * a patch in the colour of the ground travels with it and paints over what it stands on, and all of it
+ * is back when it moves on. See src/scripts/mate.ts; the ink: src/lib/bubble.ts. A screen reader hears none of it: the
+ * form says everything itself.
  */
+import type { Dictionary } from "../../i18n/types";
+
+interface Props {
+  lines: Dictionary["form"]["mate"];
+  /** Tells apart the dots of two bubbles on one page. */
+  uid: string;
+}
+
+const { lines, uid } = Astro.props;
 ---
 
+<div class="say" data-mate-say data-lines={JSON.stringify(lines)} aria-hidden="true">
+  <svg class="comic" data-mate-comic>
+    <defs>
+      <pattern
+        id={`${uid}-dots`}
+        width="6"
+        height="6"
+        patternUnits="userSpaceOnUse"
+        patternTransform="rotate(38)"
+      >
+        <circle cx="3" cy="3" r="1.35"></circle>
+      </pattern>
+      <linearGradient id={`${uid}-fade`} x1="0.35" y1="0.2" x2="0.95" y2="1">
+        <stop offset="0.35" stop-color="#000"></stop>
+        <stop offset="1" stop-color="#fff"></stop>
+      </linearGradient>
+      <mask id={`${uid}-corner`} maskContentUnits="objectBoundingBox">
+        <rect width="1" height="1" fill={`url(#${uid}-fade)`}></rect>
+      </mask>
+    </defs>
+    <path class="shade" data-ink="outline"></path>
+    <path class="paper" data-ink="outline"></path>
+    <path data-ink="outline" fill={`url(#${uid}-dots)`} mask={`url(#${uid}-corner)`}></path>
+    <path class="line" data-ink="outline"></path>
+    <path class="line boil" data-ink="again"></path>
+    <path class="apart" data-ink="apart"></path>
+  </svg>
+  <span class="words" data-mate-words></span>
+</div>
 <div class="mate" data-mate aria-hidden="true">
+  <i class="patch"></i>
   <svg viewBox="-38 -27 76 60">
     <g class="look" data-mate-look>
       <circle class="dot" cx="-12" cy="-10" r="3.7"></circle>
       <circle class="dot" cx="12" cy="-10" r="3.7"></circle>
     </g>
+    <path class="brow" d="M-18 -19.5 Q-12 -24 -6 -20.5"></path>
+    <path class="brow" d="M18 -19.5 Q12 -24 6 -20.5"></path>
     <path class="tear" d="M-12 -4 q4 6 0 8.6 q-4 -2.6 0 -8.6Z"></path>
     <path class="tear late" d="M12 -4 q4 6 0 8.6 q-4 -2.6 0 -8.6Z"></path>
     <path class="mouth" data-mate-mouth d="M-21 8 Q0 8 21 8"></path>
+    <ellipse class="gasp" cx="0" cy="12" rx="7.5" ry="9"></ellipse>
   </svg>
 </div>
 
@@ -42,12 +88,278 @@
 
   .mate:global(.here) {
     opacity: 1;
+    pointer-events: auto;
   }
 
-  svg {
+  /* The ground it carries along: it paints over whatever it stands on, with a soft rim. */
+  .patch {
+    position: absolute;
+    inset: 2px;
+    border-radius: 42%;
+    background: var(--ground, var(--bg));
+    box-shadow: 0 0 12px 9px var(--ground, var(--bg));
+    opacity: 0;
+    transition:
+      opacity 0.25s,
+      background 0.3s,
+      box-shadow 0.3s;
+  }
+
+  .mate:global(.over) {
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .mate:global(.over) .patch {
+    opacity: 1;
+  }
+
+  /* What it says, as in a comic: paper, ink, dots of print and a shadow of plain colour. */
+  .say {
+    --ink: #12123f;
+    --paper: #ffffff;
+    --shade: var(--line);
+    --dots: #2f8bff59;
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 5;
+    width: max-content;
+    max-width: min(13.5rem, var(--room, 100vw));
+    padding: 0.75rem 1.125rem;
+    color: var(--ink);
+    font-size: calc(1rem * var(--m, 1));
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.24;
+    text-align: center;
+    text-wrap: balance;
+    opacity: 0;
+    scale: 0.4;
+    rotate: -5deg;
+    pointer-events: none;
+    transition:
+      opacity 0.14s,
+      scale 0.2s var(--ease-out),
+      rotate 0.2s;
+  }
+
+  :global(html[data-theme="dark"]) .say:not(:global([data-voice="shout"])) {
+    --shade: var(--sun);
+    --dots: #ffb30066;
+  }
+
+  /* The sparks stand on the page, not on the paper: by night they are light. */
+  :global(html[data-theme="dark"]) .say:global([data-voice="speech"]) .apart {
+    stroke: var(--sun);
+  }
+
+  .say:global([data-side="above"]) {
+    transform-origin: 50% 130%;
+  }
+
+  .say:global([data-side="below"]) {
+    transform-origin: 50% -30%;
+  }
+
+  .say:global([data-side="left"]) {
+    transform-origin: 115% 50%;
+  }
+
+  .say:global([data-side="right"]) {
+    transform-origin: -15% 50%;
+  }
+
+  .say:global(.here) {
+    opacity: 1;
+    scale: 1;
+    rotate: -1.2deg;
+    transition:
+      opacity 0.12s 0.14s,
+      scale 0.42s 0.14s cubic-bezier(0.3, 1.9, 0.5, 1),
+      rotate 0.42s 0.14s cubic-bezier(0.3, 1.9, 0.5, 1);
+  }
+
+  .comic {
+    position: absolute;
+    overflow: visible;
+  }
+
+  .comic path {
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .comic pattern circle {
+    fill: var(--dots);
+  }
+
+  .shade {
+    fill: var(--shade);
+    stroke: var(--shade);
+    stroke-width: 3;
+    transform: translate(5px, 6px);
+  }
+
+  .paper {
+    fill: var(--paper);
+  }
+
+  .line,
+  .apart {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+
+  .apart {
+    stroke-width: 2.6;
+  }
+
+  /* Two drawings of the same line in turn: the ink is never quite still. */
+  :global(html:not(.motion)) .boil {
+    display: none;
+  }
+
+  :global(html.motion) .say:global(.here) .line {
+    animation: ink-boil 0.46s steps(1) infinite;
+  }
+
+  :global(html.motion) .say:global(.here) .line.boil {
+    animation-delay: -0.23s;
+  }
+
+  @keyframes ink-boil {
+    0% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .words {
+    position: relative;
+  }
+
+  /* A thought: a cloud on pale paper. */
+  .say:global([data-voice="thought"]) {
+    --paper: #eef6ff;
+    padding: 0.8125rem 1.25rem;
+    font-weight: 560;
+  }
+
+  .say:global([data-voice="thought"]) .apart {
+    fill: var(--paper);
+  }
+
+  /* It writes word by word. */
+  :global(html.motion) .words :global(span) {
+    animation: say-word 0.16s calc(0.2s + var(--i) * 0.07s) both;
+  }
+
+  @keyframes say-word {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* A shout: a burst on the colour of the sun. */
+  .say:global([data-voice="shout"]) {
+    --paper: #ffc83d;
+    --shade: #ff5d4d;
+    --dots: #ff7a2e8c;
+    z-index: 6;
+    max-width: min(14.75rem, var(--room, 100vw));
+    padding: 1.0625rem 1.625rem;
+    font-size: calc(clamp(1.1875rem, 1.05rem + 0.5vw, 1.375rem) * var(--m, 1));
+    font-weight: 820;
+    letter-spacing: -0.015em;
+    line-height: 1.06;
+    text-transform: uppercase;
+  }
+
+  .say:global([data-voice="shout"]) .line {
+    stroke-width: 3.6;
+  }
+
+  :global(html.motion) .say:global([data-voice="shout"].here) {
+    animation: say-loud 0.17s 0.5s ease-in-out infinite alternate;
+  }
+
+  :global(html.motion) .say:global([data-voice="shout"]) .words :global(span) {
+    animation: none;
+  }
+
+  @keyframes say-loud {
+    from {
+      rotate: -2.2deg;
+    }
+    to {
+      rotate: 0.8deg;
+      scale: 1.045;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .say:not(:global([data-voice="shout"])) {
+      max-width: min(14.5rem, 100vw - 9.25rem);
+      padding: 0.625rem 0.9375rem;
+      font-size: calc(0.9375rem * var(--m, 1));
+    }
+  }
+
+  .mate svg {
+    position: relative;
     display: block;
     width: 100%;
     height: 100%;
+  }
+
+  /* Frightened: wide eyes, brows up, the line becomes a cry. It grows and trembles. */
+  .brow,
+  .gasp {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    opacity: 0;
+  }
+
+  .gasp {
+    stroke-width: 4.6;
+  }
+
+  .mate:global(.scared) {
+    z-index: 4;
+    pointer-events: none;
+    transition-duration: 0.32s, 0.2s;
+  }
+
+  .mate:global(.scared) :is(.brow, .gasp) {
+    opacity: 1;
+  }
+
+  .mate:global(.scared) .mouth {
+    opacity: 0;
+  }
+
+  .mate:global(.scared) .dot {
+    animation: none;
+    transform: scale(1.5);
+  }
+
+  :global(html.motion) .mate:global(.scared) svg {
+    animation: mate-tremble 0.13s linear infinite alternate;
+  }
+
+  @keyframes mate-tremble {
+    from {
+      transform: translate(-1.6px, 0.6px) rotate(-1.6deg);
+    }
+    to {
+      transform: translate(1.6px, -0.6px) rotate(1.6deg);
+    }
   }
 
   .look {
@@ -58,6 +370,7 @@
     fill: currentColor;
     transform-box: fill-box;
     transform-origin: center;
+    transition: transform 0.2s var(--ease-out);
   }
 
   :global(html.motion) .dot {

@@ -1,0 +1,22 @@
+---
+name: refresh-from-dev
+description: Use when the public text may have fallen behind the product, when the owner asks to update the showcase, or before a release or a post - compares every public statement with the private repository next door and fixes what is stale.
+---
+
+# Refresh the showcase from the product
+
+1. `git -C ../celeste-pos-dev status -sb` and `git -C ../celeste-pos-dev log -15 --date=iso-strict`:
+   what changed since this repository last spoke about the product
+   (`git log -1 --date=iso-strict -- README.md website/src/data`).
+2. Read `docs/architecture/overview.md`, the summary table of `internal/docs/ROADMAP.md` and the newest
+   decisions in `internal/docs/open-questions.md` there. Read only; never `.env*`, `out/`, `dist/` or
+   keys.
+3. Compare with the statements here:
+   - `README.md`: the status note, "How it works", "Any doubt means no", "Under the hood";
+   - `website/src/data/facts.ts`: every figure, its source and date; count again, do not estimate;
+   - `website/src/data/journal.ts` and the dictionaries, when a fact in them changed;
+   - the pictures in `assets/`: name the ones that no longer match.
+4. Change only what is stale, in the README and on the website together. In the website follow
+   `website/AGENTS.md`; a changed sentence changes in all nine languages.
+5. Run `publish-check`, commit to `main`, and tell the owner in Russian what was stale, what it says
+   now and what you could not confirm.

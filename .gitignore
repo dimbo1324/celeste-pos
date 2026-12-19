@@ -31,4 +31,5 @@ node_modules/
 .DS_Store
 Thumbs.db
 desktop.ini
-.claude/
+.claude/worktrees/
+.claude/settings.local.json

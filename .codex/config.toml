@@ -1,0 +1,5 @@
+# Project defaults for Codex. Personal settings belong in ~/.codex/config.toml. The rules are in AGENTS.md.
+
+model_reasoning_effort = "medium"
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"

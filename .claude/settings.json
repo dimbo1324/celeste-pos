@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "additionalDirectories": ["../celeste-pos-dev"],
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git grep:*)",
+      "Bash(git -C ../celeste-pos-dev status:*)",
+      "Bash(git -C ../celeste-pos-dev log:*)",
+      "Bash(git -C ../celeste-pos-dev show:*)",
+      "Bash(git -C ../celeste-pos-dev grep:*)",
+      "Bash(npm run check:*)",
+      "Bash(npm run build:*)",
+      "Bash(npm run fmt:*)",
+      "Bash(npm test:*)"
+    ],
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean -f*)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(~/.ssh/**)",
+      "Edit(~/.ssh/**)",
+      "Read(~/.celeste/**)",
+      "Edit(~/.celeste/**)",
+      "Read(../celeste-pos-dev/.env*)",
+      "Read(../celeste-pos-dev/out/**)",
+      "Read(../celeste-pos-dev/dist/**)",
+      "Edit(../celeste-pos-dev/**)"
+    ]
+  }
+}

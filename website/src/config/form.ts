@@ -15,7 +15,7 @@ export type FormMode = "stub" | "live";
 
 export const FORM = {
   mode: "live" as FormMode,
-  endpoint: "https://formspree.io/f/mqpbdrzw",
+  endpoint: "https://formspree.io/f/mqpbdrzw" as string,
   /** How the service wants the data. */
   format: "json" as "json" | "form",
   /** Give up after this long and keep the visitor's text. */

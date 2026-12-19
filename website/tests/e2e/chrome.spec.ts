@@ -1,13 +1,15 @@
 import { expect } from "@playwright/test";
 import { LANGS, ready, test } from "./helpers";
 
-test("the theme changes at once, and only the toggle animates", async ({ page }) => {
-  await page.goto("/");
+test("the theme changes at once, and only the toggle animates", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "the toggle lives in the menu on a phone");
+  // Not the home page: its first screen is night in both themes, so the toggle is away there.
+  await page.goto("/contact/");
   await ready(page);
   const html = page.locator("html");
   const before = await html.getAttribute("data-theme");
   const toggle = page.locator("[data-theme-toggle]:visible").first();
-  test.skip(!(await toggle.count()), "the toggle lives in the menu on a phone");
+  await expect(toggle).toBeVisible();
   await toggle.click();
   await expect(html).not.toHaveAttribute("data-theme", before ?? "");
   await expect(toggle).toHaveClass(/turning/);

@@ -28,7 +28,7 @@ const dict = {
       contact: {
         title: "Contacto · Celeste POS",
         description:
-          "Escríbele a Dmitrii Prikhodko si quieres invertir en Celeste POS, integrarlo en tu producto o contratarlo.",
+          "Escríbele a Dmitrii Prikhodko si quieres invertir en Celeste POS, integrarlo en tu producto u ofrecerle trabajo.",
       },
       notFound: {
         title: "Página no encontrada · Celeste POS",
@@ -37,7 +37,7 @@ const dict = {
       privacy: {
         title: "Tus datos · Celeste POS",
         description:
-          "Qué recoge este sitio, qué guarda tu navegador y qué nunca sale de tu dispositivo.",
+          "Qué recopila este sitio, qué guarda tu navegador y qué nunca sale de tu dispositivo.",
       },
     },
   },
@@ -81,7 +81,7 @@ const dict = {
       sample: "Escrito para esta página. No es el código de Celeste POS.",
       fast: "**Rápido**: código máquina, sin recolector de basura, sin pausas.",
       safe: "**Seguro**: sin null, sin carreras de datos, sin uso de memoria liberada.",
-      modern: "**Moderno**: async, tipos estrictos, una sola herramienta para todo.",
+      modern: "**Moderno**: async, tipado fuerte, una sola herramienta para todo.",
       compiler: "El compilador nos obliga a manejar cada resultado.",
     },
     output: {
@@ -110,7 +110,7 @@ const dict = {
   },
   doubt: {
     title: "Ante la duda, no.",
-    text: "Si una verificación falla, tarda demasiado o no está segura, no se cobra nada. El cliente paga de otra forma y listo.",
+    text: "Si una verificación falla, tarda demasiado o deja dudas, no se cobra nada. El cliente paga de otra forma y listo.",
     rows: [
       {
         case: "Un cliente real, sonriendo",
@@ -153,8 +153,8 @@ const dict = {
     title: "Último video",
     text: "Aquí siempre está lo más nuevo del canal de Celeste POS.",
     textClip:
-      "Un fragmento de la película de Celeste POS. Cuando el canal publique videos, el más reciente se verá aquí mismo.",
-    follow: "Dale play y te va a seguir mientras te desplazas.",
+      "Un fragmento del corto de Celeste POS. Cuando el canal publique videos, el más reciente se verá aquí mismo.",
+    follow: "Dale play y te va a seguir mientras te desplazas por la página.",
     open: "Ver en YouTube",
     play: "Reproducir video",
     pause: "Pausar video",
@@ -199,7 +199,7 @@ const dict = {
       },
       {
         title: "Lenguajes de programación",
-        text: "C++ y Python. Hace tres meses que programo en Rust, y poco a poco está reemplazando a C++.",
+        text: "C++ y Python. Hace tres meses que programo en Rust, y en mi caso poco a poco está reemplazando a C++.",
       },
       {
         title: "Formación",
@@ -226,7 +226,7 @@ const dict = {
       },
       {
         title: "La sonrisa",
-        alt: "Una carita de neón sobre una pared de ladrillo",
+        alt: "Una carita feliz de neón sobre una pared de ladrillo",
       },
       {
         title: "En la caja",
@@ -290,7 +290,7 @@ const dict = {
       text: "Esta terminal funciona como la real, solo que está dibujada. Escribe un monto, mira y sonríe.",
       steps: [
         "Escribe cualquier monto y presiona “Pagar con una sonrisa”.",
-        "La terminal busca una cara: que no esté muy lejos, que haya luz y que esté neutra.",
+        "La terminal busca tu cara: bastante cerca, con buena luz y neutra.",
         "Ahora, la sonrisa. Desliza hacia abajo la línea de la pantalla o presiona el botón.",
         "La respuesta. Si sonríes, sale el papel. Si no, no se cobra nada.",
       ],
@@ -319,11 +319,11 @@ const dict = {
     entries: [
       {
         title: "Un solo nombre: Celeste POS",
-        text: "El proyecto ahora tiene un solo nombre, y su parte pública está en GitHub: este sitio, las películas y la marca. El código del producto sigue siendo privado.",
+        text: "El proyecto ahora tiene un solo nombre, y su parte pública está en GitHub: este sitio, los videos y la marca. El código del producto sigue siendo privado.",
       },
       {
         title: "Este sitio",
-        text: "Lo hizo el mismo desarrollador, alrededor de una sola línea que sabe sonreír.",
+        text: "Lo hizo el mismo desarrollador, en torno a una sola línea que sabe sonreír.",
       },
       {
         title: "Fase de prueba",
@@ -448,7 +448,7 @@ const dict = {
     ],
     verdicts: [
       "Pagado.",
-      "Detenido. Una pantalla no es una persona.",
+      "Bloqueado. Una pantalla no es una persona.",
       "No se cobró. Mirar no es pagar.",
       "Rechazado. El banco dijo que no.",
     ],
@@ -578,7 +578,7 @@ const dict = {
   },
   privacy: {
     title: "Tus datos.",
-    lead: "Qué recoge este sitio, qué guarda tu navegador y qué nunca sale de tu dispositivo, en pocas palabras.",
+    lead: "Qué recopila este sitio, qué guarda tu navegador y qué nunca sale de tu dispositivo, en palabras simples.",
     updated: "Actualizado el {date}",
     form: {
       title: "El formulario",

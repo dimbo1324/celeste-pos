@@ -80,7 +80,7 @@ const dict = {
       sample: "Für diese Seite geschrieben. Nicht der Code von Celeste POS.",
       fast: "**Schnell**: Maschinencode, kein Garbage Collector, keine Pausen.",
       safe: "**Sicher**: kein null, keine Data Races, kein Use-after-free.",
-      modern: "**Modern**: async, starke Typen, ein Werkzeug für alles.",
+      modern: "**Modern**: async, starke Typisierung, ein Werkzeug für alles.",
       compiler: "Der Compiler zwingt uns, jeden Fall zu behandeln.",
     },
     output: {
@@ -109,7 +109,7 @@ const dict = {
   },
   doubt: {
     title: "Im Zweifel heißt es Nein.",
-    text: "Wenn eine Prüfung fehlschlägt, zu lange dauert oder unsicher ist, wird nichts abgebucht. Dann zahlt der Kunde eben anders.",
+    text: "Wenn eine Prüfung fehlschlägt, zu lange dauert oder nicht eindeutig ist, wird nichts abgebucht. Dann zahlt der Kunde eben anders.",
     rows: [
       {
         case: "Ein echter Kunde, der lächelt",
@@ -144,7 +144,7 @@ const dict = {
       },
       {
         title: "Als Nächstes",
-        text: "Eine erste echte Bank. Bis dahin bleibt Celeste POS nicht kommerziell.",
+        text: "Eine erste echte Bank. Bis dahin bleibt Celeste POS ein nicht kommerzielles Projekt.",
       },
     ],
   },
@@ -194,7 +194,7 @@ const dict = {
     facts: [
       {
         title: "Ingenieurwesen",
-        text: "Über fünf Jahre in Öl und Gas, Kern- und Wärmekraft. Automatisierung, industrielles IoT, digitale Zwillinge.",
+        text: "Über fünf Jahre in der Öl- und Gasbranche, in Kern- und Wärmekraft. Automatisierung, industrielles IoT, digitale Zwillinge.",
       },
       {
         title: "Programmiersprachen",
@@ -202,13 +202,13 @@ const dict = {
       },
       {
         title: "Ausbildung",
-        text: "Master in Wärmeenergietechnik, mit Auszeichnung. C++-Entwickler-Diplom, 2025.",
+        text: "Master in Wärmeenergietechnik, mit Auszeichnung. Abschluss als C++-Entwickler, 2025.",
       },
     ],
   },
   gallery: {
     title: "Hinter dem Lächeln",
-    text: "Die Kasse, der Code und die Stadt, in der Celeste POS entsteht. Die Fotos stammen vorerst von Unsplash, bald ersetzen meine sie.",
+    text: "Die Kasse, der Code und die Stadt, in der Celeste POS entsteht. Die Fotos stammen vorerst von Unsplash, bald kommen meine eigenen.",
     open: "Bild öffnen: {title}",
     prev: "Vorheriges Bild",
     next: "Nächstes Bild",
@@ -245,7 +245,7 @@ const dict = {
       },
       {
         title: "Montevideo",
-        alt: "Große weiße Buchstaben, Montevideo, über der Bucht",
+        alt: "Der Schriftzug Montevideo in großen weißen Buchstaben über der Bucht",
       },
     ],
   },
@@ -334,7 +334,7 @@ const dict = {
       },
       {
         title: "Der Name Celeste",
-        text: "Das Projekt bekam seinen Namen und sein Emblem, ein Capybara im Rahmen der Gesichtserkennung.",
+        text: "Das Projekt bekam seinen Namen und sein Emblem, ein Capybara im Suchrahmen der Gesichtserkennung.",
       },
       {
         title: "Ein kleiner Server reicht",
@@ -421,11 +421,11 @@ const dict = {
       },
       {
         q: "Wer ist das?",
-        a: "Das Gesicht wird mit den Menschen verglichen, die Celeste POS eingeschaltet haben.",
+        a: "Das Gesicht wird mit allen abgeglichen, die Celeste POS eingeschaltet haben.",
       },
       {
         q: "Wurde gelächelt?",
-        a: "Das Lächeln wird über mehrere Bilder gelesen und mit dem neutralen Gesicht verglichen.",
+        a: "Das Lächeln wird über mehrere Bilder hinweg ausgewertet und mit dem neutralen Gesicht verglichen.",
       },
     ],
     asksEnd: "Dreimal Ja, und die Zahlung geht an die Bank.",
@@ -442,7 +442,7 @@ const dict = {
     hints: [
       "Kein Foto, kein Video auf einem Bildschirm",
       "Ein Gesicht, das Celeste POS eingeschaltet hat",
-      "Über mehrere Bilder gelesen",
+      "Über mehrere Bilder ausgewertet",
       "Die Bank gibt den Betrag frei",
     ],
     verdicts: [
@@ -493,14 +493,14 @@ const dict = {
       },
       {
         name: "Speicher",
-        what: "Persönliche Daten und Gesichtszahlen liegen getrennt",
+        what: "Persönliche Daten und die Zahlen zum Gesicht liegen getrennt",
         tech: "PostgreSQL, Qdrant",
       },
     ],
     needTitle: "Was du zum Betrieb brauchst",
     need: "Einen kleinen Server mit **{cores}\u00a0Kernen und {memory}\u00a0GB**. Terminals mit **Android\u00a0{android}** oder neuer. Eine Anbindung an deine Bank.",
     needNote:
-      "Zertifikate und Genauigkeitswerte gibt es noch nicht. Sobald es sie gibt, stehen sie auf dieser Seite.",
+      "Zertifizierungen und Genauigkeitswerte gibt es noch nicht. Sobald es sie gibt, stehen sie auf dieser Seite.",
   },
   form: {
     title: "Schreib mir.",
@@ -536,7 +536,7 @@ const dict = {
       phone: "Beginn mit + und der Ländervorwahl, dann die Nummer. Insgesamt 8 bis 15 Ziffern.",
       message: "Erzähl mir etwas mehr. Ein, zwei Sätze reichen.",
       consent: "Setz hier einen Haken, damit ich dir antworten kann.",
-      summary: "Ein paar Felder brauchen noch einen Blick. Die Hinweise stehen darunter.",
+      summary: "Schau dir ein paar Felder noch einmal an. Die Hinweise stehen darunter.",
     },
     stub: {
       title: "Das Formular ist noch nicht angebunden.",

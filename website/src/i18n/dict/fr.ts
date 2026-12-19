@@ -72,7 +72,7 @@ const dict = {
   },
   rust: {
     title: "Écrit en\u00a0Rust.",
-    lead: "Rust est un langage moderne, à la fois sûr et rapide. C’est le langage principal de Celeste POS, et tout le serveur est écrit avec.",
+    lead: "Rust est un langage moderne, à la fois sûr et rapide. C’est le langage principal de Celeste POS, et celui de tout le serveur.",
     facts: [
       "{lines}\u00a0lignes de Rust",
       "Plus de {tests}\u00a0tests",
@@ -114,7 +114,7 @@ const dict = {
   },
   doubt: {
     title: "Dans le doute, c’est non.",
-    text: "Si une vérification échoue, prend trop de temps ou n’est pas sûre, rien n’est débité. Le client paie autrement, tout simplement.",
+    text: "Si une vérification échoue, prend trop de temps ou laisse un doute, rien n’est débité. Le client paie autrement, tout simplement.",
     rows: [
       {
         case: "Un vrai client qui sourit",
@@ -171,7 +171,7 @@ const dict = {
     again: "En boucle",
   },
   people: {
-    title: "Qui j’aimerais rencontrer",
+    title: "Ceux que j’aimerais rencontrer",
     cards: [
       {
         title: "Investisseurs",
@@ -203,7 +203,7 @@ const dict = {
       },
       {
         title: "Langages de programmation",
-        text: "C++ et Python. J’écris du Rust depuis trois mois, et il prend peu à peu la place du C++.",
+        text: "C++ et Python. J’écris du Rust depuis trois mois, et il prend peu à peu la place du C++ dans mon travail.",
       },
       {
         title: "Formation",
@@ -351,7 +351,7 @@ const dict = {
       },
       {
         title: "Un simulateur bancaire avec des comptes",
-        text: "Les clients de test ont reçu un solde, si bien qu’un paiement peut désormais être refusé faute d’argent.",
+        text: "Les clients de test ont reçu un solde, si bien qu’un paiement peut désormais être refusé faute de provision.",
       },
       {
         title: "Le consentement sur le terminal",
@@ -468,7 +468,7 @@ const dict = {
       },
       {
         lead: "Pas de nom.",
-        text: "Les nombres sont rangés sous un identifiant, à part de vos données personnelles.",
+        text: "Les nombres sont rangés sous un identifiant, séparément de vos données personnelles.",
       },
     ],
     faceLabel: "Un visage devient des nombres sous un identifiant",
@@ -483,7 +483,7 @@ const dict = {
     parts: [
       {
         name: "Application du terminal",
-        what: "Prend le montant, trouve le visage, filme le sourire",
+        what: "Reçoit le montant, trouve le visage, filme le sourire",
         tech: "Kotlin, Android {android} et plus",
       },
       {
@@ -498,7 +498,7 @@ const dict = {
       },
       {
         name: "Stockage",
-        what: "Les données personnelles et les nombres du visage sont stockés à part",
+        what: "Les données personnelles et les nombres du visage sont stockés séparément",
         tech: "PostgreSQL, Qdrant",
       },
     ],
@@ -590,7 +590,7 @@ const dict = {
       title: "Le formulaire",
       text: [
         "Quand vous m’écrivez, le formulaire demande votre nom, votre adresse e-mail et votre message et, si vous le souhaitez, un deuxième prénom, une entreprise et un numéro de téléphone. Je ne m’en sers que pour une chose\u00a0: vous répondre.",
-        "Pendant que vous écrivez, un brouillon reste dans cet onglet du navigateur, pour qu’un rechargement ne le perde pas. Il disparaît quand vous fermez l’onglet.",
+        "Pendant que vous écrivez, un brouillon reste dans cet onglet du navigateur, pour qu’il ne se perde pas si vous rechargez la page. Il disparaît quand vous fermez l’onglet.",
       ],
       stub: "Pour l’instant, le formulaire n’envoie rien de lui-même. Il propose d’ouvrir votre propre messagerie avec votre texte, et c’est vous qui envoyez ce message à {email}.",
       live: "Votre message passe par Formspree, un service de formulaires, jusqu’à ma boîte mail, et Formspree en garde une copie jusqu’à ce que je la supprime. Je le lis moi-même et ne m’en sers que pour vous répondre. Ni liste de diffusion, ni publicité.",
@@ -605,7 +605,7 @@ const dict = {
     video: {
       title: "Vidéos",
       text: [
-        "La vidéo de la page d’accueil est lue par YouTube, depuis youtube-nocookie.com. Elle ne se charge qu’une fois que vous appuyez sur lecture, et d’ici là la page ne contacte pas YouTube. Dès que la lecture commence, ce sont les règles de YouTube qui s’appliquent.",
+        "La vidéo de la page d’accueil est lue par YouTube, depuis youtube-nocookie.com. Elle ne se charge qu’une fois que vous appuyez sur lecture, et jusque-là, la page ne contacte pas YouTube. Dès que la lecture commence, ce sont les règles de YouTube qui s’appliquent.",
       ],
     },
     browser: {
@@ -623,7 +623,7 @@ const dict = {
       ],
     },
     ask: {
-      title: "Me demander",
+      title: "Demandez-moi",
       text: "Pour savoir ce que je conserve à votre sujet, ou pour le faire effacer, écrivez à {email}.",
     },
   },

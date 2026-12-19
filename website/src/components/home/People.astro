@@ -157,6 +157,7 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
   /* The ground: a curve on top of a solid band that grows with the "Talk about" line. */
   .go-zone {
     --pad: clamp(1.5rem, 2.2vw, 2rem);
+    --sign: clamp(2.25rem, 11vw, 3.25rem);
     position: relative;
     display: block;
     margin: auto calc(var(--pad) * -1) calc(var(--pad) * -1);
@@ -204,6 +205,8 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
     position: relative;
     display: inline-flex;
     align-items: center;
+    /* The sign has the other end of the line to itself, in either direction of writing. */
+    max-width: calc(100% - var(--sign));
     gap: 0.5rem;
     color: #ffffff;
     font-size: clamp(1rem, 0.85rem + 0.75vw, 1.125rem);
@@ -217,9 +220,9 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
   /* The sign of the site: flat at rest, under the pointer it bends and gets its two dots. */
   .sign {
     position: absolute;
-    right: calc(var(--pad) - 0.25rem);
+    inset-inline-end: calc(var(--pad) - 0.25rem);
     bottom: calc(var(--pad) - 0.125rem);
-    width: 3.25rem;
+    width: var(--sign);
     overflow: visible;
   }
 

@@ -23,12 +23,12 @@ const dict = {
       inside: {
         title: "Por dentro · Celeste POS",
         description:
-          "O servidor é Rust de ponta a ponta. Do que o Celeste POS é feito e o que é preciso para colocá-lo para rodar.",
+          "O servidor é Rust de ponta a ponta. Do que o Celeste POS é feito e o que é preciso para fazê-lo rodar.",
       },
       contact: {
         title: "Fale comigo · Celeste POS",
         description:
-          "Escreva para Dmitrii Prikhodko se quiser investir no Celeste POS, integrá-lo ao seu produto ou contratá-lo.",
+          "Escreva para Dmitrii Prikhodko se quiser investir no Celeste POS, integrá-lo ao seu produto ou convidá-lo para trabalhar com você.",
       },
       notFound: {
         title: "Página não encontrada · Celeste POS",
@@ -79,7 +79,7 @@ const dict = {
       about: "**Rust** é uma linguagem moderna, segura e rápida.",
       sample: "Escrito para esta página. Não é o código do Celeste POS.",
       fast: "**Rápida**: código de máquina, sem coletor de lixo, sem pausas.",
-      safe: "**Segura**: sem null, sem condições de corrida, sem uso após liberar.",
+      safe: "**Segura**: sem null, sem corridas de dados, sem uso após liberação.",
       modern: "**Moderna**: async, tipagem forte, uma ferramenta para tudo.",
       compiler: "O compilador obriga a tratar cada resultado.",
     },
@@ -109,7 +109,7 @@ const dict = {
   },
   doubt: {
     title: "Na dúvida, não.",
-    text: "Se uma verificação falha, demora demais ou não tem certeza, nada é cobrado. O cliente só paga de outro jeito.",
+    text: "Se uma verificação falha, demora demais ou não tem certeza, nada é cobrado. O cliente simplesmente paga de outro jeito.",
     rows: [
       {
         case: "Cliente real, sorrindo",
@@ -131,7 +131,7 @@ const dict = {
   },
   facts: {
     statement:
-      "O pagamento mais rápido até agora levou\n**{seconds} segundos** do sorriso à resposta.",
+      "O pagamento mais rápido até agora levou\n**{seconds} segundo** do sorriso à resposta.",
     note: "Medido em um terminal com o nosso servidor de testes em {date}: {ms} ms. É o melhor resultado até agora, e não é promessa.",
     status: [
       {
@@ -153,7 +153,7 @@ const dict = {
     text: "O vídeo mais recente do canal do Celeste POS sempre aparece aqui.",
     textClip:
       "Um trecho do filme do Celeste POS. Quando o canal publicar vídeos, o mais novo vai passar bem aqui.",
-    follow: "Dê o play e ele acompanha você enquanto rola a página.",
+    follow: "Dê o play e ele acompanha enquanto você rola a página.",
     open: "Ver no YouTube",
     play: "Reproduzir vídeo",
     pause: "Pausar vídeo",
@@ -225,7 +225,7 @@ const dict = {
       },
       {
         title: "O sorriso",
-        alt: "Uma carinha de neon numa parede de tijolos",
+        alt: "Uma carinha sorridente de neon numa parede de tijolos",
       },
       {
         title: "No caixa",
@@ -278,7 +278,7 @@ const dict = {
       calm: "Primeiro, um rosto neutro",
     },
     receipt: {
-      demo: "DEMO, NÃO É RECIBO",
+      demo: "DEMO, NÃO É COMPROVANTE",
       sum: "VALOR",
       smile: "SORRISO",
       yes: "SIM",
@@ -295,7 +295,7 @@ const dict = {
       ],
       smile: "Sorrir",
       noSmile: "Não sorrir",
-      note: "Aqui as verificações estão mais lentas para você conseguir ver. O melhor resultado real até agora foi de {seconds} segundos.",
+      note: "Aqui as verificações estão mais lentas para você conseguir ver. O melhor resultado real até agora foi de {seconds} segundo.",
     },
     mode: {
       name: "Modo terminal",
@@ -342,11 +342,11 @@ const dict = {
       },
       {
         title: "{ms} milissegundos",
-        text: "O pagamento mais rápido até agora, medido em um terminal do sorriso até a resposta.",
+        text: "O pagamento mais rápido até agora, medido em um terminal, do sorriso até a resposta.",
       },
       {
         title: "Simulador de banco com contas",
-        text: "Os clientes de teste ganharam saldo, então agora um pagamento também pode ser recusado por falta de dinheiro.",
+        text: "Os clientes de teste ganharam saldo, então agora um pagamento também pode ser recusado por saldo insuficiente.",
       },
       {
         title: "Consentimento no terminal",
@@ -435,7 +435,7 @@ const dict = {
     toggle: "Celeste POS para este cliente",
   },
   security: {
-    title: "Tente enganar.",
+    title: "Tente enganá-lo.",
     tryLabel: "Quem está no terminal",
     tries: ["Cliente real", "Foto numa tela", "Sem sorriso", "Sem saldo"],
     gates: ["Pessoa real", "Cliente conhecido", "Sorriso", "Saldo suficiente"],
@@ -504,7 +504,7 @@ const dict = {
   },
   form: {
     title: "Fale comigo.",
-    intro: "Conte o que você precisa. Prefiro inglês ou russo, e estou aprendendo espanhol.",
+    intro: "Conte do que você precisa. Prefiro inglês ou russo, e estou aprendendo espanhol.",
     topic: "Assunto (opcional)",
     topics: {
       invest: "Investimento",
@@ -579,7 +579,7 @@ const dict = {
     form: {
       title: "O formulário",
       text: [
-        "Quando você me escreve, o formulário pede seu nome, seu e-mail e sua mensagem e, se quiser, um nome do meio, uma empresa e um telefone. Uso esses dados para uma coisa só: responder você.",
+        "Quando você me escreve, o formulário pede seu nome, seu e-mail e sua mensagem e, se quiser, um nome do meio, uma empresa e um telefone. Uso esses dados para uma coisa só: responder a você.",
         "Enquanto você digita, um rascunho fica nesta aba do navegador, para não se perder se a página recarregar. Ao fechar a aba, ele é apagado.",
       ],
       stub: "Por enquanto o formulário não envia nada sozinho. Ele oferece abrir o seu próprio app de e-mail com o seu texto, e quem envia esse e-mail para {email} é você.",
@@ -595,7 +595,7 @@ const dict = {
     video: {
       title: "Vídeos",
       text: [
-        "O vídeo da página inicial é tocado pelo YouTube, a partir de youtube-nocookie.com. Ele só carrega depois que você aperta o play, e até lá a página não se conecta ao YouTube. Quando começa a tocar, valem as regras do próprio YouTube.",
+        "O vídeo da página inicial é reproduzido pelo YouTube, a partir de youtube-nocookie.com. Ele só carrega depois que você aperta o play, e até lá a página não se conecta ao YouTube. Quando começa a tocar, valem as regras do próprio YouTube.",
       ],
     },
     browser: {

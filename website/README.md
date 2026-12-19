@@ -52,7 +52,8 @@ The unit tests cover what needs no browser: the dictionaries of all nine languag
 same values, no machine typography), formatting, routes, data, the rules of the form, the gallery
 and the free room of the form's smiley (`src/lib`). The end-to-end tests open every page in every
 language on a computer and a phone and check the theme, the gallery, the gates, the form and the
-Rust block. They run under the headers of `public/_headers`, as a host would serve them.
+Rust block. They run under the headers of `public/_headers`, as a host would serve them, with a made-up
+camera and without one request to Formspree. `E2E_PORT=4410` moves them to another port.
 
 ## What is still a stub, and where to switch it on
 
@@ -73,8 +74,22 @@ Each switch is one file; nothing else changes.
 The build is a folder of static files, `dist/`, and every address starts from the root, so the site
 needs a domain or a subdomain of its own (a path like `user.github.io/repo/` breaks it). The camera
 works only over HTTPS. `public/_headers` gives a host that reads it (Cloudflare Pages, Netlify) the
-cache rules, the security headers and a Content Security Policy, which starts in report-only mode:
-when the live site reports nothing, rename it to `Content-Security-Policy`.
+cache rules, the security headers and a Content Security Policy, which starts in report-only mode.
+
+The plan is Cloudflare Pages, Direct Upload, on the free plan: no CI, the folder is dragged into the
+dashboard.
+
+1. `npm run build` with no domain set: the site is closed to search engines. Upload `dist/` and note
+   the address the project gets.
+2. On that address, try every language, the 404 page, the camera from a phone, the video and one real
+   letter from the form. The browser console must name nothing the policy would block.
+3. Write the address into `DOMAIN` in `src/config/site.ts`, build and upload again: search engines,
+   the sitemap and the pictures of shared links switch on together.
+4. Rename the header in `public/_headers` to `Content-Security-Policy`, and let Formspree accept
+   letters from this address only.
+
+`tests/e2e/hosting.spec.ts` checks the folder itself: its limits (1,000 files by drag and drop, 25 MiB
+a file), dead links, what must not be public, and that a build is wholly closed or wholly open.
 
 ## Languages
 

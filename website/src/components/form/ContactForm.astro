@@ -752,7 +752,8 @@ const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.stat
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    font-size: clamp(1.0625rem, 1rem + 0.15vw, 1.1875rem);
+    /* The narrowest phones get a little less, so an email address stays on one line. */
+    font-size: min(0.42rem + 2.75vw, clamp(1.0625rem, 1rem + 0.15vw, 1.1875rem));
     font-weight: 520;
     letter-spacing: -0.02em;
     text-decoration: none;

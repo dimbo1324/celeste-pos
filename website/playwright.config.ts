@@ -5,7 +5,8 @@ import { defineConfig, devices } from "@playwright/test";
  * served as a static host would (tests/serve.mjs), on a computer and on a phone. Unit tests:
  * vitest.config.ts.
  */
-const PORT = 4400;
+/** Another port (`E2E_PORT=4410`) when a server of an earlier run still holds this one. */
+const PORT = Number(process.env.E2E_PORT ?? 4400);
 const ASTRO = "node node_modules/astro/bin/astro.mjs";
 
 export default defineConfig({
@@ -17,6 +18,10 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     channel: "chrome",
+    // The terminal mode gets a made-up camera picture: no real camera, no question about it.
+    launchOptions: {
+      args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+    },
     trace: "retain-on-failure",
   },
   webServer: {

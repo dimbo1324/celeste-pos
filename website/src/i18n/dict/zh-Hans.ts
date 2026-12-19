@@ -424,7 +424,7 @@ const dict = {
         a: "在多帧画面中读取微笑，再和自然表情比较。",
       },
     ],
-    asksEnd: "三个“是”，付款就发往银行。",
+    asksEnd: "三个“是”，付款请求就会发往银行。",
     onoffTitle: "想开就开，想关就关。",
     onoffText: "你只需在同意后开通一次 Celeste POS。关掉它，描述你面部的那些数字就会被删除。",
     toggle: "为这位顾客开通 Celeste POS",
@@ -493,7 +493,7 @@ const dict = {
       },
     ],
     needTitle: "运行它需要什么",
-    need: "一台 **{cores} 核、{memory} GB** 的小服务器。运行 **Android {android}** 或更高版本的终端。和你的银行的连接。",
+    need: "一台 **{cores} 核、{memory} GB** 的小服务器。运行 **Android {android}** 或更高版本的终端。以及与你的银行的连接。",
     needNote: "目前还没有认证，也没有准确率数据。等有了，会放在这个页面上。",
   },
   form: {

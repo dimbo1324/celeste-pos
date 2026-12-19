@@ -1,8 +1,3 @@
-<!--
-  PLACEHOLDERS: the addresses of YouTube, Telegram and LinkedIn are set once, at the very bottom of
-  this file. Put the real ones there and every badge and link on the page follows.
--->
-
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="assets/celeste-banner-light.gif">
   <img src="assets/celeste-banner-dark.gif" alt="Celeste POS: a capybara in a face-scan frame. Face payment for Android POS, pay with a smile" width="100%">
@@ -112,7 +107,7 @@ Banks, payment companies, investors and curious people are welcome.
 The contents are proprietary unless a folder says otherwise; third-party parts keep their own
 licences. See [LICENSE.md](LICENSE.md).
 
-<!-- PLACEHOLDERS: the only place where the addresses are set. -->
+<!-- The only place where the addresses are set: every badge and link above follows. -->
 
 [youtube]: https://www.youtube.com/@celeste-pos
 [telegram]: https://t.me/celeste_pos

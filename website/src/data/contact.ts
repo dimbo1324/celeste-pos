@@ -10,13 +10,10 @@
 export const EMAILS = ["dimaprihodko180@gmail.com", "dmitriiprikhodko9@gmail.com"] as const;
 export const PRIMARY_EMAIL = EMAILS[0];
 
-/**
- * PLACEHOLDER for the renaming of the channels: the YouTube address below is the one that works
- * today. Change both lines here and nothing else; the video block takes its link from this file.
- */
+/** The channel addresses, in one place: the video block takes its link from here too. */
 export const LINKS = {
   telegramChannel: { href: "https://t.me/celeste_pos", handle: "@celeste_pos" },
-  youtube: { href: "https://www.youtube.com/@celeste-pay", handle: "@celeste-pay" },
+  youtube: { href: "https://www.youtube.com/@celeste-pos", handle: "@celeste-pos" },
   linkedin: {
     href: "https://www.linkedin.com/in/dimbo1324/",
     handle: "dimbo1324",

@@ -1,0 +1,39 @@
+---
+/**
+ * Every page in every enabled language comes from here: the locale list and the page list make
+ * the routes, so a new language needs no new files in `src/pages`.
+ */
+import { assertComplete } from "../i18n/dictionaries";
+import { useI18n } from "../i18n";
+import { ENABLED_LOCALES, type LocaleCode } from "../i18n/locales";
+import { PAGES, type PageKey, routeParam } from "../i18n/routes";
+import Contact from "../views/Contact.astro";
+import Home from "../views/Home.astro";
+import How from "../views/How.astro";
+import Inside from "../views/Inside.astro";
+import Security from "../views/Security.astro";
+
+export function getStaticPaths() {
+  assertComplete();
+  return ENABLED_LOCALES.flatMap((locale) =>
+    PAGES.map(({ key }) => ({
+      params: { path: routeParam(locale, key) },
+      props: { code: locale.code, page: key },
+    })),
+  );
+}
+
+interface Props {
+  code: LocaleCode;
+  page: PageKey;
+}
+
+const { code, page } = Astro.props;
+const i18n = useI18n(code);
+---
+
+{page === "home" && <Home i18n={i18n} />}
+{page === "how" && <How i18n={i18n} />}
+{page === "security" && <Security i18n={i18n} />}
+{page === "inside" && <Inside i18n={i18n} />}
+{page === "contact" && <Contact i18n={i18n} />}

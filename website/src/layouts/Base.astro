@@ -1,0 +1,109 @@
+---
+import { Font, fontData } from "astro:assets";
+import Header from "../components/chrome/Header.astro";
+import LeaveGlass from "../components/chrome/LeaveGlass.astro";
+import ScrollLine from "../components/chrome/ScrollLine.astro";
+import TerminalMode from "../components/terminal/TerminalMode.astro";
+import Sheet from "../components/form/Sheet.astro";
+import { EXTRA_FONT_VARIABLE, GEOLOGICA_SUBSETS } from "../config/font-vars";
+import { INDEXABLE, absoluteUrl } from "../config/site";
+import type { I18n } from "../i18n";
+import { DEFAULT_LOCALE } from "../i18n/locales";
+import { type PageKey, alternates, pathFor } from "../i18n/routes";
+import headScript from "../scripts/head.js?raw";
+import restoreScript from "../scripts/restore.js?raw";
+import "../styles/global.css";
+
+interface Props {
+  i18n: I18n;
+  page: PageKey | "notFound";
+  /** What sits under the transparent menu at the top: a night band, the day sky or a plain page. */
+  top: "night" | "sky" | "plain";
+  /** Social image, site-relative; used only when the domain is known. */
+  image?: string;
+}
+
+const { i18n, page, top, image = "/og/home.jpg" } = Astro.props;
+const { t, locale } = i18n;
+const meta = t.meta.pages[page];
+const links = page === "notFound" ? [] : alternates(page);
+const canonical = page === "notFound" ? null : absoluteUrl(pathFor(locale, page));
+const xDefault = page === "notFound" ? null : absoluteUrl(pathFor(DEFAULT_LOCALE, page));
+const ogImage = absoluteUrl(image);
+
+// Preload only the subsets this language reads: Latin everywhere, Cyrillic for Russian.
+// Astro lists the files in the order of the variants in src/config/fonts.ts.
+const geologica = fontData["--font-geologica"] ?? [];
+const preloads = locale.preload
+  .map((subset) => geologica[GEOLOGICA_SUBSETS.indexOf(subset)]?.src[0]?.url)
+  .filter((url): url is string => Boolean(url));
+const extraFonts = locale.fonts.map((f) => EXTRA_FONT_VARIABLE[f]);
+---
+
+<!doctype html>
+<html lang={locale.code} dir={locale.dir} data-page={page} data-top={top}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {/* The page curtain. Inline and before any script: from a stylesheet the rule can arrive after
+         the browser has decided, and the transition is dropped. */}
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    {!INDEXABLE && <meta name="robots" content="noindex, nofollow" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {INDEXABLE &&
+      links.map(({ locale: l, path }) => (
+        <link rel="alternate" hreflang={l.code} href={absoluteUrl(path)} />
+      ))}
+    {INDEXABLE && xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t.meta.siteName} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:locale" content={locale.og} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:width" content="1200" />}
+    {ogImage && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b1038" />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script is:inline set:html={headScript} />
+    {preloads.map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+    ))}
+    <Font cssVariable="--font-geologica" />
+    <Font cssVariable="--font-jetbrains-mono" />
+    {extraFonts.map((v) => (
+      <Font cssVariable={v as "--font-geologica"} />
+    ))}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      {t.a11y.skip}
+    </a>
+    <Header i18n={i18n} page={page} />
+    <main id="main">
+      <slot />
+    </main>
+    <slot name="after" />
+    <ScrollLine />
+    {(page === "home" || page === "how") && <TerminalMode i18n={i18n} />}
+    <LeaveGlass i18n={i18n} />
+    {page !== "contact" && <Sheet i18n={i18n} />}
+    <script is:inline set:html={restoreScript} />
+    <script>
+      import "../scripts/site.ts";
+    </script>
+  </body>
+</html>

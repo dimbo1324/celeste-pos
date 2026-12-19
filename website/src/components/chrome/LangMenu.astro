@@ -1,0 +1,211 @@
+---
+/**
+ * The language menu: a small glass panel with the names of the languages, nothing else. Up to four
+ * languages make one column; from five on there are two, so eight or ten still fit in a palm.
+ * A drop of clear glass runs to the language under the pointer and the others go out of focus;
+ * a press turns the drop yellow (src/scripts/langdrop.ts). A <details>, so it opens without
+ * JavaScript, and the blur works without it too.
+ */
+import { Globe } from "@lucide/astro";
+import type { I18n } from "../../i18n";
+import { type Locale, chipLabel } from "../../i18n/locales";
+
+interface Props {
+  i18n: I18n;
+  langs: { locale: Locale; path: string }[];
+}
+
+const { i18n, langs } = Astro.props;
+const { t, locale } = i18n;
+---
+
+<details class="lang" data-lang-menu>
+  <summary aria-label={i18n.fill(t.a11y.language, { name: locale.label })}>
+    <Globe size={19} stroke-width={1.9} aria-hidden="true" />
+    <span translate="no">{locale.short}</span>
+  </summary>
+  <div class="lang-list glass" data-glass data-lang-drops>
+    <ul class:list={[{ two: langs.length > 4 }]}>
+      {langs.map(({ locale: l, path }) => (
+        <li>
+          <a
+            href={path}
+            hreflang={l.code}
+            lang={l.code}
+            translate="no"
+            data-lang-link={l.code}
+            aria-current={l.code === locale.code ? "true" : undefined}
+          >
+            {chipLabel(l)}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <span class="lang-drop glass" data-glass="9" data-lang-drop aria-hidden="true"></span>
+  </div>
+</details>
+
+<style>
+  .lang {
+    position: relative;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.4375rem;
+    min-height: 44px;
+    padding: 0 0.625rem;
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 560;
+    cursor: pointer;
+    list-style: none;
+    transition: background-color 0.2s;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover,
+  .lang[open] summary {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  summary :global(svg) {
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .lang[open] summary :global(svg) {
+    transform: rotate(120deg);
+  }
+
+  .lang-list {
+    --glass-alpha: 72%;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.875rem);
+    padding: 0.375rem;
+    border-radius: 1.375rem;
+    transform-origin: calc(100% - 2.5rem) -1.5rem;
+  }
+
+  .lang-list ul {
+    display: grid;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lang-list ul.two {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  :global(html.motion) .lang[open] .lang-list {
+    animation: pour 0.42s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  @keyframes pour {
+    from {
+      opacity: 0;
+      transform: scale(0.5, 0.3);
+    }
+  }
+
+  .lang-list a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: 1rem;
+    font-size: 1rem;
+    font-weight: 480;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      filter 0.28s,
+      opacity 0.28s;
+  }
+
+  /* The language of the page: a drop of yellow glass. */
+  .lang-list a[aria-current] {
+    background:
+      linear-gradient(180deg, #ffffffa6, #ffffff1f 46%, #ffffff00 60%, #ffffff4d),
+      color-mix(in srgb, var(--sun) 88%, transparent);
+    box-shadow:
+      inset 0 0 0 1px #ffffff8c,
+      inset 0 -5px 10px -6px #c77f00b3,
+      0 4px 12px -5px #c77f00a6;
+    color: var(--ink);
+    font-weight: 560;
+  }
+
+  /* One is looked at: the rest are out of focus. */
+  .lang-list:has(a:is(:hover, :focus-visible, :global(.picked)))
+    a:not(:hover, :focus-visible, :global(.picked)) {
+    filter: blur(2.6px);
+    opacity: 0.55;
+  }
+
+  /* Clear glass over the letters: they stay sharp in the middle and bend at its rim. */
+  .lang-drop {
+    --glass-tint: #ffffff;
+    --glass-alpha: 4%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 1rem;
+    opacity: 0;
+    scale: 0.6;
+    pointer-events: none;
+    backdrop-filter: saturate(1.5) brightness(1.08);
+    box-shadow:
+      0 8px 20px -6px #0b103859,
+      inset 0 1px 1px #ffffffb3,
+      inset 0 -7px 12px -8px #ffffff99,
+      inset 0 0 0 1px #ffffff40;
+    transition:
+      transform 0.5s cubic-bezier(0.3, 1.45, 0.45, 1),
+      scale 0.35s cubic-bezier(0.34, 1.6, 0.64, 1),
+      opacity 0.2s,
+      background-color 0.2s;
+  }
+
+  .lang-drop:global(.lens) {
+    backdrop-filter: var(--lens) saturate(1.5) brightness(1.08);
+  }
+
+  .lang-drop:global(.on) {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .lang-drop:global(.chosen) {
+    --glass-tint: var(--sun);
+    --glass-alpha: 46%;
+    scale: 1.09;
+  }
+
+  /* On a pale panel clear glass is seen by its blue edges, not by a white veil over the word. */
+  :global(html[data-theme="light"]) .lang-drop {
+    --glass-alpha: 0%;
+    box-shadow:
+      0 8px 20px -6px #0b103866,
+      inset 0 1px 1px #ffffff,
+      inset 0 -9px 14px -8px #2e8bff73,
+      inset 0 5px 10px -7px #2e8bff59,
+      inset 0 0 0 1.5px #2e8bff59;
+  }
+
+  :global(html[data-theme="light"]) .lang-drop:global(.chosen) {
+    --glass-alpha: 46%;
+  }
+
+  /* Without the script there is no drop: the language under the pointer is marked plainly. */
+  :global(html:not(.js)) .lang-list a:not([aria-current]):is(:hover, :focus-visible) {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+</style>

@@ -1,0 +1,166 @@
+---
+/**
+ * The terminal mode: this phone or computer becomes the Celeste terminal. Glass and a smile first,
+ * then the app on the whole screen; a real camera looks for a real smile, in this browser only.
+ * It is an imitation and says so. Without a camera there is a button instead of the smile.
+ */
+import type { I18n } from "../../i18n";
+import Screen from "./Screen.astro";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+const t = i18n.t.terminal;
+---
+
+<dialog class="tmode" data-tmode data-name={t.mode.name} aria-labelledby="tmode-title">
+  <div class="tmode-in" data-tmode-in>
+    <div class="about">
+      <h2 id="tmode-title">{t.mode.title}</h2>
+      <p>{t.mode.text}</p>
+      <p class="calm">{t.mode.privacy}</p>
+    </div>
+    <div class="hold">
+      <Screen i18n={i18n} mode="camera">
+        <button slot="corner" class="shut" type="button" data-tmode-close aria-label={t.mode.close}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg>
+        </button>
+        <div slot="under" class="aid">
+          <button type="button" data-tmode-smile hidden>
+            {t.mode.smile}
+          </button>
+          <p>{t.mode.short}</p>
+        </div>
+      </Screen>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .tmode {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: #0b1038;
+    color: #ffffff;
+  }
+
+  .tmode-in {
+    display: grid;
+    height: 100%;
+    background: radial-gradient(90% 70% at 70% 20%, #27409a, #0b1038 70%);
+  }
+
+  .about {
+    display: none;
+  }
+
+  .hold {
+    min-height: 0;
+    height: 100%;
+  }
+
+  .shut {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid #ffffff3d;
+    border-radius: 50%;
+    background: #ffffff14;
+    color: #ffffff;
+    cursor: pointer;
+  }
+
+  .shut svg {
+    width: 1.375rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .aid {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.625rem;
+    text-align: center;
+  }
+
+  .aid p {
+    color: #ffd978;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .aid button {
+    min-height: 2.75rem;
+    border: 1.5px solid #ffc83d;
+    border-radius: 999px;
+    background: none;
+    color: #ffc83d;
+    font: inherit;
+    font-size: 1.0625rem;
+    font-weight: 540;
+    cursor: pointer;
+  }
+
+  .aid button[hidden] {
+    display: none;
+  }
+
+  /* A wide screen: the words on the left, the terminal's screen in a frame on the right. */
+  @media (min-width: 48rem) and (min-height: 34rem) {
+    .tmode-in {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: clamp(2rem, 7vw, 8rem);
+      padding: 2rem clamp(2rem, 9vw, 10rem);
+    }
+
+    .about {
+      display: block;
+      justify-self: end;
+      max-width: 32rem;
+    }
+
+    .about h2 {
+      font-size: clamp(2.5rem, 1.6rem + 3vw, 5rem);
+    }
+
+    .about p {
+      margin-top: 1.25rem;
+      font-size: var(--fs-lead);
+    }
+
+    .about .calm {
+      color: #b9c6f2;
+      font-size: 1rem;
+    }
+
+    .hold {
+      width: min(25rem, (100dvh - 4rem) * 0.5);
+      height: min(50rem, 100dvh - 4rem);
+      overflow: hidden;
+      border-radius: 2.5rem;
+      box-shadow:
+        0 0 0 10px #10131f,
+        0 0 0 12px #4d5672,
+        0 50px 120px #00000099;
+    }
+  }
+
+  :global(html:has(.tmode[open])) {
+    overflow: hidden;
+  }
+</style>

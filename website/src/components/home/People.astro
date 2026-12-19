@@ -1,0 +1,283 @@
+---
+/**
+ * Who I'd like to meet. Three times of day over one bay; each card opens the form with its topic already chosen
+ * (without JavaScript it leads to the contact page).
+ */
+import type { Topic } from "../../data/contact";
+import Edge from "../ui/Edge.astro";
+import PeopleScene from "./PeopleScene.astro";
+import { longest, type I18n } from "../../i18n";
+import { pathFor } from "../../i18n/routes";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+const { t } = i18n;
+const contact = pathFor(i18n.locale, "contact");
+type Kind = "dawn" | "noon" | "dusk";
+const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: string }[] = [
+  {
+    topic: "invest",
+    kind: "dawn",
+    sky: ["#1d2268", "#5a4bb4", "#b57fc9", "#ffb79a"],
+    ground: "#1c2470",
+    ink: "#FFFFFF",
+  },
+  {
+    topic: "integrate",
+    kind: "noon",
+    sky: ["#5fb2ff", "#9bd0ff", "#cbe8ff", "#eef8ff"],
+    ground: "#1a6ee6",
+    ink: "#12123F",
+  },
+  {
+    topic: "work",
+    kind: "dusk",
+    sky: ["#ffb072", "#ff9270", "#ff8f82", "#ffcf9a"],
+    ground: "#6b2f6b",
+    ink: "#12123F",
+  },
+];
+---
+
+<section
+  class="people"
+  id="people"
+  data-anchor
+  data-reveal
+  data-awake
+  aria-labelledby="people-title"
+>
+  <Edge color="var(--soft)" />
+  <div class="wrap">
+    <h2 id="people-title" class="people-title fit" style={`--longest: ${longest(t.people.title)}`}>
+      <span class="hl">
+        <span>{t.people.title}</span>
+      </span>
+    </h2>
+    <ul class="cards">
+      {t.people.cards.map((card, i) => {
+        const look = LOOK[i] ?? LOOK[0];
+        return (
+          <li>
+            <a
+              class="card"
+              href={`${contact}?topic=${look?.topic}`}
+              data-open-form
+              data-topic={look?.topic}
+              style={`--a:${look?.sky[0]};--b:${look?.sky[1]};--c:${look?.sky[2]};--d:${look?.sky[3]};--ground:${look?.ground};--ink:${look?.ink}`}
+            >
+              <span class="card-title">{card.title}</span>
+              <span class="card-text">{card.text}</span>
+              <span class="go-zone">
+                <PeopleScene kind={look?.kind ?? "noon"} />
+                <svg
+                  class="ground"
+                  viewBox="0 0 410 60"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path d="M0 2 Q205 62 410 2 L410 62 L0 62Z" />
+                </svg>
+                <span class="go">
+                  {card.go}
+                  <svg class="fwd" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </span>
+                <svg class="sign" viewBox="-30 -24 60 40" aria-hidden="true">
+                  <circle cx="-9" cy="-14" r="3"></circle>
+                  <circle cx="9" cy="-14" r="3"></circle>
+                  <path d="M-22 4 Q0 4 22 4"></path>
+                </svg>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .people {
+    position: relative;
+    padding: clamp(6rem, 11vw, 10rem) 0 clamp(5rem, 10vw, 9rem);
+    background: var(--bg);
+  }
+
+  .people-title {
+    --fit: var(--fs-h2);
+  }
+
+  .cards {
+    display: grid;
+    gap: clamp(1rem, 1.8vw, 1.5rem);
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: clamp(29rem, 37vw, 35rem);
+    height: 100%;
+    padding: clamp(1.5rem, 2.2vw, 2rem);
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: clamp(1.5rem, 2.1vw, 1.875rem);
+    background: linear-gradient(180deg, var(--a), var(--b) 38%, var(--c) 62%, var(--d) 80%);
+    box-shadow: 0 26px 50px -24px color-mix(in srgb, var(--ground) 70%, transparent);
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      transform 0.45s var(--ease-out),
+      box-shadow 0.45s var(--ease-out);
+  }
+
+  .card:hover,
+  .card:focus-visible {
+    transform: translateY(-14px);
+  }
+
+  /* A thin light edge over the whole card, the ground included. */
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px #ffffff38;
+    pointer-events: none;
+  }
+
+  /* The ground: a curve on top of a solid band that grows with the "Talk about" line. */
+  .go-zone {
+    --pad: clamp(1.5rem, 2.2vw, 2rem);
+    position: relative;
+    display: block;
+    margin: auto calc(var(--pad) * -1) calc(var(--pad) * -1);
+    padding: 3.25rem var(--pad) var(--pad);
+    background: linear-gradient(transparent 0 2.4rem, var(--ground) 2.4rem);
+  }
+
+  .ground {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: -1;
+    width: 100%;
+    height: 2.5rem;
+    overflow: visible;
+  }
+
+  .ground path {
+    fill: var(--ground);
+    transition: d 0.6s var(--ease-out);
+  }
+
+  .card:hover .ground path,
+  .card:focus-visible .ground path {
+    d: path("M0 2 Q205 94 410 2 L410 62 L0 62Z");
+  }
+
+  .card-title {
+    font-size: clamp(1.875rem, 1.5rem + 1vw, 2.25rem);
+    font-weight: 620;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .card-text {
+    max-width: 21rem;
+    /* Room for the view: the text never runs into it. */
+    margin: 1rem 0 10rem;
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.1875rem);
+    line-height: 1.45;
+  }
+
+  .go {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #ffffff;
+    font-size: clamp(1rem, 0.85rem + 0.75vw, 1.125rem);
+    font-weight: 600;
+  }
+
+  .go svg {
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  /* The sign of the site: flat at rest, under the pointer it bends and gets its two dots. */
+  .sign {
+    position: absolute;
+    right: calc(var(--pad) - 0.25rem);
+    bottom: calc(var(--pad) - 0.125rem);
+    width: 3.25rem;
+    overflow: visible;
+  }
+
+  .sign path {
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    transition: d 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .sign circle {
+    fill: var(--sun);
+    transform: scale(0);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.25s;
+  }
+
+  .card:is(:hover, :focus-visible) .sign path {
+    d: path("M-22 0 Q0 24 22 0");
+  }
+
+  .card:is(:hover, :focus-visible) .sign circle {
+    transform: none;
+    transition: transform 0.3s 0.28s cubic-bezier(0.34, 1.8, 0.64, 1);
+  }
+
+  .card:is(:hover, :focus-visible) .sign circle:nth-child(2) {
+    transition-delay: 0.38s;
+  }
+
+  @media (hover: none) {
+    .sign path {
+      d: path("M-22 0 Q0 24 22 0");
+    }
+
+    .sign circle {
+      transform: none;
+    }
+  }
+
+  .go path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .card:hover .go svg,
+  .card:focus-visible .go svg {
+    transform: translateX(8px);
+  }
+
+  @media (min-width: 64rem) {
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

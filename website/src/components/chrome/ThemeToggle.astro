@@ -1,0 +1,380 @@
+---
+/**
+ * Light and dark as a small glass porthole on the Río de la Plata. The sun and the moon sit on the
+ * two ends of one wheel that turns behind the horizon: press, and one sets while the other rises,
+ * always from left to right, through a moment of sunset. A pointer over it makes the wheel stir.
+ * The pill is 64 × 34; the button around it is 44 px tall.
+ */
+import type { I18n } from "../../i18n";
+
+interface Props {
+  i18n: I18n;
+  /** The toggle stands on a page twice; each needs its own ids. */
+  uid: string;
+}
+
+const { i18n, uid } = Astro.props;
+const { t } = i18n;
+const rays = Array.from({ length: 10 }, (_, i) => i * 36);
+const stars = [
+  [11, 9, 1.2],
+  [20, 16, 0.8],
+  [27, 6.5, 1],
+  [33, 13, 0.6],
+  [57, 20, 0.7],
+];
+---
+
+<button
+  class="theme-toggle"
+  type="button"
+  data-theme-toggle
+  data-label-dark={t.a11y.themeToDark}
+  data-label-light={t.a11y.themeToLight}
+  aria-label={t.a11y.themeToDark}
+>
+  <svg class="port" viewBox="0 0 64 34" aria-hidden="true">
+    <defs>
+      <linearGradient id={`day-${uid}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3f9bff"></stop>
+        <stop offset="0.8" stop-color="#c4e6ff"></stop>
+      </linearGradient>
+      <linearGradient id={`dusk-${uid}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4b3f9e"></stop>
+        <stop offset="0.45" stop-color="#d4628a"></stop>
+        <stop offset="0.85" stop-color="#ffb85c"></stop>
+      </linearGradient>
+      <linearGradient id={`night-${uid}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#070b2b"></stop>
+        <stop offset="0.85" stop-color="#4549b8"></stop>
+      </linearGradient>
+      <radialGradient id={`sun-${uid}`} cx="0.38" cy="0.32" r="0.8">
+        <stop offset="0" stop-color="#fff0b8"></stop>
+        <stop offset="0.45" stop-color="#ffc83d"></stop>
+        <stop offset="1" stop-color="#ff9f1c"></stop>
+      </radialGradient>
+      <radialGradient id={`halo-${uid}`}>
+        <stop offset="0.35" stop-color="#fff" stop-opacity="0.75"></stop>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+      </radialGradient>
+      <linearGradient id={`gloss-${uid}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.75"></stop>
+        <stop offset="1" stop-color="#fff" stop-opacity="0.04"></stop>
+      </linearGradient>
+      <linearGradient id={`rim-${uid}`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.95"></stop>
+        <stop offset="0.4" stop-color="#fff" stop-opacity="0.2"></stop>
+        <stop offset="0.7" stop-color="#fff" stop-opacity="0.12"></stop>
+        <stop offset="1" stop-color="#fff" stop-opacity="0.7"></stop>
+      </linearGradient>
+      <clipPath id={`pill-${uid}`}>
+        <rect width="64" height="34" rx="17"></rect>
+      </clipPath>
+      <mask id={`bite-${uid}`} maskUnits="userSpaceOnUse" x="-12" y="-12" width="24" height="24">
+        <rect x="-12" y="-12" width="24" height="24" fill="#fff"></rect>
+        <circle cx="4.1" cy="-2.9" r="6.7" fill="#000"></circle>
+      </mask>
+    </defs>
+    <g clip-path={`url(#pill-${uid})`}>
+      <rect width="64" height="34" fill={`url(#day-${uid})`}></rect>
+      <rect class="night" width="64" height="34" fill={`url(#night-${uid})`}></rect>
+      <rect class="dusk" width="64" height="34" fill={`url(#dusk-${uid})`}></rect>
+      <g class="stars">
+        {stars.map(([x, y, r]) => (
+          <circle class="star" cx={x} cy={y} r={r} />
+        ))}
+        <path class="comet" d="M0 0 L9 -4.5"></path>
+      </g>
+      <g class="wheel">
+        <g transform="translate(18 14)">
+          <circle r="14" fill={`url(#halo-${uid})`}></circle>
+          <g class="rays">
+            {rays.map((a) => (
+              <path d="M0 -9.6 V-11.8" transform={`rotate(${a})`} />
+            ))}
+          </g>
+          <circle r="7.6" fill={`url(#sun-${uid})`}></circle>
+        </g>
+        <!-- The other end of the wheel: upside down by day, the right way up at night. -->
+        <g transform="translate(18 76.5) rotate(180)">
+          <circle r="13" fill={`url(#halo-${uid})`} opacity="0.5"></circle>
+          <circle r="7.4" fill="#ffe9a8" opacity="0.16"></circle>
+          <circle r="7.4" fill="#ffe39a" mask={`url(#bite-${uid})`}></circle>
+        </g>
+      </g>
+      <g class="cloud far">
+        <path d="M27 11.4 a2.3 2.3 0 0 1 0.7 -4.5 a3.2 3.2 0 0 1 6 -0.4 a2.5 2.5 0 0 1 1.3 4.9 Z"></path>
+      </g>
+      <g class="cloud">
+        <path d="M41 19 a3.6 3.6 0 0 1 1 -7 a5 5 0 0 1 9.4 -0.6 a3.9 3.9 0 0 1 2 7.6 Z"></path>
+      </g>
+      <path class="river" d="M-2 24.5 Q32 34 66 24.5 V36 H-2Z"></path>
+      <g class="glitter">
+        <path d="M-5 0 H5"></path>
+        <path d="M-3 2.6 H3.4"></path>
+      </g>
+      <path
+        class="gloss"
+        d="M6 12 A13 11 0 0 1 17 2.6 H47 A13 11 0 0 1 58 12 Q32 5 6 12Z"
+        fill={`url(#gloss-${uid})`}
+      ></path>
+    </g>
+    <rect class="rim" x="0.75" y="0.75" width="62.5" height="32.5" rx="16.25"></rect>
+    <rect
+      class="shine"
+      x="0.9"
+      y="0.9"
+      width="62.2"
+      height="32.2"
+      rx="16.1"
+      stroke={`url(#rim-${uid})`}
+    ></rect>
+  </svg>
+</button>
+
+<style>
+  .theme-toggle {
+    --turn: 0deg;
+    display: inline-grid;
+    place-items: center;
+    min-width: 4rem;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    border-radius: 999px;
+  }
+
+  :global(html:not(.js)) .theme-toggle {
+    display: none;
+  }
+
+  :global(html[data-theme="dark"]) .theme-toggle {
+    --turn: 180deg;
+  }
+
+  .port {
+    display: block;
+    width: 4rem;
+    height: 2.125rem;
+    border-radius: 999px;
+    box-shadow: 0 3px 10px -3px #0b103866;
+    transition: transform 0.4s cubic-bezier(0.34, 1.6, 0.64, 1);
+  }
+
+  .theme-toggle:hover .port {
+    transform: scale(1.08);
+  }
+
+  .theme-toggle:active .port {
+    transform: scale(0.93);
+  }
+
+  /* The wheel: its hub lies under the river, so only its upper end is ever seen. */
+  .wheel {
+    transform: rotate(var(--turn));
+    transform-origin: 32px 45px;
+    transition: transform 1.05s cubic-bezier(0.5, 0, 0.16, 1.12);
+  }
+
+  @media (hover: hover) {
+    .theme-toggle:hover .wheel {
+      transform: rotate(calc(var(--turn) + 9deg));
+    }
+  }
+
+  .night,
+  .stars {
+    opacity: 0;
+    transition: opacity 0.8s;
+  }
+
+  .dusk {
+    opacity: 0;
+  }
+
+  :global(html.motion) .theme-toggle:global(.turning) .dusk {
+    animation: dusk 1.05s ease-in-out;
+  }
+
+  @keyframes dusk {
+    45% {
+      opacity: 1;
+    }
+  }
+
+  .star {
+    fill: #ffffff;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .comet {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 0.9;
+    stroke-linecap: round;
+    opacity: 0;
+  }
+
+  .rays {
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .cloud {
+    fill: #ffffff;
+    transition:
+      opacity 0.5s,
+      transform 0.9s var(--ease-out);
+  }
+
+  .cloud.far {
+    opacity: 0.75;
+    transition-duration: 0.5s, 1.2s;
+  }
+
+  .river {
+    fill: #ffffff;
+    transition: fill 0.8s;
+  }
+
+  .glitter {
+    fill: none;
+    stroke: #ffc83d;
+    stroke-width: 1.1;
+    stroke-linecap: round;
+    transform: translate(18px, 29px);
+    transition:
+      transform 0.9s var(--ease-out),
+      stroke 0.8s;
+  }
+
+  .rim,
+  .shine {
+    fill: none;
+    stroke-width: 1.5;
+  }
+
+  .rim {
+    stroke: color-mix(in srgb, currentColor 24%, transparent);
+  }
+
+  /* Night */
+  :global(html[data-theme="dark"]) :is(.night, .stars) {
+    opacity: 1;
+  }
+
+  :global(html[data-theme="dark"]) .cloud {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+
+  :global(html[data-theme="dark"]) .river {
+    fill: #0b1034;
+  }
+
+  :global(html[data-theme="dark"]) .glitter {
+    stroke: #ffe9a8b3;
+    transform: translate(46px, 28.6px);
+  }
+
+  :global(html[data-theme="dark"]) .gloss {
+    opacity: 0.45;
+  }
+
+  :global(html[data-theme="dark"]) .rim {
+    stroke: #ffffff40;
+  }
+
+  /* Alive, but quiet: the rays turn, the clouds drift, the stars twinkle, the water glitters. */
+  :global(html.motion[data-theme="light"]) .rays {
+    animation: turn 20s linear infinite;
+  }
+
+  :global(html.motion[data-theme="light"]) .cloud path {
+    animation: drift 7s ease-in-out infinite alternate;
+  }
+
+  :global(html.motion[data-theme="light"]) .cloud.far path {
+    animation-duration: 11s;
+  }
+
+  :global(html.motion) .glitter path {
+    animation: glitter 2.6s ease-in-out infinite alternate;
+  }
+
+  :global(html.motion) .glitter path:last-child {
+    animation-delay: -1.3s;
+  }
+
+  :global(html.motion[data-theme="dark"]) .star {
+    animation: twinkle 2.8s ease-in-out infinite;
+  }
+
+  :global(html.motion[data-theme="dark"]) .comet {
+    animation: comet 9s 2s linear infinite;
+  }
+
+  .star:nth-child(2) {
+    animation-delay: -0.9s !important;
+  }
+
+  .star:nth-child(3) {
+    animation-delay: -1.7s !important;
+  }
+
+  .star:nth-child(4) {
+    animation-delay: -2.2s !important;
+  }
+
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes drift {
+    from {
+      transform: translateX(-2.5px);
+    }
+    to {
+      transform: translateX(3px);
+    }
+  }
+
+  @keyframes glitter {
+    from {
+      transform: scaleX(0.55);
+    }
+    to {
+      transform: scaleX(1.1);
+    }
+  }
+
+  @keyframes twinkle {
+    50% {
+      opacity: 0.25;
+      transform: scale(0.6);
+    }
+  }
+
+  @keyframes comet {
+    0% {
+      opacity: 0;
+      transform: translate(40px, 2px);
+    }
+    2% {
+      opacity: 1;
+    }
+    7%,
+    100% {
+      opacity: 0;
+      transform: translate(4px, 20px);
+    }
+  }
+</style>

@@ -1,0 +1,38 @@
+import { expect, test } from "@playwright/test";
+import { LANGS, ready } from "./helpers";
+
+test("the theme changes at once, and only the toggle animates", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  const html = page.locator("html");
+  const before = await html.getAttribute("data-theme");
+  const toggle = page.locator("[data-theme-toggle]:visible").first();
+  test.skip(!(await toggle.count()), "the toggle lives in the menu on a phone");
+  await toggle.click();
+  await expect(html).not.toHaveAttribute("data-theme", before ?? "");
+  await expect(toggle).toHaveClass(/turning/);
+  expect(await page.locator("canvas.theme-sky").count()).toBe(0);
+  const stored = await page.evaluate(() => localStorage.getItem("celeste-theme"));
+  expect(stored).toBe(await html.getAttribute("data-theme"));
+});
+
+test("the language menu offers all nine languages", async ({ page }) => {
+  await page.goto("/security/");
+  await ready(page);
+  const hrefs = await page
+    .locator("[data-lang-menu] a[hreflang], [data-lang-menu] a[lang]")
+    .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  for (const lang of LANGS) expect(hrefs).toContain(`/${lang.prefix}security/`);
+});
+
+test("Arabic reads right to left with its own font", async ({ page }) => {
+  await page.goto("/ar/");
+  await ready(page);
+  const style = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+  expect(style).toMatch(/Noto Sans Arabic/);
+  const coin = await page
+    .locator("[data-coin-label]")
+    .first()
+    .evaluate((el) => getComputedStyle(el).direction);
+  expect(coin).toBe("ltr");
+});

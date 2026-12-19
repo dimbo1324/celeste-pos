@@ -1,0 +1,646 @@
+---
+/** Security: try to fool it with the four gates, then what happens to your face. */
+import { Activity, Check, Landmark, Smartphone, UserCheck, Wallet, X } from "@lucide/astro";
+import Closing from "../components/chrome/Closing.astro";
+import Edge from "../components/ui/Edge.astro";
+import { EMBEDDING_SIZE } from "../data/facts";
+import Base from "../layouts/Base.astro";
+import { longest, type I18n } from "../i18n";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+const { t } = i18n;
+/** What each gate checks, in the order the coin meets them; the smile is drawn, never a face. */
+const GATE_ICONS = [Activity, UserCheck, null, Wallet] as const;
+const NUMS = [
+  "0.127  −0.041  0.308  0.092",
+  "−0.215  0.066  0.174  −0.133",
+  "0.251  −0.087  0.019  0.142",
+  "−0.058  0.203  −0.176  …",
+];
+const START = 1; // a photo on a screen: the first try the page shows
+---
+
+<Base i18n={i18n} page="security" top="night" image="/og/security.jpg">
+  <section class="try" id="try" data-anchor data-night data-gates aria-labelledby="try-title">
+    <div class="wrap">
+      <h1 id="try-title" class="try-title fit" style={`--longest: ${longest(t.security.title)}`}>
+        <span class="hl">
+          <span>{t.security.title}</span>
+        </span>
+      </h1>
+      <fieldset class="pills">
+        <legend class="sr-only">{t.security.tryLabel}</legend>
+        {t.security.tries.map((label, i) => (
+          <label class="pill">
+            <input type="radio" name="try" value={i} checked={i === START} data-try={i} />
+            <span>{label}</span>
+          </label>
+        ))}
+      </fieldset>
+    </div>
+    <div class="wrap gates" data-gates-scene>
+      <svg class="gates-svg" data-gates-svg aria-hidden="true">
+        <path class="gates-rail" data-gates-rail d="M0 0"></path>
+        <path class="gates-line" data-gates-line d="M0 0"></path>
+      </svg>
+      <ol class="nodes" aria-hidden="true">
+        <li class="node end">
+          <span class="num"></span>
+          <span class="seat">
+            <span class="disc" data-gates-start>
+              <Smartphone />
+            </span>
+          </span>
+          <span class="name">{t.how.stops[1]?.title}</span>
+        </li>
+        {t.security.gates.map((label, i) => {
+          const Icon = GATE_ICONS[i];
+          return (
+            <li class="node gate" data-gate={i}>
+              <span class="num" translate="no">
+                {i + 1}
+              </span>
+              <span class="seat">
+                <span class="disc">
+                  {Icon ? (
+                    <Icon />
+                  ) : (
+                    <svg class="smile" viewBox="0 0 24 24">
+                      <circle cx="8.5" cy="9" r="1.6" />
+                      <circle cx="15.5" cy="9" r="1.6" />
+                      <path d="M5.5 13.5 Q12 20.5 18.5 13.5" />
+                    </svg>
+                  )}
+                  <span class="mark yes">
+                    <Check />
+                  </span>
+                  <span class="mark no">
+                    <X />
+                  </span>
+                </span>
+              </span>
+              <span class="name">{label}</span>
+              <span class="hint">{t.security.hints[i]}</span>
+            </li>
+          );
+        })}
+        <li class="node end bank" data-gates-bank>
+          <span class="num"></span>
+          <span class="seat">
+            <span class="disc" data-gates-end>
+              <Landmark />
+            </span>
+          </span>
+          <span class="name">{t.how.stops[3]?.title}</span>
+        </li>
+      </ol>
+      <span class="gates-coin" data-gates-coin aria-hidden="true" translate="no">
+        {i18n.money(5)}
+      </span>
+    </div>
+    <div class="wrap verdicts" aria-live="polite">
+      {t.security.verdicts.map((v, i) => (
+        <p class:list={["verdict", { yes: i === 0 }]} data-verdict={i}>
+          {v}
+        </p>
+      ))}
+    </div>
+  </section>
+
+  <section class="face" id="face" data-anchor aria-labelledby="face-title">
+    <Edge color="var(--band2)" />
+    <div class="wrap">
+      <h2
+        id="face-title"
+        class="face-title fit"
+        style={`--longest: ${longest(t.security.faceTitle)}`}
+      >
+        <span class="hl">
+          <span>{t.security.faceTitle}</span>
+        </span>
+      </h2>
+      <ol class="flow" aria-label={t.security.faceLabel}>
+        <li class="step-pic">
+          <span class="tile" aria-hidden="true">
+            <svg viewBox="0 0 226 226">
+              <circle cx="82" cy="92" r="9"></circle>
+              <circle cx="144" cy="92" r="9"></circle>
+              <path d="M72 134 Q113 176 154 134"></path>
+            </svg>
+          </span>
+          <p set:html={i18n.rich(`**${t.security.face[0]?.lead}** ${t.security.face[0]?.text}`)} />
+        </li>
+        <li class="step-nums">
+          <span class="nums" aria-hidden="true" translate="no">
+            {NUMS.map((row) => (
+              <span>{row}</span>
+            ))}
+          </span>
+          <p
+            set:html={i18n.rich(
+              `**${i18n.fill(t.security.face[1]?.lead ?? "", { n: EMBEDDING_SIZE.value })}** ${t.security.face[1]?.text}`,
+            )}
+          />
+        </li>
+        <li class="step-id">
+          <span class="chip" aria-hidden="true" translate="no">
+            ID 7f3a…c91e
+          </span>
+          <p set:html={i18n.rich(`**${t.security.face[2]?.lead}** ${t.security.face[2]?.text}`)} />
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <Closing i18n={i18n} next="inside" above="var(--bg)" slot="after" />
+</Base>
+
+<style>
+  .try {
+    position: relative;
+    padding: clamp(7.5rem, 18svh, 11rem) 0 clamp(6rem, 11vw, 9rem);
+    background: linear-gradient(180deg, var(--band1), var(--band2));
+    color: #ffffff;
+  }
+
+  .try-title {
+    --fit: var(--fs-display);
+  }
+
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: clamp(1.75rem, 3vw, 2.5rem) 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .pill {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .pill input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pill span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.375rem;
+    border: 1.5px solid #ffffff59;
+    border-radius: 999px;
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+    font-weight: 450;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .pill input:checked + span {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: var(--ink);
+  }
+
+  .pill input:focus-visible + span {
+    outline: 3px solid var(--sun);
+    outline-offset: 3px;
+  }
+
+  .pill:hover span {
+    border-color: #ffffff;
+  }
+
+  /*
+   * The gates scene: the terminal, four numbered gates and the bank on one line. Each gate says
+   * what it checks; a gate the coin has passed shows a tick, the one that stops it a cross, and
+   * those it never reaches dim. Across on a wide screen, down on a phone. The script measures the
+   * discs and draws the line and the coin between them.
+   */
+  .gates {
+    --d: clamp(3.75rem, 5.2vw, 5rem);
+    --end: calc(var(--d) * 0.74);
+    position: relative;
+    margin-top: clamp(2.25rem, 4.5vw, 3.75rem);
+  }
+
+  .gates-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .gates-rail {
+    fill: none;
+    stroke: #ffffff30;
+    stroke-width: 3px;
+    stroke-dasharray: 2 9;
+    stroke-linecap: round;
+  }
+
+  .gates-line {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: clamp(6px, 0.55vw, 8px);
+    stroke-linecap: round;
+  }
+
+  .nodes {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(4.5rem, 0.7fr) repeat(4, minmax(0, 1fr)) minmax(4.5rem, 0.7fr);
+    gap: clamp(0.5rem, 1.5vw, 1.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .node {
+    display: grid;
+    grid-template-rows: 1.25rem var(--d) auto auto;
+    justify-items: center;
+    align-content: start;
+    gap: 0.625rem;
+    text-align: center;
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    color: #ffffff99;
+  }
+
+  .seat {
+    display: grid;
+    place-items: center;
+    width: var(--d);
+    height: var(--d);
+  }
+
+  .disc {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--d);
+    height: var(--d);
+    border: 3px solid #7f89d6;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--band1) 45%, var(--band2));
+    color: #c9cff8;
+    transition:
+      border-color 0.3s,
+      color 0.3s,
+      background-color 0.3s,
+      opacity 0.3s;
+  }
+
+  .end .disc {
+    width: var(--end);
+    height: var(--end);
+    border-width: 2px;
+    border-style: dashed;
+  }
+
+  .disc > :global(svg) {
+    width: 44%;
+    height: 44%;
+    stroke-width: 2;
+  }
+
+  .smile {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+  }
+
+  .smile circle {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .mark {
+    position: absolute;
+    right: -0.375rem;
+    top: -0.375rem;
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 50%;
+    transform: scale(0);
+    transition: transform 0.35s cubic-bezier(0.34, 1.6, 0.64, 1);
+  }
+
+  .mark > :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    stroke-width: 3.2;
+  }
+
+  .mark.yes {
+    background: var(--sun);
+    color: var(--ink);
+  }
+
+  .mark.no {
+    background: var(--coral);
+    color: #ffffff;
+  }
+
+  .name {
+    font-size: clamp(0.9375rem, 0.86rem + 0.35vw, 1.1875rem);
+    font-weight: 560;
+    line-height: 1.25;
+  }
+
+  .hint {
+    max-width: 13rem;
+    font-size: clamp(0.8125rem, 0.78rem + 0.15vw, 0.9375rem);
+    line-height: 1.35;
+    color: #ffffffb3;
+    text-wrap: balance;
+  }
+
+  /* States, set by the script as the coin goes (and by CSS alone without it, below). */
+  .node.is-pass .disc {
+    border-color: var(--sun);
+    color: var(--sun);
+  }
+
+  .node.is-pass .mark.yes,
+  .node.is-stop .mark.no {
+    transform: scale(1);
+  }
+
+  .node.is-stop .disc {
+    border-color: var(--coral);
+    color: var(--coral);
+    background: color-mix(in srgb, var(--coral) 16%, var(--band2));
+    transform: translateX(var(--shake, 0));
+  }
+
+  .node.is-missed :is(.disc, .name, .hint, .num) {
+    opacity: 0.42;
+  }
+
+  .bank.is-pass .disc {
+    border-style: solid;
+    background: var(--sun);
+    color: var(--ink);
+  }
+
+  .gates-coin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 3.125rem;
+    height: 3.125rem;
+    border-radius: 50%;
+    background: var(--sun);
+    box-shadow: 0 6px 16px -6px #0b103899;
+    color: var(--ink);
+    font-size: 1.0625rem;
+    font-weight: 640;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .verdicts {
+    min-height: 4.5rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  /* A phone: the same road, downwards, the words beside each disc. */
+  @media (max-width: 47.99rem) {
+    .gates {
+      --d: 3.5rem;
+    }
+
+    .nodes {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+    }
+
+    .node {
+      grid-template: "seat num" auto "seat name" auto "seat hint" auto / var(--d) minmax(0, 1fr);
+      justify-items: start;
+      align-items: center;
+      column-gap: 1rem;
+      row-gap: 0.125rem;
+      text-align: left;
+    }
+
+    .seat {
+      grid-area: seat;
+      align-self: center;
+    }
+
+    .num {
+      grid-area: num;
+      line-height: 1;
+    }
+
+    .num:empty {
+      display: none;
+    }
+
+    .name {
+      grid-area: name;
+    }
+
+    .hint {
+      grid-area: hint;
+      max-width: none;
+    }
+  }
+
+  .verdict {
+    display: none;
+    font-size: clamp(1.875rem, 1.3rem + 2.6vw, 3.75rem);
+    font-weight: 620;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .verdict.yes {
+    color: var(--sun);
+  }
+
+  /* The verdict of the chosen try: CSS alone shows it, so it reads without JavaScript too. */
+  .try:has([data-try="0"]:checked) [data-verdict="0"],
+  .try:has([data-try="1"]:checked) [data-verdict="1"],
+  .try:has([data-try="2"]:checked) [data-verdict="2"],
+  .try:has([data-try="3"]:checked) [data-verdict="3"] {
+    display: block;
+  }
+
+  :global(html.js.motion) .verdict {
+    transition:
+      opacity 0.3s var(--ease-out),
+      transform 0.3s var(--ease-out);
+  }
+
+  :global(html.js.motion) .try.waiting .verdict {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+
+  /* What happens to your face */
+  .face {
+    position: relative;
+    padding: clamp(6.5rem, 12vw, 11rem) 0 clamp(5rem, 9vw, 8rem);
+    background: var(--bg);
+  }
+
+  .face-title {
+    --fit: var(--fs-h2);
+  }
+
+  .flow {
+    display: grid;
+    gap: 2.5rem;
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .flow li {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+
+  .flow p {
+    max-width: 19rem;
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.1875rem);
+  }
+
+  .tile {
+    display: block;
+    width: clamp(9rem, 15.7vw, 14.125rem);
+    aspect-ratio: 1;
+    border-radius: clamp(1.75rem, 2.8vw, 2.5rem);
+    background: #bde2ff;
+  }
+
+  .tile svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .tile circle {
+    fill: var(--ink);
+  }
+
+  .tile path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 10;
+    stroke-linecap: round;
+  }
+
+  .nums {
+    display: grid;
+    color: var(--line);
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.3125rem);
+    font-weight: 420;
+    font-feature-settings: "tnum";
+    line-height: 1.62;
+    white-space: pre;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: start;
+    min-height: clamp(4rem, 6vw, 5.5rem);
+    padding: 0 clamp(1.5rem, 3vw, 2.5rem);
+    border-radius: 999px;
+    background: var(--chip);
+    color: #ffffff;
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+    font-weight: 540;
+    letter-spacing: -0.02em;
+  }
+
+  @media (min-width: 64rem) {
+    .flow {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 2.25rem clamp(2rem, 4vw, 4rem);
+    }
+
+    .flow li {
+      grid-row: 1 / span 2;
+      grid-template-rows: subgrid;
+    }
+
+    /* The thread from the picture to the numbers to the ID. */
+    .flow::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(clamp(9rem, 15.7vw, 14.125rem) / 2);
+      height: 5px;
+      border-radius: 3px;
+      background: var(--pic);
+    }
+
+    .flow {
+      position: relative;
+    }
+
+    .tile,
+    .nums,
+    .chip {
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-nums {
+      justify-self: center;
+    }
+
+    .nums {
+      align-self: center;
+      margin-inline: -1.25rem;
+      padding: 0 1.25rem;
+      background: var(--bg);
+    }
+
+    /* The thread ends at the ID: the chip is as wide as its column. */
+    .step-id {
+      width: clamp(15rem, 19vw, 18rem);
+    }
+
+    .chip {
+      align-self: center;
+      justify-self: stretch;
+    }
+  }
+</style>

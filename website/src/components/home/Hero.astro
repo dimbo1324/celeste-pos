@@ -1,0 +1,467 @@
+---
+/**
+ * The first screen. Night, the horizon, a coin on it. Pull the line down and let go: it springs
+ * into a smile, the coin rolls to the middle and becomes the sun with a tick, and the day comes.
+ * The markup is the night; without JavaScript the page shows the finished day instead.
+ */
+import { longest, type I18n } from "../../i18n";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+const { t, locale } = i18n;
+const coin = i18n.money(5);
+const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
+---
+
+<section class="hero" id="top" data-hero data-anchor aria-labelledby="hero-title">
+  <div class="sky" aria-hidden="true">
+    <div class="sky-dusk"></div>
+    <div class="sky-day"></div>
+  </div>
+
+  <div class="hero-copy wrap">
+    <h1
+      id="hero-title"
+      class="hero-title fit"
+      style={`--hero-scale: ${locale.heroScale}; --longest: ${longest(t.hero.title)}`}
+    >
+      {t.hero.title.map((line) => (
+        <span class="hl">
+          <span>{line}</span>
+        </span>
+      ))}
+    </h1>
+    <p class="hero-sub" data-lang-fade>
+      {t.hero.sub}
+    </p>
+  </div>
+
+  <div class="stage" data-stage>
+    <div class="glow" data-glow aria-hidden="true"></div>
+    <svg
+      class="scene"
+      data-scene
+      viewBox="0 0 1440 300"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path class="ground ground-night" d="M0 84 L1440 84 L1440 302 L0 302Z"></path>
+      <path class="ground ground-day" d="M0 84 Q720 330 1440 84 L1440 302 L0 302Z"></path>
+      <path class="line line-night" d="M-10 84 L1450 84" vector-effect="non-scaling-stroke"></path>
+      <path
+        class="line line-day"
+        d="M-10 84 Q720 330 1450 84"
+        vector-effect="non-scaling-stroke"
+      ></path>
+      <path class="ground ground-live" data-ground></path>
+      <path class="line line-live" data-line></path>
+    </svg>
+    <div class="strip" data-strip aria-hidden="true"></div>
+    <button class="handle" type="button" data-handle aria-label={t.hero.handle}>
+      <span class="handle-dot"></span>
+    </button>
+    <button
+      class="coin"
+      type="button"
+      data-coin
+      data-label-replay={t.hero.replay}
+      tabindex="-1"
+      aria-hidden="true"
+      style={`--coin-scale: ${coinScale}`}
+    >
+      <span class="coin-face">
+        <span class="coin-label" data-coin-label translate="no">
+          {coin}
+        </span>
+        <svg class="coin-check" data-coin-check viewBox="-1 -1 2 2" aria-hidden="true">
+          <path d="M-0.36 0.02 L-0.08 0.3 L0.4 -0.28"></path>
+        </svg>
+      </span>
+    </button>
+    <p class="hint" data-hint aria-hidden="true">
+      {t.hero.hint}
+    </p>
+    <p class="paid" data-paid data-lang-fade>
+      {t.hero.paid}
+    </p>
+    <p class="sr-only" data-announce aria-live="polite"></p>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --day: 0;
+    --hero-fg: #ffffff;
+    --r: clamp(34px, min(11vw, 7.4svh), 62px);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    overflow: clip;
+    color: var(--hero-fg);
+    background: linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 52%, var(--night-3) 100%);
+    isolation: isolate;
+  }
+
+  /* The finished day: without JavaScript, or when the visitor already smiled in this session. */
+  :global(html:not(.js)) .hero,
+  :global(html[data-hero="day"]) .hero {
+    --day: 1;
+    --hero-fg: var(--ink);
+  }
+
+  :global(html[data-theme="dark"]) .hero {
+    --hero-fg: #ffffff;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme])) .hero {
+      --hero-fg: #ffffff;
+    }
+  }
+
+  .sky,
+  .sky > div {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .sky-dusk {
+    background: linear-gradient(180deg, var(--dusk-1) 0%, var(--dusk-2) 52%, var(--dusk-3) 100%);
+    opacity: clamp(0, calc(var(--day) * 2), 1);
+  }
+
+  .sky-day {
+    background: linear-gradient(180deg, var(--day-1) 0%, var(--day-2) 52%, var(--day-3) 100%);
+    opacity: clamp(0, calc(var(--day) * 2 - 1), 1);
+  }
+
+  /* In the dark theme the night turns into a violet evening, without the orange dusk. */
+  :global(html[data-theme="dark"]) .sky-dusk {
+    display: none;
+  }
+
+  :global(html[data-theme="dark"]) .sky-day {
+    opacity: var(--day);
+  }
+
+  .hero-copy {
+    position: relative;
+    z-index: 2;
+    padding-top: clamp(6.5rem, 18svh, 13rem);
+  }
+
+  .hero-title {
+    --fit: min(calc(var(--fs-hero) * var(--hero-scale)), 15svh);
+    --glyph: 0.56;
+    line-height: 1;
+  }
+
+  .hero-sub {
+    max-width: min(36rem, 100%);
+    margin-top: clamp(1.25rem, 3svh, 2.25rem);
+    font-size: var(--fs-lead);
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .stage {
+    position: relative;
+    flex: 1 0 auto;
+    min-height: clamp(13.5rem, 37svh, 27.5rem);
+    margin-top: 1.5rem;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .ground {
+    fill: #080c30;
+  }
+
+  .ground-day,
+  .ground-live {
+    fill: var(--ground-day);
+  }
+
+  .line {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: clamp(7px, 0.62vw, 10px);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .line-day {
+    stroke: var(--line);
+  }
+
+  :global(html[data-theme="dark"]) .line-day {
+    stroke: var(--sun);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme])) .line-day {
+      stroke: var(--sun);
+    }
+  }
+
+  .ground-day,
+  .line-day,
+  .ground-live,
+  .line-live {
+    display: none;
+  }
+
+  :global(html:not(.js)) .hero .ground-day,
+  :global(html:not(.js)) .hero .line-day,
+  :global(html[data-hero="day"]) .hero:not(.live) .ground-day,
+  :global(html[data-hero="day"]) .hero:not(.live) .line-day {
+    display: inline;
+  }
+
+  :global(html:not(.js)) .hero .ground-night,
+  :global(html:not(.js)) .hero .line-night,
+  :global(html[data-hero="day"]) .hero .ground-night,
+  :global(html[data-hero="day"]) .hero .line-night {
+    display: none;
+  }
+
+  /* Once the script draws the scene, it owns every shape. */
+  .hero.live .ground-night,
+  .hero.live .line-night,
+  .hero.live .ground-day,
+  .hero.live .line-day {
+    display: none;
+  }
+
+  .hero.live .ground-live,
+  .hero.live .line-live {
+    display: inline;
+  }
+
+  .hero.live .coin,
+  .hero.live .handle,
+  .hero.live .glow {
+    left: 0;
+    top: 0;
+  }
+
+  .glow {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: calc(var(--r) * 14);
+    aspect-ratio: 1;
+    margin-left: calc(var(--r) * -7);
+    margin-top: calc(var(--r) * -7);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #ffe7a3f2 0%, #ffe7a361 35%, #ffe7a300 100%);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  :global(html:not(.js)) .hero .glow,
+  :global(html[data-hero="day"]) .hero:not(.live) .glow {
+    top: calc(69% - var(--r));
+    opacity: var(--glow);
+  }
+
+  .strip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(28% - 2rem);
+    height: 4rem;
+    display: none;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  @media (pointer: fine) and (hover: hover) {
+    :global(html.js) .strip {
+      display: block;
+    }
+  }
+
+  .handle {
+    position: absolute;
+    left: 50%;
+    top: 28%;
+    z-index: 3;
+    width: 5.5rem;
+    height: 5.5rem;
+    margin: -2.75rem 0 0 -2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .handle:active {
+    cursor: grabbing;
+  }
+
+  .handle-dot,
+  .handle-dot::after {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    border-radius: 50%;
+    background: #ffffff;
+  }
+
+  .handle-dot::after {
+    content: "";
+    left: 0;
+    top: 0;
+    margin: 0;
+    opacity: 0;
+  }
+
+  :global(html.motion) .hero:not(.dragging, .still) .handle-dot {
+    animation: pulse 1.6s var(--ease-io) infinite;
+  }
+
+  :global(html.motion) .hero:not(.dragging, .still) .handle-dot::after {
+    animation: ring 1.6s var(--ease-out) infinite;
+  }
+
+  @keyframes pulse {
+    50% {
+      transform: scale(1.14);
+    }
+  }
+
+  @keyframes ring {
+    0% {
+      opacity: 0.5;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(2.2);
+    }
+  }
+
+  :global(html:not(.js)) .hero .handle,
+  :global(html[data-hero="day"]) .hero .handle {
+    display: none;
+  }
+
+  .coin {
+    position: absolute;
+    left: calc(75% - var(--r));
+    top: calc(28% - var(--r) * 2);
+    z-index: 2;
+    width: calc(var(--r) * 2);
+    height: calc(var(--r) * 2);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--sun);
+    color: var(--ink);
+    font: inherit;
+    cursor: default;
+    will-change: transform;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .coin[data-replay] {
+    cursor: pointer;
+  }
+
+  :global(html:not(.js)) .hero .coin,
+  :global(html[data-hero="day"]) .hero:not(.live) .coin {
+    left: calc(50% - var(--r));
+    top: calc(69% - var(--r) * 2);
+  }
+
+  .coin-face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .coin-label {
+    grid-area: 1 / 1;
+    font-size: calc(var(--r) * var(--coin-scale));
+    font-weight: 640;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .coin-check {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 0.14;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+  }
+
+  :global(html:not(.js)) .hero .coin-label,
+  :global(html[data-hero="day"]) .hero:not(.live) .coin-label {
+    opacity: 0;
+  }
+
+  :global(html:not(.js)) .hero .coin-check,
+  :global(html[data-hero="day"]) .hero:not(.live) .coin-check {
+    opacity: 1;
+  }
+
+  .hint,
+  .paid {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .hint {
+    top: calc(28% + 1.75rem);
+    font-size: clamp(1rem, 0.95rem + 0.1vw, 1.0625rem);
+    font-weight: 450;
+  }
+
+  .paid {
+    top: calc(69% + 1.75rem);
+    font-size: clamp(1.375rem, 1.3rem + 0.3vw, 1.5rem);
+    font-weight: 520;
+    letter-spacing: -0.02em;
+    color: var(--tx);
+    opacity: 0;
+  }
+
+  :global(html:not(.js)) .hero .hint,
+  :global(html[data-hero="day"]) .hero:not(.live) .hint {
+    opacity: 0;
+  }
+
+  :global(html:not(.js)) .hero .paid,
+  :global(html[data-hero="day"]) .hero:not(.live) .paid {
+    opacity: 1;
+  }
+</style>

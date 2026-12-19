@@ -1,0 +1,158 @@
+---
+/**
+ * Any doubt means no. Four cases; only one of them smiles. The other lines try, and fall flat.
+ * The answers arrive right after their line; without motion they are in place at once.
+ */
+import Edge from "../ui/Edge.astro";
+import { longest, type I18n } from "../../i18n";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { t } = Astro.props.i18n;
+---
+
+<section class="doubt" id="doubt" data-anchor data-night data-doubt aria-labelledby="doubt-title">
+  <Edge color="var(--bg)" />
+  <div class="wrap doubt-grid">
+    <div class="doubt-head">
+      <h2 id="doubt-title" class="doubt-title fit" style={`--longest: ${longest(t.doubt.title)}`}>
+        <span class="hl">
+          <span>{t.doubt.title}</span>
+        </span>
+      </h2>
+      <p class="doubt-text" data-lang-fade>
+        {t.doubt.text}
+      </p>
+    </div>
+    <ul class="rows">
+      {t.doubt.rows.map((row, i) => (
+        <li class:list={["row", { yes: i === 0 }]} data-row={i}>
+          <span class="case">{row.case}</span>
+          <svg class="row-line" viewBox="0 0 160 44" aria-hidden="true">
+            <path d={i === 0 ? "M6 6 C41.6 47.6 118.4 47.6 154 6" : "M6 20 L154 20"} />
+          </svg>
+          <span class="result">{row.result}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .doubt {
+    position: relative;
+    padding: clamp(6rem, 13vw, 12rem) 0 clamp(6rem, 12vw, 11rem);
+    background: linear-gradient(180deg, var(--band1), var(--band2));
+    color: #ffffff;
+  }
+
+  .doubt-grid {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .doubt-title {
+    --fit: var(--fs-h2);
+  }
+
+  .doubt-text {
+    max-width: 27rem;
+    margin-top: 1.5rem;
+    color: #d5dbff;
+  }
+
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(4rem, 1fr) auto;
+    grid-template-areas:
+      "case case"
+      "line result";
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid #ffffff2e;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.3125rem);
+    font-weight: 450;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .case {
+    grid-area: case;
+  }
+
+  .row-line {
+    grid-area: line;
+    width: min(100%, clamp(7.5rem, 11vw, 10rem));
+    height: auto;
+    overflow: visible;
+  }
+
+  .row-line path {
+    fill: none;
+    stroke: #8e98dc;
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+
+  .yes .row-line path {
+    stroke: var(--sun);
+  }
+
+  .result {
+    grid-area: result;
+    text-align: right;
+  }
+
+  .yes .result {
+    color: var(--sun);
+  }
+
+  @media (min-width: 48rem) {
+    .row {
+      grid-template-columns: minmax(0, 1.4fr) clamp(7.5rem, 11vw, 10rem) minmax(0, 1fr);
+      grid-template-areas: "case line result";
+      gap: 1.5rem;
+      min-height: 7.75rem;
+      padding: 1.75rem 0;
+      align-items: start;
+    }
+
+    .row-line {
+      margin-top: 0.4rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .doubt-grid {
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.15fr);
+      gap: clamp(3rem, 5vw, 5rem);
+    }
+
+    .doubt-title {
+      --fit-width: calc((var(--inner) - clamp(3rem, 5vw, 5rem)) * 0.75 / 1.9);
+    }
+  }
+
+  /* The answer follows its line, quickly; it is simply there without motion. */
+  :global(html.js.motion) .doubt .result {
+    opacity: 0;
+    transform: translateY(0.4rem);
+    transition:
+      opacity 0.3s var(--ease-out),
+      transform 0.3s var(--ease-out);
+  }
+
+  :global(html.js.motion) .doubt .row.answered .result {
+    opacity: 1;
+    transform: none;
+  }
+</style>

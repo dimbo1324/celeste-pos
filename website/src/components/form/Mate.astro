@@ -1,0 +1,128 @@
+---
+/**
+ * Company for whoever fills the form in: two dots and a line. It smiles while something is being
+ * written, goes flat when the writing stops, then grows sad and cries a little. It looks for
+ * empty room in the visible part of the form, well away from the words and fields, and never covers
+ * anything. See src/scripts/mate.ts.
+ */
+---
+
+<div class="mate" data-mate aria-hidden="true">
+  <svg viewBox="-38 -27 76 60">
+    <g class="look" data-mate-look>
+      <circle class="dot" cx="-12" cy="-10" r="3.7"></circle>
+      <circle class="dot" cx="12" cy="-10" r="3.7"></circle>
+    </g>
+    <path class="tear" d="M-12 -4 q4 6 0 8.6 q-4 -2.6 0 -8.6Z"></path>
+    <path class="tear late" d="M12 -4 q4 6 0 8.6 q-4 -2.6 0 -8.6Z"></path>
+    <path class="mouth" data-mate-mouth d="M-21 8 Q0 8 21 8"></path>
+  </svg>
+</div>
+
+<style>
+  .mate {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    width: 120px;
+    height: 95px;
+    color: var(--line);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 0.75s cubic-bezier(0.34, 1.25, 0.5, 1),
+      opacity 0.3s;
+    transform-origin: 0 0;
+  }
+
+  :global(html[data-theme="dark"]) .mate {
+    color: var(--sun);
+  }
+
+  .mate:global(.here) {
+    opacity: 1;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .look {
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  .dot {
+    fill: currentColor;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  :global(html.motion) .dot {
+    animation: mate-blink 4.4s infinite;
+  }
+
+  @keyframes mate-blink {
+    0%,
+    95%,
+    100% {
+      transform: scaleY(1);
+    }
+    97.5% {
+      transform: scaleY(0.1);
+    }
+  }
+
+  .mouth {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 4.6;
+    stroke-linecap: round;
+  }
+
+  .tear {
+    fill: #4fa9ff;
+    opacity: 0;
+  }
+
+  :global(html[data-theme="dark"]) .tear {
+    fill: #8fcbff;
+  }
+
+  .mate:global(.crying) .tear {
+    opacity: 1;
+  }
+
+  :global(html.motion) .mate:global(.crying) .tear {
+    animation: tear-roll 1.9s ease-in infinite both;
+  }
+
+  :global(html.motion) .mate:global(.crying) .tear.late {
+    animation-delay: 0.85s;
+  }
+
+  @keyframes tear-roll {
+    0% {
+      opacity: 0;
+      transform: translateY(-3px) scale(0.4);
+    }
+    22% {
+      opacity: 1;
+      transform: none;
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(25px);
+    }
+  }
+
+  .tear {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+  }
+</style>

@@ -1,0 +1,78 @@
+---
+/**
+ * A small flag of Uruguay in the wind, beside the place in the footer: the cloth alone, no pole.
+ * Thin strips of one flat picture ride a wave, and a fold of light runs along with it. The Sun of
+ * May is the author's drawing from the terminal app. Decoration: the country is written next to it.
+ */
+import flag from "../../assets/photos/flag-uruguay.webp";
+
+const STRIPS = 16;
+---
+
+<span class="flag" data-awake aria-hidden="true" style={`--flag: url(${flag.src}); --n: ${STRIPS}`}>
+  {Array.from({ length: STRIPS }, (_, i) => (
+    <i style={`--i: ${i}`} />
+  ))}
+</span>
+
+<style>
+  .flag {
+    --w: 3.5rem;
+    display: inline-flex;
+    flex: none;
+    width: var(--w);
+    aspect-ratio: 3 / 2;
+    margin-block: 0.25rem;
+    filter: drop-shadow(0 4px 8px #0b103859);
+  }
+
+  .flag i {
+    position: relative;
+    flex: 1;
+    margin-right: -0.4px;
+    background: var(--flag) calc(var(--i) / (var(--n) - 1) * 100%) 0 / calc(var(--n) * 100%) 100%;
+    transform: translateY(calc(sin(var(--i) * 0.58) * 2.2px));
+  }
+
+  /* The folds: shade where the cloth turns away from the light. */
+  .flag i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #06103a;
+    opacity: calc(0.16 - 0.14 * cos(var(--i) * 0.58));
+  }
+
+  :global(html.motion) .flag:global(.awake) i {
+    animation: wave 2.4s calc(var(--i) * -0.22s) linear infinite;
+  }
+
+  :global(html.motion) .flag:global(.awake) i::after {
+    animation: fold 2.4s calc(var(--i) * -0.22s) linear infinite;
+  }
+
+  @keyframes wave {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    25% {
+      transform: translateY(2.4px);
+      animation-timing-function: ease-in-out;
+    }
+    75% {
+      transform: translateY(-2.4px);
+      animation-timing-function: ease-in-out;
+    }
+  }
+
+  @keyframes fold {
+    0%,
+    100% {
+      opacity: 0.02;
+    }
+    50% {
+      opacity: 0.32;
+    }
+  }
+</style>

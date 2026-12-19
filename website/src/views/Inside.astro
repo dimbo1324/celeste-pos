@@ -1,0 +1,297 @@
+---
+/** Inside: the server is Rust, what Celeste is made of, what you need to run it. */
+import Closing from "../components/chrome/Closing.astro";
+import Journal from "../components/inside/Journal.astro";
+import Edge from "../components/ui/Edge.astro";
+import { ANDROID_MIN, KOTLIN_LINES, RUST_LINES, SERVER } from "../data/facts";
+import Base from "../layouts/Base.astro";
+import { longest, type I18n } from "../i18n";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+const { t } = i18n;
+const titleLines = t.inside.title.split("\n");
+const share = KOTLIN_LINES.value / RUST_LINES.value;
+const need = i18n.rich(t.inside.need, {
+  cores: SERVER.value.cores,
+  memory: SERVER.value.memoryGb,
+  android: ANDROID_MIN.value,
+});
+---
+
+<Base i18n={i18n} page="inside" top="sky" image="/og/inside.jpg">
+  <section class="core" id="core" data-anchor data-bars aria-labelledby="inside-title">
+    <div class="wrap">
+      <h1 id="inside-title" class="inside-title fit" style={`--longest: ${longest(titleLines)}`}>
+        {titleLines.map((line) => (
+          <span class="hl">
+            <span>
+              {line
+                .split(/(Rust)/)
+                .map((part) => (part === "Rust" ? <span class="in-rust">{part}</span> : part))}
+            </span>
+          </span>
+        ))}
+      </h1>
+      <div class="bars">
+        <div class="bar-row rust">
+          <p class="bar-name">{i18n.fill(t.inside.rust, { lines: RUST_LINES.value })}</p>
+          <p class="bar-note">{t.inside.rustNote}</p>
+          <span class="bar" data-bar aria-hidden="true"></span>
+        </div>
+        <div class="bar-row kotlin" style={`--share: ${share.toFixed(4)}`}>
+          <p class="bar-name">{i18n.fill(t.inside.kotlin, { lines: KOTLIN_LINES.value })}</p>
+          <div class="kotlin-line">
+            <span class="bar" data-bar aria-hidden="true"></span>
+            <p class="bar-note">{t.inside.kotlinNote}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="parts" id="parts" data-anchor aria-labelledby="parts-title">
+    <div class="wrap">
+      <h2
+        id="parts-title"
+        class="parts-title fit"
+        style={`--longest: ${longest(t.inside.partsTitle)}`}
+      >
+        <span class="hl">
+          <span>{t.inside.partsTitle}</span>
+        </span>
+      </h2>
+      <ul class="part-list">
+        {t.inside.parts.map((part) => (
+          <li class="part">
+            <h3>{part.name}</h3>
+            <p class="what">{part.what}</p>
+            <p class="tech">{i18n.fill(part.tech, { android: ANDROID_MIN.value })}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="need" id="need" data-anchor aria-labelledby="need-title">
+    <Edge color="var(--bg)" />
+    <div class="wrap need-grid">
+      <h2
+        id="need-title"
+        class="need-title fit"
+        style={`--longest: ${longest(t.inside.needTitle)}`}
+      >
+        {t.inside.needTitle}
+      </h2>
+      <div>
+        <p class="need-text" set:html={need} />
+        <p class="need-note">{t.inside.needNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <Journal i18n={i18n} />
+
+  <Closing i18n={i18n} next="contact" above="var(--bg)" slot="after" />
+</Base>
+
+<style>
+  .core {
+    position: relative;
+    padding: clamp(7.5rem, 18svh, 11rem) 0 clamp(5rem, 10vw, 9rem);
+    background: linear-gradient(180deg, var(--sky1), var(--sky2) 52%, var(--sky3));
+  }
+
+  .inside-title {
+    --fit: var(--fs-display);
+  }
+
+  /* The name of the language in its own colours: the orange of Ferris going into rust. */
+  .in-rust {
+    padding-right: 0.06em;
+    margin-right: -0.06em;
+    background: linear-gradient(
+      168deg,
+      var(--rust-name-1) 18%,
+      var(--rust-name-2) 52%,
+      var(--rust-name-3) 86%
+    );
+    background-clip: text;
+    color: transparent;
+  }
+
+  @media (forced-colors: active) {
+    .in-rust {
+      background: none;
+      color: inherit;
+    }
+  }
+
+  .bars {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    margin-top: clamp(3rem, 7vw, 6rem);
+  }
+
+  .bar-row {
+    display: grid;
+    gap: 0.5rem 2rem;
+  }
+
+  .bar-name {
+    font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.875rem);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+  }
+
+  .bar-note {
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.1875rem);
+  }
+
+  .bar {
+    display: block;
+    width: 100%;
+    height: clamp(1.25rem, 1.8vw, 1.625rem);
+    border-radius: 999px;
+  }
+
+  .rust .bar {
+    background: #e0561f;
+  }
+
+  .kotlin .bar {
+    background: var(--tx);
+  }
+
+  .kotlin-line {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .kotlin .bar {
+    width: calc(var(--share) * 100%);
+  }
+
+  @media (min-width: 48rem) {
+    .rust {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+
+    .rust .bar {
+      grid-column: 1 / -1;
+    }
+
+    .kotlin-line {
+      grid-template-columns: calc(var(--share) * 100%) minmax(0, 1fr);
+      align-items: center;
+      gap: 2.25rem;
+    }
+
+    .kotlin .bar {
+      width: 100%;
+    }
+  }
+
+  /* What it's made of */
+  .parts {
+    position: relative;
+    padding: clamp(5rem, 9vw, 8rem) 0 clamp(6rem, 11vw, 10rem);
+    background: var(--bg);
+  }
+
+  .parts-title {
+    --fit: var(--fs-h2);
+  }
+
+  .part-list {
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .part {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.75rem 0;
+    border-top: 1px solid var(--hair);
+  }
+
+  .part h3 {
+    font-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.125rem);
+  }
+
+  .what {
+    color: var(--tx2);
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.1875rem);
+    line-height: 1.4;
+  }
+
+  .tech {
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.3125rem);
+    font-weight: 480;
+    letter-spacing: -0.015em;
+  }
+
+  @media (min-width: 64rem) {
+    .part {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 0.75fr);
+      gap: 2rem;
+      align-items: baseline;
+      min-height: 7.25rem;
+    }
+
+    .tech {
+      text-align: right;
+    }
+  }
+
+  /* What you need to run it */
+  .need {
+    position: relative;
+    padding: clamp(6.5rem, 11vw, 10rem) 0 clamp(5rem, 9vw, 8rem);
+    background: var(--soft);
+  }
+
+  .need-grid {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .need-title {
+    --fit: clamp(2.5rem, 1.9rem + 2.6vw, 4.5rem);
+    max-width: 8em;
+  }
+
+  .need-text {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.5rem);
+    font-weight: 360;
+    letter-spacing: -0.035em;
+    line-height: 1.24;
+  }
+
+  .need-text :global(b) {
+    font-weight: 640;
+  }
+
+  .need-note {
+    max-width: 35rem;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    color: var(--tx2);
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.1875rem);
+  }
+
+  @media (min-width: 64rem) {
+    .need-grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+
+    .need-title {
+      --fit-width: calc((var(--inner) - clamp(3rem, 6vw, 6rem)) * 0.85 / 1.85);
+    }
+  }
+</style>

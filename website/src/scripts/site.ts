@@ -1,0 +1,59 @@
+/** Every page: theme, menu, language links, lines drawn by the scroll. The home page wakes its scenes. */
+import { initCalm } from "./calm";
+import { initDraw } from "./draw";
+import { initForms } from "./form";
+import { initGallery } from "./gallery";
+import { initGlass } from "./glass";
+import { initHeader } from "./header";
+import { initHero } from "./hero";
+import { initHow } from "./how";
+import { initInside } from "./inside";
+import { initLangLinks } from "./lang";
+import { initLeave } from "./leave";
+import { initMe } from "./me";
+import { initReveal } from "./reveal";
+import { initRust } from "./rust";
+import { initScrollLine } from "./scrollline";
+import { initSecurity } from "./security";
+import { initDemo } from "./terminal";
+import { initTerminalMode } from "./terminalMode";
+import { initTheme } from "./theme";
+import { initVideo } from "./video";
+
+/** Runs one part of the page; if it fails, the others still run and the console says which. */
+function run(name: string, init: () => void): void {
+  try {
+    init();
+  } catch (error) {
+    console.error(`Celeste: ${name} did not start`, error);
+  }
+}
+
+run("theme", initTheme);
+run("header", initHeader);
+run("language links", initLangLinks);
+run("glass", initGlass);
+run("lines", initDraw);
+run("reveal", initReveal);
+run("forms", initForms);
+run("leave", initLeave);
+run("calm", initCalm);
+
+const scenes: [string, (el: HTMLElement) => void][] = [
+  // Not just [data-hero]: <html> carries data-hero="day" once the visitor has smiled.
+  ["section[data-hero]", initHero],
+  ["[data-rust]", initRust],
+  ["#video", initVideo],
+  ["[data-me]", initMe],
+  ["[data-gallery]", initGallery],
+  ["[data-how]", initHow],
+  ["[data-gates]", initSecurity],
+  ["[data-bars]", initInside],
+  ["[data-sline]", initScrollLine],
+  ["[data-demo]", initDemo],
+  ["[data-tmode]", (el) => initTerminalMode(el as HTMLDialogElement)],
+];
+for (const [selector, init] of scenes) {
+  const el = document.querySelector<HTMLElement>(selector);
+  if (el) run(selector, () => init(el));
+}

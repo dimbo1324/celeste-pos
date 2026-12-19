@@ -1,0 +1,626 @@
+---
+/**
+ * The screen of the Celeste terminal app, drawn in HTML: the amount and the keys, the camera view
+ * with its oval and four checks, "Paid" or "Not charged". After the real app (its source code is private,
+ * design/assets/screens), without its settings and other ways to pay. One screen, three hosts: the
+ * drawn terminal, the cover of the video and the terminal mode with a real camera.
+ * `src/scripts/terminal.ts` moves it through its states; sizes follow its own width (cqw).
+ */
+import { Delete } from "@lucide/astro";
+import type { I18n } from "../../i18n";
+
+interface Props {
+  i18n: I18n;
+  /** "drawn": the visitor pulls the smile; "auto": it plays itself; "camera": a real camera. */
+  mode: "drawn" | "auto" | "camera";
+  /** The state before the script comes. */
+  state?: "entry" | "paid";
+}
+
+const { i18n, mode, state = "entry" } = Astro.props;
+const t = i18n.t.terminal;
+const money = (n: number) =>
+  new Intl.NumberFormat(i18n.code, {
+    style: "currency",
+    currency: "USD",
+    currencyDisplay: "narrowSymbol",
+  }).format(n);
+const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0"];
+---
+
+<div
+  class:list={["tm", mode]}
+  data-terminal={mode}
+  data-state={state}
+  data-locale={i18n.intl}
+  data-say={JSON.stringify(t.say)}
+  inert={mode === "auto"}
+>
+  <div class="tm-top">
+    <span class="tm-badge">{t.demo}</span>
+    <span class="tm-name" translate="no">
+      Celeste
+    </span>
+    <slot name="corner" />
+  </div>
+
+  <div class="tm-views">
+    <div class="tm-view entry">
+      <div class="card">
+        <small>{t.amount}</small>
+        <output class="sum" data-amount translate="no">
+          {money(5)}
+        </output>
+      </div>
+      <div class="keys">
+        {KEYS.map((key) => (
+          <button type="button" data-key={key}>
+            {key}
+          </button>
+        ))}
+        <button type="button" data-key="erase" aria-label={t.erase}>
+          <Delete size="1em" stroke-width={1.8} aria-hidden="true" />
+        </button>
+      </div>
+      <button class="main" type="button" data-charge>
+        <svg viewBox="-30 -22 60 38" aria-hidden="true">
+          <circle cx="-9" cy="-13" r="3.4"></circle>
+          <circle cx="9" cy="-13" r="3.4"></circle>
+          <path d="M-22 0 Q0 24 22 0"></path>
+        </svg>
+        {t.charge}
+      </button>
+    </div>
+
+    <div class="tm-view look">
+      <div class="total">
+        <small>{t.total}</small>
+        <b data-total translate="no">
+          {money(5)}
+        </b>
+        <i class="lamp"></i>
+      </div>
+      <div class="stage" data-stage>
+        <svg class="corners" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            vector-effect="non-scaling-stroke"
+            d="M2 14 V2 H14 M86 2 H98 V14 M98 86 V98 H86 M14 98 H2 V86"
+          ></path>
+        </svg>
+        <div class="oval">
+          {mode === "camera" && <video data-video playsinline muted aria-hidden="true" />}
+          <svg class="face" data-sign viewBox="-60 -60 120 130" aria-hidden="true">
+            <circle data-sign-dot cx="-17" cy="-20" r="5.5"></circle>
+            <circle data-sign-dot cx="17" cy="-20" r="5.5"></circle>
+            <path data-sign-line d="M-34 18 Q0 18 34 18"></path>
+          </svg>
+          <span class="scan"></span>
+        </div>
+        <svg class="tm-ring" viewBox="0 0 100 130" aria-hidden="true">
+          <ellipse cx="50" cy="65" rx="47" ry="62"></ellipse>
+          <ellipse class="left" data-ring cx="50" cy="65" rx="47" ry="62" pathLength="1"></ellipse>
+        </svg>
+      </div>
+      <p class="say" data-say-line aria-live={mode === "auto" ? "off" : "polite"}>
+        {t.say.look}
+      </p>
+      <p class="hint" data-hint-line>
+        {t.say.lookHint}
+      </p>
+      <ul class="checks">
+        {t.checks.map((check, i) => (
+          <li data-check={i}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="dash" d="M6 12 H18" />
+              <path class="tick" d="M6 12.5 L10.4 17 L18.4 8" />
+            </svg>
+            {check}
+          </li>
+        ))}
+      </ul>
+      <div class="under">
+        <slot name="under" />
+      </div>
+    </div>
+
+    <div class="tm-view paid">
+      <span class="seal yes">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <path pathLength="1" d="M16 31 L26 41 L45 20"></path>
+        </svg>
+      </span>
+      <p class="verdict">{t.say.paid}</p>
+      <b class="sum" data-total translate="no">
+        {money(5)}
+      </b>
+      <p class="small" data-when translate="no"></p>
+      <p class="small demo-note">{t.say.paidNote}</p>
+      <button class="main" type="button" data-again>
+        {t.again}
+      </button>
+    </div>
+
+    <div class="tm-view refused">
+      <span class="seal no">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <path pathLength="1" d="M16 30 H44"></path>
+        </svg>
+      </span>
+      <p class="verdict">{t.say.refused}</p>
+      <p class="small" data-reason>
+        {t.say.refusedText}
+      </p>
+      <button class="main" type="button" data-retry>
+        {t.retry}
+      </button>
+      <button class="plain" type="button" data-again>
+        {t.again}
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tm {
+    --say: 6.6cqw;
+    container-type: inline-size;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 60% at 20% 0%, #1c3a78 0%, #0c1538 46%, transparent 70%),
+      linear-gradient(180deg, #0c1538, #1a1350 92%);
+    color: #ffffff;
+    line-height: 1.25;
+    user-select: none;
+  }
+
+  .tm-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 3cqw;
+    padding: 5cqw 6cqw 2cqw;
+  }
+
+  .tm-name {
+    font-size: 5.6cqw;
+    font-weight: 620;
+    letter-spacing: -0.03em;
+    order: -1;
+  }
+
+  .tm-badge {
+    margin-left: auto;
+    padding: 1cqw 2.6cqw;
+    border: 1.5px solid #ffc83d;
+    border-radius: 2cqw;
+    color: #ffc83d;
+    font-size: 3.4cqw;
+    font-weight: 560;
+    letter-spacing: 0.08em;
+  }
+
+  .tm-views {
+    position: relative;
+    flex: 1;
+  }
+
+  .tm-view {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 2cqw 6cqw 6cqw;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(3cqw);
+    transition:
+      opacity 0.3s,
+      transform 0.4s var(--ease-out),
+      visibility 0s 0.3s;
+  }
+
+  .tm[data-state="entry"] .entry,
+  .tm:is([data-state="look"], [data-state="smile"], [data-state="check"]) .look,
+  .tm[data-state="paid"] .paid,
+  .tm[data-state="refused"] .refused {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.3s,
+      transform 0.4s var(--ease-out),
+      visibility 0s;
+  }
+
+  small,
+  .small {
+    color: #b9c6f2;
+    font-size: 4.2cqw;
+  }
+
+  .card {
+    display: grid;
+    gap: 1cqw;
+    padding: 4cqw 5cqw 4.5cqw;
+    border: 1px solid #7fb2ff66;
+    border-radius: 6cqw;
+    background: linear-gradient(150deg, #ffffff24, #ffffff0a);
+    text-align: center;
+  }
+
+  .sum {
+    display: block;
+    overflow: hidden;
+    font-size: 14.5cqw;
+    font-weight: 620;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  /* A keypad reads left to right in every language, as on any phone. */
+  :global([dir="rtl"]) .keys {
+    direction: ltr;
+  }
+
+  .keys {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.6cqw;
+    margin: 4cqw 0;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3cqw;
+    padding: 0;
+    border: 1px solid #ffffff30;
+    border-radius: 4.6cqw;
+    background: linear-gradient(160deg, #ffffff26, #ffffff0d);
+    color: inherit;
+    font: inherit;
+    font-size: 7.6cqw;
+    font-weight: 450;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      transform 0.12s,
+      background-color 0.12s;
+  }
+
+  button:hover {
+    background-color: #ffffff14;
+  }
+
+  button:active,
+  :global(button.down) {
+    transform: scale(0.95);
+    background-color: #ffffff2e;
+  }
+
+  .main,
+  .plain {
+    flex: none;
+    min-height: 15cqw;
+    font-size: 5.2cqw;
+    font-weight: 560;
+  }
+
+  .main {
+    border: 0;
+    background: linear-gradient(100deg, #8fd0ff, #2e7bff);
+    color: #0b1038;
+  }
+
+  .main svg {
+    width: 9cqw;
+    fill: #0b1038;
+  }
+
+  .main path {
+    fill: none;
+    stroke: #0b1038;
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+
+  .total {
+    display: flex;
+    align-items: center;
+    gap: 3cqw;
+    padding: 2.6cqw 4.5cqw;
+    border: 1px solid #8b7bff99;
+    border-radius: 99cqw;
+    background: #2a1c86a6;
+  }
+
+  .total b {
+    font-size: 5.4cqw;
+  }
+
+  .lamp {
+    width: 2.6cqw;
+    height: 2.6cqw;
+    margin-left: auto;
+    border-radius: 50%;
+    background: #8fd0ff;
+    box-shadow: 0 0 0 1.4cqw #8fd0ff33;
+  }
+
+  .stage {
+    position: relative;
+    flex: 1 1 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center;
+    min-height: 0;
+    margin: 4cqw 0 3cqw;
+  }
+
+  .corners {
+    position: absolute;
+    inset: 0 8cqw;
+    width: calc(100% - 16cqw);
+    height: 100%;
+    fill: none;
+    stroke: #bfe4ff;
+    stroke-width: 3px;
+  }
+
+  .oval,
+  .tm-ring {
+    grid-area: 1 / 1;
+    height: 94%;
+    min-height: 0;
+    max-height: 92cqw;
+    aspect-ratio: 100 / 130;
+  }
+
+  .oval {
+    position: relative;
+    overflow: hidden;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 38%, #2b4ea866, #0c153800 72%);
+  }
+
+  .oval video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: #ffc83d;
+    touch-action: none;
+  }
+
+  .face path {
+    fill: none;
+    stroke: #ffc83d;
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+
+  .drawn[data-state="smile"] .face {
+    cursor: grab;
+  }
+
+  /* With a camera the visitor's own face is in the oval: the sign only answers it, small. */
+  .camera .face {
+    inset: auto 0 4%;
+    height: 26%;
+    filter: drop-shadow(0 2px 6px #0b1038);
+  }
+
+  .camera:not(.seen) .face {
+    inset: 0;
+    height: 100%;
+  }
+
+  .tm-ring {
+    pointer-events: none;
+    fill: none;
+    overflow: visible;
+  }
+
+  .tm-ring ellipse {
+    stroke: #7fb2ff4d;
+    stroke-width: 1.6;
+  }
+
+  .tm-ring .left {
+    stroke: #9fdcff;
+    stroke-width: 2.4;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 3px #6cc3ff);
+  }
+
+  .tm.good .tm-ring .left {
+    stroke: #3ddc84;
+    filter: drop-shadow(0 0 4px #3ddc84);
+  }
+
+  .scan {
+    position: absolute;
+    inset: -30% 0 auto;
+    height: 30%;
+    background: linear-gradient(transparent, #8fd0ff59 92%, #d6f0ff);
+    opacity: 0;
+  }
+
+  .tm[data-state="check"] .scan {
+    opacity: 1;
+  }
+
+  :global(html.motion) .tm[data-state="check"] .scan {
+    animation: scan 0.9s ease-in-out infinite alternate;
+  }
+
+  @keyframes scan {
+    to {
+      transform: translateY(430%);
+    }
+  }
+
+  .say,
+  .verdict {
+    font-size: var(--say);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-align: center;
+  }
+
+  .hint {
+    min-height: 2.5em;
+    margin-top: 1cqw;
+    color: #b9c6f2;
+    font-size: 4.1cqw;
+    text-align: center;
+  }
+
+  .checks {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2cqw;
+    margin: 2cqw 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .checks li {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.6cqw;
+    padding: 2cqw 0.6cqw 2.4cqw;
+    border: 1px solid #ffffff26;
+    border-radius: 3.4cqw;
+    background: #ffffff0f;
+    color: #c9d4f6;
+    font-size: 3.2cqw;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .checks svg {
+    width: 6cqw;
+    fill: none;
+    stroke: #9fb0e6;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tick,
+  .checks .ok .dash {
+    display: none;
+  }
+
+  .checks .ok {
+    border-color: #3ddc8480;
+    color: #ffffff;
+  }
+
+  .checks .ok svg {
+    stroke: #3ddc84;
+  }
+
+  .checks .ok .tick {
+    display: inline;
+  }
+
+  .paid,
+  .refused {
+    align-items: center;
+    text-align: center;
+    gap: 2.4cqw;
+  }
+
+  .seal {
+    display: grid;
+    place-items: center;
+    width: 34cqw;
+    aspect-ratio: 1;
+    margin: auto 0 3cqw;
+    border-radius: 50%;
+  }
+
+  .seal.yes {
+    background: radial-gradient(#3ddc8459, #3ddc8426 62%, transparent 63%);
+    box-shadow: 0 0 0 6cqw #3ddc8412;
+  }
+
+  .seal.no {
+    background: radial-gradient(#ff6b5e59, #ff6b5e26 62%, transparent 63%);
+  }
+
+  .seal svg {
+    width: 60%;
+  }
+
+  .seal path {
+    fill: none;
+    stroke: #3ddc84;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+  }
+
+  .seal.no path {
+    stroke: #ff8a80;
+  }
+
+  :global(html.motion) .tm:is([data-state="paid"], [data-state="refused"]) .seal path {
+    animation: draw 0.5s 0.15s var(--ease-out) both;
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  .verdict {
+    font-size: 9cqw;
+  }
+
+  .paid .verdict {
+    color: #3ddc84;
+  }
+
+  .demo-note {
+    color: #ffc83d;
+  }
+
+  .paid .main,
+  .refused .main {
+    width: 100%;
+    margin-top: auto;
+  }
+
+  .refused .plain {
+    width: 100%;
+  }
+
+  .under:empty {
+    display: none;
+  }
+</style>

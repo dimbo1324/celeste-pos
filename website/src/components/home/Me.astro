@@ -1,0 +1,228 @@
+---
+/**
+ * The person behind it. The photo rolls in like the coin and the line takes its weight; on hover
+ * or tap Dmitrii turns to the visitor. The CV button appears once `CV_URL` has an address.
+ */
+import { Picture } from "astro:assets";
+import away from "../../assets/photos/dmitrii-away.jpg";
+import facing from "../../assets/photos/dmitrii-facing.jpg";
+import { CV_URL } from "../../data/contact";
+import Edge from "../ui/Edge.astro";
+import { longest, type I18n } from "../../i18n";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { t } = Astro.props.i18n;
+---
+
+<section class="me" id="me" data-anchor data-me aria-labelledby="me-title">
+  <Edge color="var(--bg)" />
+  <svg
+    class="me-line"
+    data-me-line
+    viewBox="0 0 1440 60"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M-10 10 L76 10 C196 10 214 46 330 46 S464 10 584 10 L1450 10"
+      vector-effect="non-scaling-stroke"
+    ></path>
+  </svg>
+  <div class="wrap me-grid">
+    <button class="photo" type="button" data-me-photo aria-label={t.me.turn} aria-pressed="false">
+      <span class="photo-in" data-me-roll>
+        <Picture
+          src={away}
+          formats={["avif", "webp"]}
+          widths={[300, 440, 600, 880]}
+          sizes="(min-width: 64rem) 27.5rem, 18.25rem"
+          alt={t.me.photo}
+          loading="lazy"
+          decoding="async"
+          class="pic pic-away"
+        />
+        <Picture
+          src={facing}
+          formats={["avif", "webp"]}
+          widths={[300, 440, 600, 880]}
+          sizes="(min-width: 64rem) 27.5rem, 18.25rem"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          class="pic pic-facing"
+        />
+      </span>
+    </button>
+    <div class="me-copy">
+      <h2 id="me-title" class="me-title fit" style={`--longest: ${longest(t.me.title)}`}>
+        <span class="hl">
+          <span>{t.me.title}</span>
+        </span>
+      </h2>
+      <p data-lang-fade>{t.me.text}</p>
+      {CV_URL && (
+        <a class="btn btn-chip" href={CV_URL}>
+          {t.me.cv}
+        </a>
+      )}
+    </div>
+    <ul class="me-facts">
+      {t.me.facts.map((fact) => (
+        <li>
+          <h3>{fact.title}</h3>
+          <p>{fact.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .me {
+    --photo: clamp(16rem, 30vw, 27.5rem);
+    position: relative;
+    padding: clamp(6rem, 11vw, 10rem) 0 clamp(5rem, 9vw, 8rem);
+    background: var(--soft);
+  }
+
+  .me-grid {
+    display: grid;
+    gap: 2.5rem;
+    justify-items: start;
+  }
+
+  .photo {
+    position: relative;
+    z-index: 2;
+    width: var(--photo);
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    justify-self: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .photo-in {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border-radius: 50%;
+    background: var(--sun);
+    padding: 2%;
+    will-change: transform;
+  }
+
+  .photo :global(.pic) {
+    position: absolute;
+    inset: 2%;
+    width: 96%;
+    height: 96%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .photo :global(.pic-facing) {
+    opacity: 0;
+    transition: opacity 0.25s var(--ease-out);
+  }
+
+  .photo[aria-pressed="true"] :global(.pic-facing) {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .photo:hover :global(.pic-facing) {
+      opacity: 1;
+    }
+  }
+
+  /* The line under the photo: it bends where the photo rests on it. */
+  .me-line {
+    position: absolute;
+    /* The script moves it under the photo: the browser must not hold the scroll by it. */
+    overflow-anchor: none;
+    left: 0;
+    width: 100%;
+    height: clamp(2.5rem, 4.2vw, 3.75rem);
+    top: var(--line-top, 30rem);
+    overflow: visible;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .me-line path {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: clamp(7px, 0.56vw, 8px);
+    stroke-linecap: round;
+  }
+
+  .me-title {
+    --fit: var(--fs-h2);
+  }
+
+  .me-copy p {
+    max-width: 39rem;
+    margin-top: 1.5rem;
+    font-size: var(--fs-lead);
+  }
+
+  .me-copy :global(.btn) {
+    margin-top: 2.25rem;
+  }
+
+  .me-facts {
+    display: grid;
+    gap: 1.75rem;
+    width: 100%;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .me-facts h3 {
+    font-size: var(--fs-h3);
+    letter-spacing: -0.025em;
+  }
+
+  .me-facts p {
+    margin-top: 0.5rem;
+    color: var(--tx2);
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  }
+
+  @media (min-width: 56rem) {
+    .me-facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .me-grid {
+      grid-template-columns: var(--photo) minmax(0, 1fr);
+      column-gap: clamp(3rem, 8vw, 9rem);
+      row-gap: clamp(3rem, 5vw, 5rem);
+      align-items: start;
+    }
+
+    .photo {
+      justify-self: start;
+      margin-left: 2rem;
+    }
+
+    .me-title {
+      --fit-width: calc(var(--inner) - var(--photo) - 2rem - clamp(3rem, 8vw, 9rem));
+    }
+
+    .me-facts {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,586 @@
+---
+/**
+ * The menu. Transparent over the first screen, a floating bar once the page scrolls, hidden while
+ * the Rust block plays. Below 1200 px it opens full screen. The language menu is a <details>
+ * and the phone menu a popover, so both work without JavaScript.
+ */
+import markColor from "../../assets/brand/celeste-mark-color-on-dark.svg";
+import markWhite from "../../assets/brand/celeste-mark-white.svg";
+import type { I18n } from "../../i18n";
+import { getDictionary } from "../../i18n/dictionaries";
+import { ENABLED_LOCALES, chipLabel } from "../../i18n/locales";
+import { NAV_PAGES, type PageKey, alternates, pathFor } from "../../i18n/routes";
+import CalmToggle from "./CalmToggle.astro";
+import LangMenu from "./LangMenu.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+
+interface Props {
+  i18n: I18n;
+  page: PageKey | "notFound";
+}
+
+const { i18n, page } = Astro.props;
+const { t, locale } = i18n;
+const langs = page === "notFound" ? alternates("home") : alternates(page);
+const home = pathFor(locale, "home");
+const contact = pathFor(locale, "contact");
+// The widest label among the languages: the button keeps that width, so a switch moves nothing.
+const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, b) =>
+  b.length > a.length ? b : a,
+);
+---
+
+<header class="site-header" data-header>
+  <div class="head-bar glass" data-glass aria-hidden="true"></div>
+  <div class="head-row">
+    <a class="brand" href={home} aria-label={t.a11y.home}>
+      <span class="mark">
+        <img class="mark-white" src={markWhite.src} width="36" height="36" alt="" />
+        <img class="mark-color" src={markColor.src} width="36" height="36" alt="" />
+      </span>
+      <span class="brand-name" translate="no">
+        Celeste
+      </span>
+    </a>
+
+    <nav class="nav" aria-label={t.a11y.mainNav}>
+      {NAV_PAGES.map((key) => (
+        <a href={pathFor(locale, key)} aria-current={key === page ? "page" : undefined}>
+          {t.nav[key]}
+          <svg class="nav-smile" width="28" height="9" viewBox="0 0 28 9" aria-hidden="true">
+            <path d="M2 2 Q14 11 26 2" />
+          </svg>
+        </a>
+      ))}
+    </nav>
+
+    <div class="head-tools">
+      <LangMenu i18n={i18n} langs={langs} />
+      <ThemeToggle i18n={i18n} uid="head" />
+      <a class="btn head-cta" href={contact} data-open-form>
+        <span class="same" data-widest={widest}>
+          {t.cta}
+        </span>
+      </a>
+    </div>
+
+    <button
+      class="menu-button"
+      type="button"
+      popovertarget="site-menu"
+      aria-label={t.a11y.menuOpen}
+    >
+      <svg width="32" height="18" viewBox="0 0 32 18" aria-hidden="true">
+        <path d="M2 3 L30 3 M2 13 Q16 21 30 13" />
+      </svg>
+    </button>
+  </div>
+
+  <div id="site-menu" class="menu" popover data-menu>
+    <div class="menu-inner">
+      <div class="menu-top">
+        <a class="brand" href={home} aria-label={t.a11y.home}>
+          <span class="mark">
+            <img class="mark-white" src={markWhite.src} width="32" height="32" alt="" />
+            <img class="mark-color" src={markColor.src} width="32" height="32" alt="" />
+          </span>
+          <span class="brand-name" translate="no">
+            Celeste
+          </span>
+        </a>
+        <button
+          class="menu-close"
+          type="button"
+          popovertarget="site-menu"
+          popovertargetaction="hide"
+          aria-label={t.a11y.menuClose}
+        >
+          <svg width="32" height="18" viewBox="0 0 32 18" aria-hidden="true">
+            <path d="M6 1 L26 17 M26 1 L6 17" />
+          </svg>
+        </button>
+      </div>
+      <nav class="menu-nav" aria-label={t.a11y.mainNav}>
+        {NAV_PAGES.map((key) => (
+          <a href={pathFor(locale, key)} aria-current={key === page ? "page" : undefined}>
+            {t.nav[key]}
+          </a>
+        ))}
+      </nav>
+      {ENABLED_LOCALES.length > 1 && (
+        <ul class="menu-langs">
+          {langs.map(({ locale: l, path }) => (
+            <li>
+              <a
+                href={path}
+                hreflang={l.code}
+                lang={l.code}
+                translate="no"
+                data-lang-link={l.code}
+                aria-current={l.code === locale.code ? "true" : undefined}
+              >
+                {chipLabel(l)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div class="menu-foot">
+        <div class="menu-theme">
+          <ThemeToggle i18n={i18n} uid="menu" />
+          <span class="menu-theme-label" aria-hidden="true">
+            <span class="when-light">{t.theme.light}</span>
+            <span class="when-dark">{t.theme.dark}</span>
+          </span>
+        </div>
+        <CalmToggle i18n={i18n} />
+      </div>
+      <a class="btn btn-sun menu-cta" href={contact} data-open-form>
+        {t.cta}
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    --head-fg: #ffffff;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 40;
+    height: var(--header-h);
+    color: var(--head-fg);
+    transition:
+      transform 0.45s var(--ease-out),
+      color 0.3s;
+  }
+
+  /* Over a light top (the day sky, a plain page in the light theme) the menu is ink. */
+  :global(html[data-theme="light"][data-top="sky"]) .site-header,
+  :global(html[data-theme="light"][data-top="plain"]) .site-header {
+    --head-fg: var(--ink);
+  }
+
+  /* Without JavaScript there is no data-theme: the system decides, and the home page is day. */
+  @media not (prefers-color-scheme: dark) {
+    :global(html:not([data-theme]):is([data-top="sky"], [data-top="plain"], [data-page="home"]))
+      .site-header {
+      --head-fg: var(--ink);
+    }
+  }
+
+  /*
+   * The floating bar is glass, so it reads the section under it: the script sets data-tone, and
+   * the text, the emblem and the button turn white over a dark section, ink over a light one.
+   */
+  :global(html[data-theme]) .site-header[data-bar][data-tone="light"] {
+    --head-fg: var(--ink);
+    --glass-tint: #ffffff;
+  }
+
+  :global(html[data-theme]) .site-header[data-bar][data-tone="dark"] {
+    --head-fg: #ffffff;
+    --glass-tint: #131a56;
+  }
+
+  .site-header[data-hidden],
+  :global(html[data-rust="pinned"]) .site-header {
+    transform: translateY(-110%);
+  }
+
+  :global(html:has(.menu:popover-open)) {
+    overflow: hidden;
+  }
+
+  .head-bar {
+    position: absolute;
+    inset: 0.75rem clamp(0.75rem, 3vw, 2.75rem);
+    border-radius: 999px;
+    opacity: 0;
+    transform: translateY(-12px);
+    transition:
+      opacity 0.3s,
+      transform 0.4s var(--ease-out);
+    pointer-events: none;
+  }
+
+  .site-header[data-bar] .head-bar {
+    opacity: 1;
+    transform: none;
+  }
+
+  .head-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: 100%;
+    width: min(100% - 2 * var(--gutter), var(--page-max));
+    margin-inline: auto;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: none;
+    font-size: clamp(1.375rem, 1.3rem + 0.2vw, 1.5rem);
+    font-weight: 620;
+    letter-spacing: -0.03em;
+  }
+
+  .mark {
+    position: relative;
+    display: block;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: none;
+  }
+
+  .mark img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity 0.3s;
+  }
+
+  .mark-color {
+    opacity: 0;
+  }
+
+  /* The colour mark sits on light backgrounds, the white one on dark ones. */
+  :global(html[data-theme="light"][data-top="sky"]) .site-header .mark-color,
+  :global(html[data-theme="light"][data-top="plain"]) .site-header .mark-color,
+  :global(html[data-theme]) .site-header[data-bar][data-tone="light"] .head-row .mark-color,
+  :global(html[data-theme="light"]) .menu .mark-color {
+    opacity: 1;
+  }
+
+  :global(html[data-theme="light"][data-top="sky"]) .site-header .mark-white,
+  :global(html[data-theme="light"][data-top="plain"]) .site-header .mark-white,
+  :global(html[data-theme]) .site-header[data-bar][data-tone="light"] .head-row .mark-white,
+  :global(html[data-theme="light"]) .menu .mark-white {
+    opacity: 0;
+  }
+
+  @media not (prefers-color-scheme: dark) {
+    :global(html:not([data-theme]):is([data-top="sky"], [data-top="plain"], [data-page="home"]))
+      .site-header
+      .mark-color {
+      opacity: 1;
+    }
+
+    :global(html:not([data-theme]):is([data-top="sky"], [data-top="plain"], [data-page="home"]))
+      .site-header
+      .mark-white {
+      opacity: 0;
+    }
+  }
+
+  :global(html[data-theme]) .site-header[data-bar][data-tone="dark"] .head-row .mark-color {
+    opacity: 0;
+  }
+
+  :global(html[data-theme]) .site-header[data-bar][data-tone="dark"] .head-row .mark-white {
+    opacity: 1;
+  }
+
+  .nav,
+  .head-tools {
+    display: none;
+  }
+
+  .nav {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: clamp(1.5rem, 2.8vw, 2.5rem);
+    font-size: clamp(1rem, 0.9rem + 0.12vw, 1.0625rem);
+    font-weight: 450;
+    white-space: nowrap;
+  }
+
+  .nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  .nav-smile {
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    margin-left: -14px;
+    fill: none;
+    stroke: var(--blue);
+    stroke-width: 3;
+    stroke-linecap: round;
+    opacity: 0;
+    transform: translateY(-3px) scaleY(0.2);
+    transition:
+      opacity 0.2s,
+      transform 0.35s var(--ease-out);
+  }
+
+  :global(html[data-theme="dark"]) .nav-smile,
+  .site-header[data-bar][data-tone="dark"] .nav-smile,
+  :global(html[data-top="night"]) .site-header:not([data-bar]) .nav-smile {
+    stroke: var(--sun);
+  }
+
+  .nav a[aria-current="page"] .nav-smile,
+  .nav a:hover .nav-smile {
+    opacity: 1;
+    transform: none;
+  }
+
+  .nav a:hover:not([aria-current]) .nav-smile {
+    opacity: 0.45;
+  }
+
+  .head-tools {
+    margin-left: auto;
+    align-items: center;
+    gap: 1.125rem;
+  }
+
+  .same {
+    display: inline-grid;
+    justify-items: center;
+  }
+
+  .same::after {
+    content: attr(data-widest) / "";
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  .head-cta {
+    min-height: 2.875rem;
+    padding: 0 1.375rem;
+    font-size: 1rem;
+    background: var(--head-fg);
+    color: var(--ink);
+  }
+
+  :global(html[data-theme="light"][data-top="sky"]) .site-header .head-cta,
+  :global(html[data-theme="light"][data-top="plain"]) .site-header .head-cta,
+  :global(html[data-theme]) .site-header[data-bar][data-tone="light"] .head-cta {
+    background: var(--ink);
+    color: #ffffff;
+  }
+
+  @media not (prefers-color-scheme: dark) {
+    :global(html:not([data-theme]):is([data-top="sky"], [data-top="plain"], [data-page="home"]))
+      .site-header
+      .head-cta {
+      background: var(--ink);
+      color: #ffffff;
+    }
+  }
+
+  :global(html[data-theme]) .site-header[data-bar][data-tone="dark"] .head-cta {
+    background: #ffffff;
+    color: var(--ink);
+  }
+
+  .menu-button,
+  .menu-close {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-left: auto;
+    margin-right: -0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    border-radius: 999px;
+  }
+
+  .menu-button path,
+  .menu-close path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+  }
+
+  @media (min-width: 75rem) {
+    .nav,
+    .head-tools {
+      display: flex;
+    }
+
+    .menu-button {
+      display: none;
+    }
+  }
+
+  /* Full-screen menu */
+  .menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--bg);
+    color: var(--tx);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .menu:popover-open {
+    display: block;
+  }
+
+  html.motion .menu:popover-open {
+    animation: menu-in 0.5s var(--ease-out);
+  }
+
+  @keyframes menu-in {
+    from {
+      clip-path: ellipse(150% 0% at 50% 0%);
+    }
+    to {
+      clip-path: ellipse(150% 140% at 50% 0%);
+    }
+  }
+
+  .menu-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    min-height: 100%;
+    width: min(100% - 2 * var(--gutter), 40rem);
+    margin-inline: auto;
+    padding-bottom: 2rem;
+  }
+
+  .menu-top {
+    display: flex;
+    align-items: center;
+    height: var(--header-h);
+  }
+
+  .menu-nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .menu-nav a {
+    display: block;
+    padding: 0.25rem 0;
+    font-size: clamp(2.25rem, 1.8rem + 2vw, 3rem);
+    font-weight: 620;
+    letter-spacing: -0.04em;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  .menu-nav a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 8px;
+  }
+
+  .menu-langs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 1.75rem 0 0;
+    list-style: none;
+    border-top: 1px solid var(--hair);
+  }
+
+  .menu-langs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1.5px solid var(--hair);
+    border-radius: 999px;
+    font-size: 1.0625rem;
+    text-decoration: none;
+  }
+
+  .menu-langs a {
+    transition:
+      filter 0.28s,
+      opacity 0.28s,
+      transform 0.35s cubic-bezier(0.34, 1.6, 0.64, 1);
+  }
+
+  .menu-langs a[aria-current] {
+    border-color: #ffffff00;
+    background:
+      linear-gradient(180deg, #ffffffa6, #ffffff1f 46%, #ffffff00 60%, #ffffff4d),
+      color-mix(in srgb, var(--sun) 88%, transparent);
+    box-shadow:
+      inset 0 0 0 1px #ffffff8c,
+      inset 0 -5px 10px -6px #c77f00b3,
+      0 4px 12px -5px #c77f00a6;
+    color: var(--ink);
+  }
+
+  /* As in the menu of a wide screen: the pressed one comes forward, the rest go out of focus. */
+  .menu-langs:has(a:is(:active, :global(.picked))) a:not(:active, :global(.picked)) {
+    filter: blur(2.6px);
+    opacity: 0.55;
+  }
+
+  .menu-langs a:is(:active, :global(.picked)) {
+    border-color: var(--line);
+    background: linear-gradient(180deg, #ffffff59, #ffffff0d 50%, #ffffff33);
+    box-shadow:
+      inset 0 1px 1px #ffffffb3,
+      0 8px 20px -6px #0b103859;
+    transform: scale(1.06);
+  }
+
+  .menu-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-top: auto;
+  }
+
+  .menu-theme {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    font-size: 1.125rem;
+  }
+
+  .when-dark {
+    display: none;
+  }
+
+  :global(html[data-theme="dark"]) .when-dark {
+    display: inline;
+  }
+
+  :global(html[data-theme="dark"]) .when-light {
+    display: none;
+  }
+
+  .menu-cta {
+    width: 100%;
+  }
+</style>

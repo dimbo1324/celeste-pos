@@ -1,0 +1,40 @@
+# --- Build results and framework caches -----------------------------------------------
+/dist/
+/.astro/
+/out/
+
+# --- Dependencies ---------------------------------------------------------------------
+/node_modules/
+**/node_modules/
+
+# --- Local environment and secrets ----------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Logs -----------------------------------------------------------------------------
+*.log
+npm-debug.log*
+
+# --- Editors and OS -------------------------------------------------------------------
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Assistant-local state ------------------------------------------------------------
+.claude/settings.local.json
+.claude/worktrees/
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+blob-report/

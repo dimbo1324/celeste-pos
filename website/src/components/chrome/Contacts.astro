@@ -1,0 +1,105 @@
+---
+/** The contacts row and the fine print, at the end of every page. */
+import { LINKS, PRIMARY_EMAIL } from "../../data/contact";
+import { STATUS_DATE } from "../../data/facts";
+import type { I18n } from "../../i18n";
+import CalmToggle from "./CalmToggle.astro";
+import Flag from "./Flag.astro";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+const { t } = i18n;
+const items = [
+  { label: t.footer.email, href: `mailto:${PRIMARY_EMAIL}`, text: PRIMARY_EMAIL },
+  {
+    label: t.footer.telegram,
+    href: LINKS.telegramChannel.href,
+    text: LINKS.telegramChannel.handle,
+  },
+  { label: t.footer.youtube, href: LINKS.youtube.href, text: LINKS.youtube.handle },
+  { label: t.footer.linkedin, href: LINKS.linkedin.href, text: LINKS.linkedin.handle },
+];
+---
+
+<nav class="contacts" aria-label={t.footer.contacts}>
+  <ul>
+    {items.map((item) => (
+      <li>
+        <small>{item.label}</small>
+        <a
+          href={item.href}
+          rel="noopener"
+          target={item.href.startsWith("http") ? "_blank" : undefined}
+          translate="no"
+        >
+          {item.text}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+<div class="fine">
+  <span>{i18n.fill(t.footer.fine, { month: i18n.month(STATUS_DATE) })}</span>
+  <CalmToggle i18n={i18n} />
+  <span class="place">
+    <Flag />
+    {t.footer.place}
+  </span>
+</div>
+
+<style>
+  .contacts ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem clamp(2rem, 4vw, 3.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contacts li {
+    min-width: 0;
+  }
+
+  small {
+    display: block;
+    font-size: var(--fs-small);
+    opacity: 0.78;
+  }
+
+  .contacts a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+    font-weight: 450;
+    letter-spacing: -0.015em;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .contacts a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--sun);
+    text-underline-offset: 0.3em;
+  }
+
+  .fine {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    font-size: var(--fs-small);
+  }
+
+  .place {
+    display: inline-flex;
+    align-items: end;
+    gap: 0.75rem;
+  }
+</style>

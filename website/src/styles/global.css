@@ -1,0 +1,529 @@
+@import "tailwindcss";
+
+/*
+ * Celeste: one line through every page. A flat line is "no", a curved line is "yes", a smile.
+ * All colours live here, for both themes. The Rust block has its own palette, the same in both.
+ */
+
+@theme {
+  --font-sans: var(--font-geologica), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --color-ink: #12123f;
+  --color-blue: #2e8bff;
+  --color-sun: #ffc83d;
+  --color-coral: #ff6b5e;
+  --color-night: #0b1038;
+}
+
+/* ---------- palette ---------- */
+
+:root {
+  --ink: #12123f;
+  --blue: #2e8bff;
+  --sun: #ffc83d;
+  --coral: #ff6b5e;
+  --night: #0b1038;
+  --white: #ffffff;
+
+  /* The sky of the first screen: night, dusk and day stops (top, middle, bottom). */
+  --night-1: #070b2b;
+  --night-2: #1a1f63;
+  --night-3: #4347a6;
+  --dusk-1: #2e3f9f;
+  --dusk-2: #8f8ddb;
+  --dusk-3: #ffc7a0;
+
+  /* Rust: its own colours, not the site's, the same in both themes. */
+  --rust-soot: #170b06;
+  --rust-bg: #120704;
+  --rust-rust: #8a2f0d;
+  --rust-heat: #d2521a;
+  --rust-spark: #ff7a3d;
+  --rust-copper: #dea584;
+  --rust-ash: #fff1e6;
+  --rust-text: #ffd9bf;
+  /* The word "Rust" over the site's own sky: darker by day, hotter by night. */
+  --rust-name-1: #f74c00;
+  --rust-name-2: #d63a06;
+  --rust-name-3: #a72c08;
+
+  --gutter: clamp(1.25rem, 5.55vw, 6rem);
+  --page-max: 105rem;
+  /* The width of the content column (.wrap), for headings that must fit it. */
+  --inner: min(100vw - 2 * var(--gutter), var(--page-max));
+  --header-h: 5.5rem;
+
+  --fs-body: clamp(1rem, 0.9rem + 0.36vw, 1.375rem);
+  --fs-lead: clamp(1.0625rem, 0.95rem + 0.4vw, 1.4375rem);
+  --fs-small: clamp(0.875rem, 0.84rem + 0.12vw, 1rem);
+  --fs-h3: clamp(1.375rem, 1.2rem + 0.6vw, 1.875rem);
+  --fs-h2: clamp(2.5rem, 2.24rem + 3.62vw, 7rem);
+  --fs-display: clamp(3rem, 3.06rem + 4.38vw, 9rem);
+  --fs-hero: clamp(2.25rem, 2.1rem + 5.71vw, 10rem);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --tx: #12123f;
+  --tx2: #4a4f7c;
+  --hair: #12123f24;
+  --soft: #e3f3ff;
+  --band1: #0b1038;
+  --band2: #1d2370;
+  --pic: #bde2ff;
+  --rail: #ffffff;
+  --chip: #12123f;
+  --sky1: #78c1ff;
+  --sky2: #bde2ff;
+  --sky3: #f3faff;
+  --line: #2e8bff;
+  --fl: #12123f59;
+  --err: #c8372d;
+  --ground-day: #ffffff;
+  --glow: 1;
+  --day-1: #78c1ff;
+  --day-2: #bde2ff;
+  --day-3: #f3faff;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0e2e;
+  --tx: #ffffff;
+  --tx2: #aeb6e6;
+  --hair: #ffffff26;
+  --soft: #141b52;
+  --band1: #1a2068;
+  --band2: #2c35a0;
+  --pic: #2b3590;
+  --rail: #ffffff3d;
+  --chip: #2b3590;
+  --sky1: #0b1038;
+  --sky2: #1b2268;
+  --sky3: #3a3f9e;
+  --line: #5fa8ff;
+  --fl: #ffffff66;
+  --err: #ff8a80;
+  --ground-day: #0a0e2e;
+  --glow: 0.62;
+  /* Day on the first screen of the dark theme: a violet evening instead of a blue noon. */
+  --day-1: #0b1038;
+  --day-2: #232a7c;
+  --day-3: #7a5fb5;
+  --rust-name-1: #ffa15c;
+  --rust-name-2: #ff6a24;
+  --rust-name-3: #f74c00;
+}
+
+/* Without JavaScript the theme follows the system. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #0a0e2e;
+    --tx: #ffffff;
+    --tx2: #aeb6e6;
+    --hair: #ffffff26;
+    --soft: #141b52;
+    --band1: #1a2068;
+    --band2: #2c35a0;
+    --pic: #2b3590;
+    --rail: #ffffff3d;
+    --chip: #2b3590;
+    --sky1: #0b1038;
+    --sky2: #1b2268;
+    --sky3: #3a3f9e;
+    --line: #5fa8ff;
+    --fl: #ffffff66;
+    --err: #ff8a80;
+    --ground-day: #0a0e2e;
+    --glow: 0.62;
+    --day-1: #0b1038;
+    --day-2: #232a7c;
+    --day-3: #7a5fb5;
+    --rust-name-1: #ffa15c;
+    --rust-name-2: #ff6a24;
+    --rust-name-3: #f74c00;
+  }
+}
+
+/* ---------- base ---------- */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--bg);
+  /* clip, not hidden: a hidden overflow would break the sticky Rust block */
+  overflow-x: clip;
+}
+
+/* The line of the scroll (ScrollLine.astro) stands in for the browser's scrollbar. */
+html.js {
+  scrollbar-width: none;
+}
+
+html.js::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--tx);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: 350;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Chinese and Japanese: their own family first (it holds only CJK glyphs), Geologica after it. */
+:lang(zh-Hans) body {
+  font-family: var(--font-noto-sans-sc, sans-serif), var(--font-sans);
+}
+
+:lang(ja) body {
+  font-family: var(--font-noto-sans-jp, sans-serif), var(--font-sans);
+}
+
+/* Arabic: its own family first (only Arabic glyphs), Geologica after it for the Latin letters. */
+:lang(ar) body {
+  font-family: var(--font-noto-sans-arabic, sans-serif), var(--font-sans);
+  line-height: 1.7;
+}
+
+/* A joined script: any tracking breaks the joins between its letters. */
+:lang(ar) :is(*, *::before, *::after) {
+  letter-spacing: 0 !important;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 620;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+:lang(zh-Hans) :is(h1, h2, h3),
+:lang(ja) :is(h1, h2, h3) {
+  letter-spacing: -0.02em;
+}
+
+/*
+ * Right to left. Handles, sums, figures and the brand (all marked translate="no") stay one
+ * left-to-right piece, so "@celeste-pos" or "5 US$" never come apart; arrows that mean
+ * "forward" (.fwd) point the other way.
+ */
+[dir="rtl"] [translate="no"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[dir="rtl"] .fwd {
+  scale: -1 1;
+}
+
+/* Arabic letters reach higher and lower than Latin ones: the big headings need more room. */
+:lang(ar) :is(h1, h2, h3) {
+  line-height: 1.32;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+b,
+strong {
+  font-weight: 620;
+}
+
+a {
+  color: inherit;
+}
+
+svg {
+  overflow: visible;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+::selection {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--ink);
+  font-weight: 560;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--page-max));
+  margin-inline: auto;
+}
+
+/*
+ * A big heading that keeps its longest word inside the column in every language: the component
+ * sets --fit (the size it wants) and --longest (characters of the longest word, from the
+ * dictionary at build time); --fit-width is the column, the content width by default.
+ */
+.fit {
+  font-size: min(
+    var(--fit),
+    calc(var(--fit-width, var(--inner)) / (var(--longest, 1) * var(--glyph, 0.62)))
+  );
+}
+
+/* A big heading whose lines slide up when the language changes. */
+.hl {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.08em;
+  padding: 0.04em 0.1em 0.14em 0;
+  margin-bottom: -0.18em;
+}
+
+.hl > span {
+  display: inline-block;
+}
+
+html.motion.lang-in .hl > span {
+  animation: line-in 0.5s var(--ease-out) both;
+}
+
+html.motion.lang-in .hl:nth-child(2) > span {
+  animation-delay: 0.07s;
+}
+
+html.motion.lang-in .hl:nth-child(3) > span {
+  animation-delay: 0.14s;
+}
+
+html.motion.lang-in [data-lang-fade] {
+  animation: fade-up 0.4s 0.12s var(--ease-out) both;
+}
+
+@keyframes line-in {
+  from {
+    transform: translateY(115%);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/*
+ * Liquid glass: a thin tint, the page blurred and richer behind it, a bright rim where the light
+ * falls. In Chromium `src/scripts/glass.ts` adds the lens: the edges bend what lies behind them.
+ * Used where something floats over the page: the menu bar, the language panel, the small player.
+ */
+.glass {
+  --glass-alpha: 56%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--glass-tint, #ffffff) calc(var(--glass-alpha) + 14%), transparent),
+    color-mix(in srgb, var(--glass-tint, #ffffff) var(--glass-alpha), transparent)
+  );
+  backdrop-filter: blur(14px) saturate(1.7);
+  box-shadow:
+    0 12px 36px #0b10382e,
+    0 1px 3px #0b10381f,
+    inset 0 1px 1px #ffffff59,
+    inset 0 -6px 14px -8px #ffffff40;
+}
+
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: linear-gradient(
+    125deg,
+    #ffffffe6 0%,
+    #ffffff40 22%,
+    #ffffff14 50%,
+    #ffffff40 78%,
+    #ffffffbf 100%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.glass.lens {
+  backdrop-filter: var(--lens) blur(9px) saturate(1.7);
+}
+
+:root[data-theme="dark"] {
+  --glass-tint: #131a56;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    --glass-alpha: 86%;
+  }
+}
+
+/* A phone would blur the page behind the bar again on every frame of a scroll: a denser tint. */
+@media (hover: none) {
+  .glass {
+    --glass-alpha: 88%;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass.lens {
+    --glass-alpha: 86%;
+    backdrop-filter: none;
+  }
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  max-width: 100%;
+  padding: 0.5rem 1.75rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: clamp(1rem, 0.95rem + 0.15vw, 1.125rem);
+  font-weight: 520;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  /* One line where it fits; a long label in some language takes two rather than overflow. */
+  text-wrap: balance;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease-out),
+    background-color 0.2s;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+/* The narrowest phones: the longest label still fits the column. */
+@media (max-width: 22rem) {
+  .btn {
+    padding-inline: 1.25rem;
+    gap: 0.5rem;
+  }
+}
+
+.btn-sun {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.btn-chip {
+  background: var(--chip);
+  color: #ffffff;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* A change of theme is instant: only the toggle animates (src/scripts/theme.ts). */
+html.theme-switch *:not(.theme-toggle, .theme-toggle *),
+html.theme-switch *::before,
+html.theme-switch *::after {
+  transition: none !important;
+}
+
+/* ---------- page curtain (View Transitions) ---------- */
+
+/* The opt-in itself (`@view-transition`) is inline in src/layouts/Base.astro. */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.vt-line {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The same, asked for on the site itself: the "Less motion" button. */
+html.calm,
+html.calm *,
+html.calm *::before,
+html.calm *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

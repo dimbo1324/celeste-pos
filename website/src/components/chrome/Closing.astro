@@ -1,0 +1,94 @@
+---
+/** The end of an inner page: the next page, big, and the contacts. */
+import Contacts from "./Contacts.astro";
+import Edge from "../ui/Edge.astro";
+import { longest, type I18n } from "../../i18n";
+import { type PageKey, pathFor } from "../../i18n/routes";
+
+interface Props {
+  i18n: I18n;
+  next: PageKey;
+  /** The colour of the section above. */
+  above: string;
+}
+
+const { i18n, next, above } = Astro.props;
+const { t } = i18n;
+const label = t.closing.pages[next];
+---
+
+<footer class="closing" data-anchor data-night id="next" aria-label={t.footer.contacts}>
+  <Edge color={above} />
+  <div class="wrap">
+    <p class="kicker">{t.closing.next}</p>
+    <a
+      class="next fit"
+      href={pathFor(i18n.locale, next)}
+      style={`--longest: ${longest(label) + 2}`}
+    >
+      <span class="hl">
+        <span>{label}</span>
+      </span>
+      <svg class="fwd" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 12h15M13 5l7 7-7 7"></path>
+      </svg>
+    </a>
+    <div class="contacts-row">
+      <Contacts i18n={i18n} />
+    </div>
+  </div>
+</footer>
+
+<style>
+  .closing {
+    position: relative;
+    padding: clamp(6rem, 11vw, 10rem) 0 clamp(3rem, 4.5vw, 3.75rem);
+    background: linear-gradient(180deg, #3f7fe0, #2a3fa8 50%, var(--night));
+    color: #ffffff;
+  }
+
+  :global(html[data-theme="dark"]) .closing {
+    background: linear-gradient(180deg, var(--band2), var(--band1) 55%, #070a24);
+  }
+
+  .kicker {
+    font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.5rem);
+    font-weight: 450;
+  }
+
+  .next {
+    --fit: clamp(3rem, 2.3rem + 4.5vw, 7rem);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    margin-top: 0.25rem;
+    font-weight: 620;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    text-decoration: none;
+  }
+
+  .next svg {
+    width: 0.8em;
+    height: 0.8em;
+    flex: none;
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .next path {
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .next:hover svg,
+  .next:focus-visible svg {
+    transform: translateX(0.15em);
+  }
+
+  .contacts-row {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+  }
+</style>

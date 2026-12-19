@@ -1,0 +1,93 @@
+---
+/**
+ * A small crab cast in hot metal: the mark before each figure of the Rust block. Drawn for a size
+ * of about 28 px, where the real Ferris would be a red spot.
+ */
+interface Props {
+  /** Every copy needs its own gradient id. */
+  uid: string;
+}
+
+const { uid } = Astro.props;
+const fill = `url(#crab-${uid})`;
+---
+
+<svg class="crab-pin" viewBox="0 0 44 30" aria-hidden="true">
+  <defs>
+    <linearGradient id={`crab-${uid}`} x1="0" y1="0" x2="0.25" y2="1">
+      <stop offset="0" stop-color="#ffd9ae"></stop>
+      <stop offset="0.3" stop-color="#ff8a3d"></stop>
+      <stop offset="0.62" stop-color="#d9480f"></stop>
+      <stop offset="1" stop-color="#8a2a0a"></stop>
+    </linearGradient>
+  </defs>
+  <g class="legs" fill="none" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round">
+    <path d="M14 23 L8.5 27.5"></path>
+    <path d="M17 25 L13.5 29"></path>
+    <path d="M30 23 L35.5 27.5"></path>
+    <path d="M27 25 L30.5 29"></path>
+  </g>
+  <g class="pincer left">
+    <path
+      d="M13 19 Q6.5 18 6 12"
+      fill="none"
+      stroke="#c2410c"
+      stroke-width="3"
+      stroke-linecap="round"
+    ></path>
+    <path
+      d="M6.4 13.6 C1 12.6 -0.6 6.4 3.4 2.4 L5.8 7 L9.6 3.2 C12.8 7.6 11.4 12.8 6.4 13.6Z"
+      fill={fill}
+    ></path>
+  </g>
+  <g class="pincer right">
+    <path
+      d="M31 19 Q37.5 18 38 12"
+      fill="none"
+      stroke="#c2410c"
+      stroke-width="3"
+      stroke-linecap="round"
+    ></path>
+    <path
+      d="M37.6 13.6 C43 12.6 44.6 6.4 40.6 2.4 L38.2 7 L34.4 3.2 C31.2 7.6 32.6 12.8 37.6 13.6Z"
+      fill={fill}
+    ></path>
+  </g>
+  <path
+    d="M10 20.4 C10 13.6 15 10.6 22 10.6 S34 13.6 34 20.4 C34 25 28.6 27 22 27 S10 25 10 20.4Z"
+    fill={fill}
+  ></path>
+  <path
+    d="M13.4 16.6 Q16 12.9 22 12.7"
+    fill="none"
+    stroke="#fff1dc"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    opacity="0.85"
+  ></path>
+  <circle cx="18" cy="18" r="1.9" fill="#1b0a04"></circle>
+  <circle cx="26" cy="18" r="1.9" fill="#1b0a04"></circle>
+  <path
+    d="M19.2 22 Q22 24.4 24.8 22"
+    fill="none"
+    stroke="#1b0a04"
+    stroke-width="1.5"
+    stroke-linecap="round"
+  ></path>
+</svg>
+
+<style>
+  .crab-pin {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .pincer.left {
+    transform-origin: 13px 19px;
+  }
+
+  .pincer.right {
+    transform-origin: 31px 19px;
+  }
+</style>

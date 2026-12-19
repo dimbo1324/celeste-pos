@@ -1,0 +1,33 @@
+---
+import Doubt from "../components/home/Doubt.astro";
+import Facts from "../components/home/Facts.astro";
+import Footer from "../components/home/Footer.astro";
+import Gallery from "../components/home/Gallery.astro";
+import Hero from "../components/home/Hero.astro";
+import Me from "../components/home/Me.astro";
+import People from "../components/home/People.astro";
+import RustBlock from "../components/home/RustBlock.astro";
+import Steps from "../components/home/Steps.astro";
+import Video from "../components/home/Video.astro";
+import Base from "../layouts/Base.astro";
+import type { I18n } from "../i18n";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+---
+
+<Base i18n={i18n} page="home" top="night">
+  <Hero i18n={i18n} />
+  <Steps i18n={i18n} />
+  <Doubt i18n={i18n} />
+  <RustBlock i18n={i18n} />
+  <Facts i18n={i18n} />
+  <Video i18n={i18n} />
+  <People i18n={i18n} />
+  <Me i18n={i18n} />
+  <Gallery i18n={i18n} />
+  <Footer i18n={i18n} slot="after" />
+</Base>

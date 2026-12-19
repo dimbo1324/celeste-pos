@@ -1,0 +1,191 @@
+---
+/**
+ * The journal: short notes on one line, the newest on top. The line draws itself with the scroll
+ * and every day hangs on it like a dot; the last one, today, smiles.
+ */
+import { FASTEST_PAYMENT, SERVER } from "../../data/facts";
+import { JOURNAL } from "../../data/journal";
+import { longest, type I18n } from "../../i18n";
+import Edge from "../ui/Edge.astro";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+const { t } = i18n;
+const values = {
+  ms: FASTEST_PAYMENT.value.measuredMs,
+  cores: SERVER.value.cores,
+  memory: SERVER.value.memoryGb,
+};
+const days = JOURNAL.map((day, i) => ({
+  ...day,
+  title: i18n.fill(t.journal.entries[i]?.title ?? "", values),
+  text: i18n.fill(t.journal.entries[i]?.text ?? "", values),
+}));
+---
+
+<section class="journal" id="journal" data-anchor aria-labelledby="journal-title">
+  <Edge color="var(--soft)" />
+  <div class="wrap journal-grid">
+    <div class="journal-head">
+      <h2
+        id="journal-title"
+        class="journal-title fit"
+        style={`--longest: ${longest(t.journal.title)}`}
+      >
+        <span class="hl">
+          <span>{t.journal.title}</span>
+        </span>
+      </h2>
+      <p data-lang-fade>{t.journal.text}</p>
+    </div>
+    <div class="days">
+      <span class="thread" aria-hidden="true"></span>
+      <span class="thread ink" data-thread aria-hidden="true"></span>
+      <ol>
+        {days.map((day, i) => (
+          <li>
+            <span class="mark" aria-hidden="true">
+              {i === 0 ? (
+                <svg viewBox="-30 -24 60 42">
+                  <circle cx="-9" cy="-13" r="3.4" />
+                  <circle cx="9" cy="-13" r="3.4" />
+                  <path d="M-22 0 Q0 24 22 0" />
+                </svg>
+              ) : (
+                <i />
+              )}
+            </span>
+            <time datetime={day.date}>{i18n.date(day.date)}</time>
+            <h3>{day.title}</h3>
+            <p>{day.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .journal {
+    position: relative;
+    padding: clamp(6.5rem, 11vw, 10rem) 0 clamp(5rem, 9vw, 8rem);
+    background: var(--bg);
+  }
+
+  .journal-grid {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .journal-title {
+    --fit: var(--fs-h2);
+  }
+
+  .journal-head p {
+    max-width: 30rem;
+    margin-top: 1.25rem;
+  }
+
+  .days {
+    position: relative;
+  }
+
+  .thread {
+    position: absolute;
+    left: 1.5rem;
+    top: 1rem;
+    bottom: 2.5rem;
+    width: clamp(5px, 0.45vw, 7px);
+    border-radius: 99px;
+    background: var(--hair);
+    transform: translateX(-50%);
+  }
+
+  .thread.ink {
+    background: var(--line);
+  }
+
+  ol {
+    display: grid;
+    gap: 2.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    padding-left: 4.25rem;
+  }
+
+  .mark {
+    position: absolute;
+    left: 0;
+    top: -0.125rem;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .mark i {
+    width: 1.375rem;
+    height: 1.375rem;
+    border: 5px solid var(--line);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .mark svg {
+    width: 3rem;
+    padding: 0.375rem 0;
+    background: var(--bg);
+    fill: var(--line);
+  }
+
+  .mark path {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 5.5;
+    stroke-linecap: round;
+  }
+
+  time {
+    color: var(--tx2);
+    font-size: 1rem;
+  }
+
+  h3 {
+    margin-top: 0.125rem;
+    font-size: var(--fs-h3);
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  li p {
+    max-width: 38rem;
+    margin-top: 0.375rem;
+    color: var(--tx2);
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  }
+
+  @media (min-width: 64rem) {
+    .journal-grid {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+      gap: clamp(3rem, 7vw, 8rem);
+    }
+
+    .journal-head {
+      position: sticky;
+      top: 8rem;
+      align-self: start;
+    }
+
+    .journal-title {
+      --fit-width: calc((var(--inner) - clamp(3rem, 7vw, 8rem)) * 0.8 / 1.8);
+    }
+  }
+</style>

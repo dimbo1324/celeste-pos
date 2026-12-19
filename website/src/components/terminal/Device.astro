@@ -1,0 +1,294 @@
+---
+/**
+ * The terminal itself: a handheld Android payment terminal drawn in CSS, with a printer on top, a
+ * camera, side keys and a paper slip that comes out when the payment goes through. The screen
+ * inside is the same one the terminal mode shows.
+ */
+import markBlack from "../../assets/brand/celeste-mark-black.svg";
+import type { I18n } from "../../i18n";
+import Screen from "./Screen.astro";
+
+interface Props {
+  i18n: I18n;
+  mode: "drawn" | "auto";
+  state?: "entry" | "paid";
+}
+
+const { i18n, mode, state = "entry" } = Astro.props;
+const t = i18n.t.terminal.receipt;
+---
+
+<div class="device" data-device>
+  <div class="paper" aria-hidden="true">
+    <div class="slip" data-slip>
+      <b translate="no">Celeste</b>
+      <span>{t.demo}</span>
+      <i></i>
+      <span class="row">
+        <span>{t.sum}</span>
+        <b data-slip-sum translate="no"></b>
+      </span>
+      <span class="row">
+        <span>{t.smile}</span>
+        <b>{t.yes}</b>
+      </span>
+      <span data-slip-when translate="no"></span>
+      <i></i>
+      <img src={markBlack.src} width="64" height="64" alt="" />
+      <span>{t.note}</span>
+    </div>
+  </div>
+  <div class="hump" aria-hidden="true">
+    <span class="slot"></span>
+  </div>
+  <div class="body">
+    <span class="key k1"></span>
+    <span class="key k2"></span>
+    <span class="key k3"></span>
+    <div class="face-plate">
+      <div class="brow" aria-hidden="true">
+        <span class="led"></span>
+        <span class="ear"></span>
+        <span class="lens"></span>
+      </div>
+      <div class="glass">
+        <Screen i18n={i18n} mode={mode} state={state} />
+      </div>
+      <div class="chin" aria-hidden="true">
+        <span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Every size follows --d, the width of the terminal. */
+  .device {
+    position: relative;
+    width: var(--d, 20rem);
+    padding-top: calc(var(--d) * 0.34);
+    filter: drop-shadow(0 calc(var(--d) * 0.12) calc(var(--d) * 0.14) #0b10386b);
+  }
+
+  .body {
+    position: relative;
+    z-index: 2;
+    padding: calc(var(--d) * 0.026);
+    border-radius: calc(var(--d) * 0.13);
+    background: linear-gradient(
+      90deg,
+      #6d7690 0,
+      #2b3146 2.5%,
+      #1c2133 9%,
+      #1c2133 91%,
+      #2b3146 97.5%,
+      #7d87a3 100%
+    );
+    box-shadow:
+      inset 0 2px 2px #ffffff59,
+      inset 0 -3px 4px #00000080;
+  }
+
+  .face-plate {
+    padding: calc(var(--d) * 0.03) calc(var(--d) * 0.035) 0;
+    border-radius: calc(var(--d) * 0.108);
+    background: linear-gradient(160deg, #11141f, #05060b 60%, #0c0f19);
+    box-shadow:
+      inset 0 0 0 1px #ffffff1c,
+      inset 0 0 calc(var(--d) * 0.04) #000000;
+  }
+
+  .brow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--d) * 0.045);
+    height: calc(var(--d) * 0.085);
+    padding-bottom: calc(var(--d) * 0.025);
+  }
+
+  .ear {
+    width: calc(var(--d) * 0.17);
+    height: calc(var(--d) * 0.014);
+    border-radius: 99px;
+    background: #2a3044;
+    box-shadow: inset 0 1px 1px #000000;
+  }
+
+  .lens {
+    width: calc(var(--d) * 0.044);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 36% 32%,
+      #8fb6ff 0 10%,
+      #27407f 26%,
+      #0a1024 58%,
+      #1d2438 70%
+    );
+    box-shadow: 0 0 0 calc(var(--d) * 0.008) #1d2336;
+  }
+
+  .led {
+    width: calc(var(--d) * 0.018);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #3ddc84;
+    box-shadow: 0 0 calc(var(--d) * 0.02) #3ddc84;
+  }
+
+  .glass {
+    position: relative;
+    height: calc(var(--d) * 1.5);
+    overflow: hidden;
+    border-radius: calc(var(--d) * 0.045);
+    box-shadow: 0 0 0 1px #000000;
+  }
+
+  /* A reflection of the window across the glass. */
+  .glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(112deg, #ffffff1f 0, #ffffff0a 26%, transparent 26.5%);
+    pointer-events: none;
+  }
+
+  .chin {
+    display: grid;
+    place-items: center;
+    height: calc(var(--d) * 0.1);
+  }
+
+  .chin span {
+    width: calc(var(--d) * 0.24);
+    height: calc(var(--d) * 0.016);
+    border-radius: 99px;
+    background: #353c54;
+  }
+
+  .key {
+    position: absolute;
+    width: calc(var(--d) * 0.016);
+    border-radius: 2px;
+    background: linear-gradient(90deg, #8a94b0, #3a4159);
+  }
+
+  .k1,
+  .k2 {
+    left: calc(var(--d) * -0.012);
+    height: calc(var(--d) * 0.12);
+  }
+
+  .k1 {
+    top: 24%;
+  }
+
+  .k2 {
+    top: 33%;
+  }
+
+  .k3 {
+    right: calc(var(--d) * -0.012);
+    top: 27%;
+    height: calc(var(--d) * 0.17);
+    background: linear-gradient(90deg, #e0912b, #ffc83d);
+  }
+
+  /* The printer: a thick shoulder behind the top of the terminal, with its slot. */
+  .hump {
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    top: calc(var(--d) * 0.17);
+    z-index: 1;
+    height: calc(var(--d) * 0.36);
+    border-radius: calc(var(--d) * 0.09) calc(var(--d) * 0.09) 0 0;
+    background: linear-gradient(
+      90deg,
+      #5d6680 0,
+      #2a3045 4%,
+      #1e2336 14%,
+      #1e2336 86%,
+      #2a3045 96%,
+      #6d7690 100%
+    );
+    box-shadow: inset 0 2px 2px #ffffff4d;
+  }
+
+  .slot {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    top: 0;
+    height: calc(var(--d) * 0.03);
+    border-radius: 0 0 calc(var(--d) * 0.02) calc(var(--d) * 0.02);
+    background: linear-gradient(#05060b, #2c334a);
+  }
+
+  /* The slip grows out of the slot: the window above it hides the rest of the paper. */
+  .paper {
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    bottom: calc(100% - var(--d) * 0.185);
+    z-index: 1;
+    height: calc(var(--d) * 0.98);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .slip {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    justify-items: center;
+    gap: calc(var(--d) * 0.018);
+    padding: calc(var(--d) * 0.05) calc(var(--d) * 0.05) calc(var(--d) * 0.06);
+    background: linear-gradient(180deg, #ffffff, #f1f3fa 88%, #cfd5e6);
+    color: #1c2133;
+    font-family: var(--font-mono);
+    font-size: calc(var(--d) * 0.037);
+    line-height: 1.25;
+    text-align: center;
+    transform: translateY(101%);
+    /* A torn edge. */
+    mask: conic-gradient(from -45deg at 50% 0, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 /
+      calc(var(--d) * 0.03) 100%;
+    mask:
+      linear-gradient(#000 0 0) 0 calc(var(--d) * 0.016) / 100% 100% no-repeat,
+      conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) 0 0 / calc(var(--d) * 0.032)
+        calc(var(--d) * 0.016) repeat-x;
+    transition: transform 0.35s ease-in;
+  }
+
+  .slip b:first-child {
+    font-family: var(--font-sans);
+    font-size: calc(var(--d) * 0.062);
+    font-weight: 620;
+    letter-spacing: -0.03em;
+  }
+
+  .slip i {
+    width: 100%;
+    border-top: 1px dashed #8a93ad;
+  }
+
+  .slip .row {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  /* The capybara of Celeste, in the one colour a receipt printer has. */
+  .slip img {
+    width: calc(var(--d) * 0.17);
+    height: auto;
+    margin-block: calc(var(--d) * 0.006);
+  }
+
+  .device:has([data-state="paid"]) .slip {
+    transform: none;
+    transition: transform 1.5s 0.35s steps(26);
+  }
+</style>

@@ -1,0 +1,569 @@
+import type { Dictionary } from "../types.ts";
+
+/** Portuguese (Brazil). Você. */
+const dict = {
+  meta: {
+    siteName: "Celeste",
+    pages: {
+      home: {
+        title: "Celeste: pague com um sorriso",
+        description:
+          "Com o Celeste, as pessoas pagam no caixa com o rosto e um sorriso. É um protótipo funcional, com servidor em Rust, criado por um único desenvolvedor independente em Montevidéu.",
+      },
+      how: {
+        title: "Como funciona · Celeste",
+        description:
+          "Acompanhe um pagamento do começo ao fim: o caixa, o terminal, o servidor e o banco. E as três perguntas que o servidor faz antes de dizer sim.",
+      },
+      security: {
+        title: "Segurança · Celeste",
+        description:
+          "Tente enganar o Celeste com uma foto, uma cara séria ou uma conta sem saldo. E veja o que o servidor faz com o seu rosto.",
+      },
+      inside: {
+        title: "Por dentro · Celeste",
+        description:
+          "O servidor é Rust de ponta a ponta. Do que o Celeste é feito e o que é preciso para colocá-lo para rodar.",
+      },
+      contact: {
+        title: "Fale comigo · Celeste",
+        description:
+          "Escreva para Dmitrii Prikhodko se quiser investir no Celeste, integrá-lo ao seu produto ou contratá-lo.",
+      },
+      notFound: {
+        title: "Página não encontrada · Celeste",
+        description: "Não existe nenhuma página neste endereço.",
+      },
+    },
+  },
+  a11y: {
+    skip: "Pular para o conteúdo",
+    home: "Celeste, página inicial",
+    mainNav: "Principal",
+    menuOpen: "Abrir menu",
+    menuClose: "Fechar menu",
+    language: "Idioma: {name}",
+    themeToDark: "Mudar para o tema escuro",
+    themeToLight: "Mudar para o tema claro",
+  },
+  nav: {
+    home: "Início",
+    how: "Como funciona",
+    security: "Segurança",
+    inside: "Por dentro",
+  },
+  cta: "Fale comigo",
+  theme: {
+    light: "Claro",
+    dark: "Escuro",
+  },
+  hero: {
+    title: ["Sem\u00a0cartão. Sem\u00a0celular.", "Só um\u00a0sorriso."],
+    sub: "Com o Celeste, as pessoas pagam no caixa com o rosto e um sorriso. Um protótipo funcional, com servidor em Rust, criado por um único desenvolvedor independente.",
+    hint: "Puxe a linha para baixo",
+    handle: "Puxe a linha para baixo e pague com um sorriso",
+    paid: "Pago. É só isso.",
+    replay: "Trazer a noite de volta e ver de novo",
+  },
+  rust: {
+    title: "Escrito em\u00a0Rust.",
+    lead: "Rust é uma linguagem moderna, segura e rápida ao mesmo tempo. É a principal linguagem do Celeste, e o servidor inteiro é escrito nela.",
+    facts: ["{lines} linhas de Rust", "Mais de {tests} testes", "Dois núcleos, sem placa de vídeo"],
+    figure: "Exemplo de código Rust escrito para esta página (não é o código-fonte do Celeste)",
+    comments: {
+      about: "**Rust** é uma linguagem moderna, segura e rápida.",
+      sample: "Escrito para esta página. Não é o código do Celeste.",
+      fast: "**Rápida**: código de máquina, sem coletor de lixo, sem pausas.",
+      safe: "**Segura**: sem null, sem condições de corrida, sem uso após liberar.",
+      modern: "**Moderna**: async, tipagem forte, uma ferramenta para tudo.",
+      compiler: "O compilador obriga a tratar cada resultado.",
+    },
+    output: {
+      paid: "Pago.",
+      bye: "Tenha um ótimo dia.",
+    },
+  },
+  steps: {
+    label: "Um pagamento em três passos",
+    items: [
+      {
+        title: "Olhe.",
+        text: "O terminal encontra seu rosto. Nada é cobrado ainda.",
+      },
+      {
+        title: "Sorria.",
+        text: "Seu sorriso é o sim. O servidor compara com o seu rosto neutro.",
+      },
+      {
+        title: "Pago.",
+        text: "O atendente vê o resultado. Você leva seu café.",
+      },
+    ],
+    camera: "Pague com o seu próprio sorriso",
+    drawn: "Ou teste o terminal desenhado",
+  },
+  doubt: {
+    title: "Na dúvida, não.",
+    text: "Se uma verificação falha, demora demais ou não tem certeza, nada é cobrado. O cliente só paga de outro jeito.",
+    rows: [
+      {
+        case: "Cliente real, sorrindo",
+        result: "Pago",
+      },
+      {
+        case: "Foto na tela de um celular",
+        result: "Não é uma pessoa de verdade",
+      },
+      {
+        case: "Rosto conhecido, sem sorriso",
+        result: "Não cobrado",
+      },
+      {
+        case: "Sorriso, mas sem saldo suficiente",
+        result: "Recusado pelo banco",
+      },
+    ],
+  },
+  facts: {
+    statement:
+      "O pagamento mais rápido até agora levou\n**{seconds} segundos** do sorriso à resposta.",
+    note: "Medido em um terminal com o nosso servidor de testes em {date}: {ms} ms. É o melhor resultado até agora, e não é promessa.",
+    status: [
+      {
+        title: "Já funciona",
+        text: "Ativar, reconhecer um rosto, verificar o sorriso e pagar por meio de um simulador de banco.",
+      },
+      {
+        title: "Em ajuste",
+        text: "Ambientes escuros e contraluz forte. Desde {month}, isso está sendo testado em terminais reais.",
+      },
+      {
+        title: "Próximo passo",
+        text: "O primeiro banco de verdade. Até lá, o Celeste continua sem fins comerciais.",
+      },
+    ],
+  },
+  video: {
+    title: "Último vídeo",
+    text: "O vídeo mais recente do canal do Celeste sempre aparece aqui.",
+    textClip:
+      "Um trecho do filme do Celeste. Quando o canal publicar vídeos, o mais novo vai passar bem aqui.",
+    follow: "Dê o play e ele acompanha você enquanto rola a página.",
+    open: "Ver no YouTube",
+    play: "Reproduzir vídeo",
+    pause: "Pausar vídeo",
+    close: "Fechar o miniplayer",
+    cover: "Capa do vídeo: um terminal do Celeste recebendo um pagamento atrás do outro",
+    seek: "Avançar ou voltar no vídeo",
+    full: "Tela cheia",
+    more: "Mais",
+    speed: "Velocidade",
+    again: "Repetir",
+  },
+  people: {
+    title: "Quem eu gostaria de conhecer",
+    cards: [
+      {
+        title: "Investidores",
+        text: "Para levar o Celeste de protótipo funcional ao primeiro banco de verdade.",
+        go: "Falar sobre investimento",
+      },
+      {
+        title: "Bancos, fintechs e fabricantes de terminais",
+        text: "Para incluir o pagamento com sorriso no seu próprio produto, com a sua marca.",
+        go: "Falar sobre integração",
+      },
+      {
+        title: "Empresas que contratam",
+        text: "Para trazer para o seu time o engenheiro que construiu tudo isso.",
+        go: "Falar sobre uma vaga",
+      },
+    ],
+  },
+  me: {
+    title: "Oi, eu sou o Dmitrii.",
+    text: "Sou engenheiro independente de software e automação, e estou aberto a oportunidades. Moro em Montevidéu e desenvolvo o Celeste sozinho.",
+    cv: "Ver meu currículo",
+    photo: "Dmitrii Prikhodko",
+    turn: "Dmitrii se vira para você",
+    facts: [
+      {
+        title: "Engenharia",
+        text: "Mais de cinco anos em petróleo e gás, energia nuclear e térmica. Automação, IoT industrial, gêmeos digitais.",
+      },
+      {
+        title: "Linguagens de programação",
+        text: "C++ e Python. Programo em Rust há três meses, e ele está tomando o lugar do C++ para mim.",
+      },
+      {
+        title: "Formação",
+        text: "Mestrado em engenharia de energia térmica, com distinção. Diploma de desenvolvedor C++, 2025.",
+      },
+    ],
+  },
+  gallery: {
+    title: "Por trás do sorriso",
+    text: "O caixa, o código e a cidade onde o Celeste é feito. Por enquanto as fotos são do Unsplash; logo as minhas vão ficar no lugar delas.",
+    open: "Abrir imagem: {title}",
+    prev: "Imagem anterior",
+    next: "Próxima imagem",
+    close: "Fechar imagem",
+    counter: "{n} de {all}",
+    items: [
+      {
+        title: "O terminal",
+        alt: "Sobre uma xícara de café, alguém aproxima um cartão do terminal",
+      },
+      {
+        title: "O local de trabalho",
+        alt: "Telas cheias de código sob luz neon",
+      },
+      {
+        title: "O sorriso",
+        alt: "Uma carinha de neon numa parede de tijolos",
+      },
+      {
+        title: "No caixa",
+        alt: "O balcão de madeira de uma cafeteria pequena",
+      },
+      {
+        title: "A rambla",
+        alt: "A orla de Montevidéu, pertinho da água",
+      },
+      {
+        title: "Palacio Salvo",
+        alt: "A torre do Palacio Salvo, no centro de Montevidéu",
+      },
+      {
+        title: "Fim de noite",
+        alt: "Um notebook com código numa mesa de madeira, à noite",
+      },
+      {
+        title: "Montevidéu",
+        alt: "As grandes letras brancas de Montevideo de frente para a baía",
+      },
+    ],
+  },
+  terminal: {
+    demo: "DEMO",
+    amount: "Valor",
+    total: "Total a pagar",
+    erase: "Apagar o último dígito",
+    charge: "Pagar com um sorriso",
+    again: "Novo pagamento",
+    retry: "Tentar de novo",
+    checks: ["Distância", "Luz", "Rosto neutro", "Sorriso"],
+    say: {
+      look: "Olhe para a câmera",
+      lookHint: "Coloque o rosto dentro do oval",
+      smile: "Sorria para pagar",
+      smileHint: "Puxe a linha para baixo",
+      smileHintCamera: "De verdade é melhor",
+      smileHintNone: "Sem câmera, então aperte o botão",
+      check: "Verificando…",
+      checkHint: "Num terminal de verdade, quem faz isso é o servidor",
+      paid: "Pago",
+      paidNote: "É só uma demonstração. Nenhum dinheiro saiu da conta",
+      refused: "Não cobrado",
+      refusedText: "Sem sorriso, sem pagamento. Olhar não é pagar.",
+      loading: "Um instante, a câmera está acordando",
+      noFace: "Ainda não estou vendo nenhum rosto",
+      closer: "Chegue um pouco mais perto",
+      dark: "Está escuro demais aqui",
+      calm: "Primeiro, um rosto neutro",
+    },
+    receipt: {
+      demo: "DEMO, NÃO É RECIBO",
+      sum: "VALOR",
+      smile: "SORRISO",
+      yes: "SIM",
+      note: "NADA FOI COBRADO",
+    },
+    try: {
+      title: "Experimente",
+      text: "Este terminal funciona como o de verdade, só que é desenhado. Digite um valor, olhe e sorria.",
+      steps: [
+        "Digite qualquer valor e aperte “Pagar com um sorriso”.",
+        "O terminal procura um rosto: não muito longe, com luz suficiente e neutro.",
+        "Agora o sorriso. Puxe a linha da tela para baixo ou aperte o botão.",
+        "A resposta. Com sorriso, o papel sai. Sem sorriso, nada é cobrado.",
+      ],
+      smile: "Sorrir",
+      noSmile: "Não sorrir",
+      note: "Aqui as verificações estão mais lentas para você conseguir ver. O melhor resultado real até agora foi de {seconds} segundos.",
+    },
+    mode: {
+      name: "Modo terminal",
+      title: "Pague com o seu próprio sorriso",
+      offer:
+        "Transforme este celular ou computador em um terminal do Celeste: sua câmera, seu sorriso, sem cadastro.",
+      open: "Abrir o terminal",
+      text: "Digite um valor, aperte o botão e sorria para a câmera.",
+      privacy:
+        "Isto é uma simulação. Ninguém é reconhecido e nenhum dinheiro sai da conta. A imagem da câmera é processada só neste dispositivo, não é guardada nem enviada.",
+      short: "Uma simulação. A imagem não sai deste dispositivo.",
+      smile: "Sorrir sem câmera",
+      close: "Sair do modo terminal",
+    },
+  },
+  journal: {
+    title: "Diário",
+    text: "O que foi feito e quando. Todas as datas vêm direto do histórico de commits.",
+    link: "Diário do projeto",
+    entries: [
+      {
+        title: "Este site",
+        text: "Feito pelo mesmo desenvolvedor, em torno de uma única linha que sabe sorrir.",
+      },
+      {
+        title: "Fase de testes",
+        text: "O Celeste roda em terminais reais, com o servidor de testes e um simulador de banco.",
+      },
+      {
+        title: "O servidor avalia o sorriso",
+        text: "Ele lê uma curta sequência de quadros e compara com o rosto neutro. Sem sorriso, nada é cobrado.",
+      },
+      {
+        title: "O nome Celeste",
+        text: "O projeto ganhou nome e emblema: uma capivara dentro de uma moldura de detecção facial.",
+      },
+      {
+        title: "Um servidor pequeno basta",
+        text: "Tudo roda em {cores} núcleos e {memory} GB, sem placa de vídeo.",
+      },
+      {
+        title: "{ms} milissegundos",
+        text: "O pagamento mais rápido até agora, medido em um terminal do sorriso até a resposta.",
+      },
+      {
+        title: "Simulador de banco com contas",
+        text: "Os clientes de teste ganharam saldo, então agora um pagamento também pode ser recusado por falta de dinheiro.",
+      },
+      {
+        title: "Consentimento no terminal",
+        text: "O cliente ativa o Celeste no próprio caixa, e antes dá o seu consentimento.",
+      },
+      {
+        title: "O servidor em Rust",
+        text: "Chegaram os três primeiros serviços: o gateway, o serviço de rostos e o log de auditoria.",
+      },
+      {
+        title: "O primeiro commit",
+        text: "O app Android do terminal. Foi aqui que tudo começou.",
+      },
+    ],
+  },
+  motion: {
+    less: "Menos movimento",
+    more: "Trazer o movimento de volta",
+  },
+  leave: {
+    opening: "Abrindo {name}",
+  },
+  footer: {
+    title: "Feito em Montevidéu por um único desenvolvedor.",
+    text: "O servidor em Rust, o app Android e a marca são trabalho de Dmitrii Prikhodko. Em espanhol, celeste é o nome do azul do céu.",
+    contacts: "Contato",
+    email: "E-mail",
+    telegram: "Telegram",
+    youtube: "YouTube",
+    linkedin: "LinkedIn",
+    fine: "Projeto sem fins comerciais, {month}",
+    place: "Montevidéu, Uruguai, UTC−3",
+  },
+  closing: {
+    next: "Próximo",
+    pages: {
+      home: "Início",
+      how: "Como funciona",
+      security: "Segurança",
+      inside: "Por dentro",
+      contact: "Fale comigo",
+    },
+  },
+  how: {
+    title: "Um pagamento,\ndo começo ao fim.",
+    routeLabel: "O caminho de um pagamento",
+    stops: [
+      {
+        title: "Caixa",
+        text: "O atendente digita o valor e pede para você olhar para a câmera.",
+      },
+      {
+        title: "Terminal",
+        text: "Encontra o seu rosto, filma o sorriso e envia os dois criptografados.",
+      },
+      {
+        title: "Servidor",
+        text: "Confere tudo. Só o servidor pode dizer sim.",
+      },
+      {
+        title: "Banco",
+        text: "Movimenta o dinheiro. Por enquanto, é um simulador.",
+      },
+    ],
+    asksTitle: "O servidor faz três perguntas",
+    asks: [
+      {
+        q: "É uma pessoa de verdade?",
+        a: "Foto ou vídeo numa tela não passa.",
+      },
+      {
+        q: "Quem é?",
+        a: "O rosto é comparado com os de quem ativou o Celeste.",
+      },
+      {
+        q: "A pessoa sorriu?",
+        a: "O sorriso é lido em vários quadros e comparado com o rosto neutro.",
+      },
+    ],
+    asksEnd: "Três vezes sim, e o pagamento vai para o banco.",
+    onoffTitle: "Liga quando você quiser. Desliga com a mesma facilidade.",
+    onoffText:
+      "Você ativa o Celeste uma vez, com o seu consentimento. Desative, e os números que descrevem o seu rosto são apagados.",
+    toggle: "Celeste para este cliente",
+  },
+  security: {
+    title: "Tente enganar.",
+    tryLabel: "Quem está no terminal",
+    tries: ["Cliente real", "Foto numa tela", "Sem sorriso", "Sem saldo"],
+    gates: ["Pessoa real", "Cliente conhecido", "Sorriso", "Saldo suficiente"],
+    hints: [
+      "Nem foto, nem vídeo numa tela",
+      "Um rosto que ativou o Celeste",
+      "Lido em vários quadros",
+      "O banco aprova o valor",
+    ],
+    verdicts: [
+      "Pago.",
+      "Barrado. Tela não é gente.",
+      "Não cobrado. Olhar não é pagar.",
+      "Recusado. O banco disse não.",
+    ],
+    faceTitle: "O que acontece com o seu rosto",
+    face: [
+      {
+        lead: "Uma imagem.",
+        text: "O servidor encontra o rosto nela.",
+      },
+      {
+        lead: "{n} números.",
+        text: "É tudo de que ele precisa para reconhecer você.",
+      },
+      {
+        lead: "Sem nome.",
+        text: "Os números ficam guardados sob um ID, separados dos seus dados pessoais.",
+      },
+    ],
+    faceLabel: "Um rosto vira números sob um ID",
+  },
+  inside: {
+    title: "O servidor é Rust,\nde ponta a ponta.",
+    rust: "Rust, {lines} linhas",
+    rustNote: "sete serviços, ferramentas e testes",
+    kotlin: "Kotlin, {lines} linhas",
+    kotlinNote: "o app Android do terminal",
+    partsTitle: "Do que é feito",
+    parts: [
+      {
+        name: "App do terminal",
+        what: "Recebe o valor, encontra o rosto, filma o sorriso",
+        tech: "Kotlin, Android {android} ou superior",
+      },
+      {
+        name: "Gateway",
+        what: "A única porta de entrada. Cada requisição é criptografada e vale uma vez só",
+        tech: "Rust, TLS mútuo",
+      },
+      {
+        name: "Quatro serviços",
+        what: "Rostos, clientes, pagamentos e log de auditoria",
+        tech: "Rust, Tokio, NATS",
+      },
+      {
+        name: "Armazenamento",
+        what: "Dados pessoais e números do rosto ficam separados",
+        tech: "PostgreSQL, Qdrant",
+      },
+    ],
+    needTitle: "O que é preciso para rodar",
+    need: "Um servidor pequeno com **{cores}\u00a0núcleos e {memory}\u00a0GB**. Terminais com **Android\u00a0{android}** ou superior. Uma conexão com o seu banco.",
+    needNote:
+      "Ainda não há certificações nem porcentagens de precisão. Quando houver, vão estar nesta página.",
+  },
+  form: {
+    title: "Fale comigo.",
+    intro: "Conte o que você precisa. Prefiro inglês ou russo, e estou aprendendo espanhol.",
+    topic: "Assunto (opcional)",
+    topics: {
+      invest: "Investimento",
+      integrate: "Integração",
+      work: "Contratação",
+      other: "Outro assunto",
+    },
+    given: "Nome",
+    family: "Sobrenome",
+    middle: "Nome do meio (opcional)",
+    org: "Empresa ou organização (opcional)",
+    email: "E-mail",
+    phone: "Telefone (opcional)",
+    phoneHint: "Formato internacional, começando com + e o código do país",
+    message: "Sobre o que você quer conversar?",
+    consent: "Você pode usar estes dados para me responder.",
+    send: "Enviar",
+    sending: "Enviando…",
+    errors: {
+      given: "Escreva seu nome. Vale qualquer alfabeto, com hífens, apóstrofos ou espaços.",
+      family: "Escreva seu sobrenome. Vale qualquer alfabeto, com hífens, apóstrofos ou espaços.",
+      middle: "Aqui só letras, com hífens, apóstrofos ou espaços se precisar.",
+      email: "Escreva um e-mail para o qual eu possa responder, como nome@exemplo.com.",
+      phone: "Comece com + e o código do país, depois o número. São de 8 a 15 dígitos no total.",
+      message: "Conte um pouco mais. Uma ou duas frases já bastam.",
+      consent: "Marque esta opção para eu poder responder.",
+      summary: "Alguns campos precisam de atenção. Veja as dicas embaixo deles.",
+    },
+    stub: {
+      title: "O formulário ainda não está conectado.",
+      text: "Nada foi enviado, mas você pode mandar a mensagem pelo seu app de e-mail.",
+      ready: "O e-mail abre com o texto já escrito.",
+      mail: "Abrir meu app de e-mail",
+      copy: "Copiar meu texto",
+      copied: "Copiado",
+      back: "Voltar ao formulário",
+    },
+    failed: {
+      title: "A mensagem não foi enviada.",
+      text: "Seu texto continua aqui. Tente de novo ou envie pelo seu app de e-mail.",
+      retry: "Tentar de novo",
+      mail: "Abrir meu app de e-mail",
+    },
+    sent: {
+      title: "Enviado. Obrigado, {given}!",
+      text: "Dmitrii vai responder para {email}.",
+    },
+    mailSubject: "Celeste: {topic}",
+    mailLong:
+      "Sua mensagem é longa demais para um link de e-mail, então o botão copia o texto. É só colar no e-mail que vai abrir.",
+    mailPaste: "(Cole sua mensagem aqui. Ela já foi copiada.)",
+    noscript: "Este formulário precisa de JavaScript. Escreva direto para mim:",
+    open: "Abrir o formulário",
+    close: "Fechar o formulário",
+    side: {
+      email: "E-mail",
+      linkedin: "LinkedIn",
+      youtube: "YouTube",
+      channel: "Canal no Telegram",
+      scan: "Escaneie para abrir o canal",
+      chat: "Chat em breve",
+      telegram: "Telegram",
+      whatsapp: "WhatsApp",
+    },
+  },
+  notFound: {
+    title: "Nada por aqui.",
+    text: "Não existe página neste endereço. Linha reta quer dizer não.",
+    home: "Voltar ao início",
+  },
+} satisfies Dictionary;
+
+export default dict;

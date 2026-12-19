@@ -1,0 +1,78 @@
+---
+/**
+ * "Less motion": the same quiet site the system setting gives, at a press. The choice is kept in
+ * this browser and the page reloads in place. Where the system already asks for less motion the
+ * button has nothing to add, so it is not shown.
+ */
+import type { I18n } from "../../i18n";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { t } = Astro.props.i18n;
+---
+
+<button class="calm-toggle" type="button" data-calm>
+  <svg viewBox="0 0 26 14" aria-hidden="true">
+    <path class="wavy" d="M2 4 Q7 13 13 7 T24 10"></path>
+    <path class="flat" d="M2 7 H24"></path>
+  </svg>
+  <span class="when-moving">{t.motion.less}</span>
+  <span class="when-calm">{t.motion.more}</span>
+</button>
+
+<style>
+  .calm-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .calm-toggle:hover span {
+    text-decoration: underline;
+    text-decoration-color: var(--sun);
+    text-underline-offset: 0.3em;
+  }
+
+  svg {
+    width: 1.625rem;
+    height: 0.875rem;
+  }
+
+  path {
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+  }
+
+  .flat,
+  .when-calm,
+  :global(html.calm) .wavy,
+  :global(html.calm) .when-moving {
+    display: none;
+  }
+
+  :global(html.calm) .flat,
+  :global(html.calm) .when-calm {
+    display: inline;
+  }
+
+  :global(html:not(.js)) .calm-toggle {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .calm-toggle {
+      display: none;
+    }
+  }
+</style>

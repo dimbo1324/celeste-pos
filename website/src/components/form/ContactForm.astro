@@ -1,0 +1,817 @@
+---
+/**
+ * The form and the side panel. Used in the sheet that slides in over any page and on /contact/.
+ * Fields follow the language's name order. A filled field bends its underline into a smile; an
+ * error says in words what to fix. Without JavaScript the form steps aside and shows the address.
+ */
+import qr from "../../assets/brand/qr-telegram-channel.svg";
+import { FORM } from "../../config/form";
+import {
+  EMAILS,
+  LINKS,
+  PRIMARY_EMAIL,
+  TELEGRAM_CHAT,
+  TOPICS,
+  WHATSAPP_CHAT,
+} from "../../data/contact";
+import { longest, type I18n } from "../../i18n";
+import Mate from "./Mate.astro";
+import { resolveChannel, telegramLink, whatsappLink } from "../../lib/channels";
+
+interface Props {
+  i18n: I18n;
+  /** A prefix for ids: the sheet and the contact page never share one. */
+  prefix: string;
+  /** The heading level: h2 in the sheet, h1 on the contact page. */
+  level?: 1 | 2;
+}
+
+const { i18n, prefix, level = 2 } = Astro.props;
+const { t, locale } = i18n;
+const f = t.form;
+const id = (name: string) => `${prefix}-${name}`;
+const Heading = level === 1 ? "h1" : "h2";
+const live = FORM.mode === "live" && FORM.endpoint !== "";
+
+type FieldDef = {
+  name: string;
+  label: string;
+  type: "text" | "email" | "tel";
+  autocomplete: string;
+  required: boolean;
+  error: string;
+  hint?: string;
+  kind: "name" | "text" | "email" | "phone";
+};
+const given: FieldDef = {
+  name: "given",
+  label: f.given,
+  type: "text",
+  autocomplete: "given-name",
+  required: true,
+  error: f.errors.given,
+  kind: "name",
+};
+const family: FieldDef = {
+  name: "family",
+  label: f.family,
+  type: "text",
+  autocomplete: "family-name",
+  required: true,
+  error: f.errors.family,
+  kind: "name",
+};
+const middle: FieldDef = {
+  name: "middle",
+  label: f.middle,
+  type: "text",
+  autocomplete: "additional-name",
+  required: false,
+  error: f.errors.middle,
+  kind: "name",
+};
+const org: FieldDef = {
+  name: "org",
+  label: f.org,
+  type: "text",
+  autocomplete: "organization",
+  required: false,
+  error: "",
+  kind: "text",
+};
+const email: FieldDef = {
+  name: "email",
+  label: f.email,
+  type: "email",
+  autocomplete: "email",
+  required: true,
+  error: f.errors.email,
+  kind: "email",
+};
+const phone: FieldDef = {
+  name: "phone",
+  label: f.phone,
+  type: "tel",
+  autocomplete: "tel",
+  required: false,
+  error: f.errors.phone,
+  hint: f.phoneHint,
+  kind: "phone",
+};
+const names = locale.nameOrder === "family-first" ? [family, given] : [given, family];
+const fields = [...names, middle, org, email, phone];
+
+const telegram = resolveChannel(TELEGRAM_CHAT.mode, telegramLink(TELEGRAM_CHAT.username));
+const whatsapp = resolveChannel(WHATSAPP_CHAT.mode, whatsappLink(WHATSAPP_CHAT.phone));
+const chats = [
+  { label: f.side.telegram, state: telegram },
+  { label: f.side.whatsapp, state: whatsapp },
+].filter((c) => c.state.kind !== "off");
+---
+
+<div
+  class="cf"
+  data-contact-form
+  data-live={live ? "true" : "false"}
+  data-endpoint={live ? FORM.endpoint : ""}
+  data-format={FORM.format}
+  data-timeout={FORM.timeoutMs}
+  data-email={PRIMARY_EMAIL}
+  data-subject={f.mailSubject}
+  data-paste={f.mailPaste}
+  data-topics={JSON.stringify(f.topics)}
+  data-sent-title={f.sent.title}
+  data-sent-text={f.sent.text}
+  data-locale={locale.code}
+>
+  <div class="cf-main">
+    <div class="cf-head" data-cf-head>
+      <Heading id={id("title")} class="cf-title fit" style={`--longest: ${longest(f.title)}`}>
+        {f.title}
+      </Heading>
+      <p class="cf-intro">{f.intro}</p>
+    </div>
+
+    <noscript>
+      <p class="cf-noscript">
+        {f.noscript} <a href={`mailto:${PRIMARY_EMAIL}`}>{PRIMARY_EMAIL}</a>
+      </p>
+    </noscript>
+
+    <form class="cf-form" data-cf-form novalidate aria-labelledby={id("title")}>
+      <fieldset class="topics">
+        <legend>{f.topic}</legend>
+        <div class="chips">
+          {TOPICS.map((topic) => (
+            <label class="chip">
+              <input type="radio" name="topic" value={topic} />
+              <span>{f.topics[topic]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="fields">
+        {fields.map((field) => (
+          <div
+            class="field"
+            data-field={field.name}
+            data-kind={field.kind}
+            data-required={field.required ? "true" : "false"}
+          >
+            <label for={id(field.name)}>{field.label}</label>
+            <input
+              id={id(field.name)}
+              name={field.name}
+              type={field.type}
+              autocomplete={field.autocomplete}
+              inputmode={
+                field.kind === "phone" ? "tel" : field.kind === "email" ? "email" : undefined
+              }
+              maxlength={field.kind === "text" ? 120 : 100}
+              required={field.required}
+              aria-describedby={[
+                field.hint ? id(`${field.name}-hint`) : "",
+                id(`${field.name}-error`),
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              spellcheck={field.kind === "name" || field.kind === "email" ? "false" : undefined}
+            />
+            <svg class="under" viewBox="0 0 340 24" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M2 5 Q170 5 338 5" vector-effect="non-scaling-stroke" />
+            </svg>
+            {field.hint && (
+              <p class="hint" id={id(`${field.name}-hint`)}>
+                {field.hint}
+              </p>
+            )}
+            <p class="error" id={id(`${field.name}-error`)} hidden>
+              {field.error}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <div class="field ta" data-field="message" data-kind="message" data-required="true">
+        <label for={id("message")}>{f.message}</label>
+        <textarea
+          id={id("message")}
+          name="message"
+          rows="4"
+          maxlength="3000"
+          required
+          aria-describedby={id("message-error")}
+        ></textarea>
+        <p class="error" id={id("message-error")} hidden>
+          {f.errors.message}
+        </p>
+      </div>
+
+      <div class="field consent" data-field="consent" data-kind="consent" data-required="true">
+        <label class="check">
+          <input type="checkbox" name="consent" required aria-describedby={id("consent-error")} />
+          <span class="box" aria-hidden="true">
+            <svg viewBox="0 0 26 26">
+              <path d="M7 13.5 L11.4 18 L19.4 8.6"></path>
+            </svg>
+          </span>
+          <span>{f.consent}</span>
+        </label>
+        <p class="error" id={id("consent-error")} hidden>
+          {f.errors.consent}
+        </p>
+      </div>
+
+      <!-- Only robots see and fill this one. -->
+      <div class="hp" aria-hidden="true">
+        <input type="text" name="nickname_2" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <p class="summary" data-cf-summary role="alert" hidden>
+        {f.errors.summary}
+      </p>
+      <button
+        class="btn btn-sun send"
+        type="submit"
+        data-cf-send
+        data-label={f.send}
+        data-busy={f.sending}
+      >
+        {f.send}
+      </button>
+    </form>
+
+    <div class="cf-panel" data-cf-panel="stub" hidden>
+      <h3 tabindex="-1">{f.stub.title}</h3>
+      <p>
+        {f.stub.text} <span data-cf-short>{f.stub.ready}</span>
+      </p>
+      <p data-cf-long hidden>
+        {f.mailLong}
+      </p>
+      <div class="cf-actions">
+        <a class="btn btn-sun" data-cf-mail href={`mailto:${PRIMARY_EMAIL}`}>
+          {f.stub.mail}
+        </a>
+        <button class="btn btn-ghost" type="button" data-cf-copy data-done={f.stub.copied}>
+          {f.stub.copy}
+        </button>
+        <button class="btn btn-ghost" type="button" data-cf-back>
+          {f.stub.back}
+        </button>
+      </div>
+    </div>
+
+    <div class="cf-panel" data-cf-panel="failed" hidden>
+      <h3 tabindex="-1">{f.failed.title}</h3>
+      <p>{f.failed.text}</p>
+      <p data-cf-long hidden>
+        {f.mailLong}
+      </p>
+      <div class="cf-actions">
+        <button class="btn btn-sun" type="button" data-cf-retry>
+          {f.failed.retry}
+        </button>
+        <a class="btn btn-ghost" data-cf-mail href={`mailto:${PRIMARY_EMAIL}`}>
+          {f.failed.mail}
+        </a>
+      </div>
+    </div>
+
+    <div class="cf-sent" data-cf-panel="sent" hidden>
+      <svg class="sent-line" viewBox="0 0 712 190" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M8 40 Q356 230 704 40" vector-effect="non-scaling-stroke"></path>
+      </svg>
+      <h3 tabindex="-1" data-cf-sent-title></h3>
+      <p data-cf-sent-text></p>
+    </div>
+  </div>
+
+  <Mate />
+
+  <aside class="cf-side" aria-label={t.footer.contacts}>
+    <dl>
+      <div>
+        <dt>{f.side.email}</dt>
+        {EMAILS.map((address) => (
+          <dd>
+            <a href={`mailto:${address}`} translate="no">
+              {address}
+            </a>
+          </dd>
+        ))}
+      </div>
+      <div>
+        <dt>{f.side.linkedin}</dt>
+        <dd>
+          <a href={LINKS.linkedin.href} rel="noopener" target="_blank">
+            {LINKS.linkedin.name}
+          </a>
+        </dd>
+      </div>
+      <div>
+        <dt>{f.side.youtube}</dt>
+        <dd>
+          <a href={LINKS.youtube.href} rel="noopener" target="_blank" translate="no">
+            {LINKS.youtube.handle}
+          </a>
+        </dd>
+      </div>
+      <div>
+        <dt>{f.side.channel}</dt>
+        <dd>
+          <a href={LINKS.telegramChannel.href} rel="noopener" target="_blank" translate="no">
+            {LINKS.telegramChannel.handle}
+          </a>
+        </dd>
+      </div>
+    </dl>
+    <div class="qr">
+      <img src={qr.src} width="128" height="128" alt="" loading="lazy" decoding="async" />
+      <p>{f.side.scan}</p>
+    </div>
+    {chats.length > 0 && (
+      <div class="chats">
+        <p>{f.side.chat}</p>
+        <div class="chat-row">
+          {chats.map((c) =>
+            c.state.kind === "link" ? (
+              <a class="btn chat" href={c.state.href} rel="noopener" target="_blank">
+                {c.label}
+              </a>
+            ) : (
+              <span class="btn chat stub" aria-disabled="true">
+                {c.label}
+              </span>
+            ),
+          )}
+        </div>
+      </div>
+    )}
+  </aside>
+</div>
+
+<style>
+  .cf {
+    position: relative;
+    display: grid;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--tx);
+  }
+
+  .cf-main {
+    padding: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3.5rem) clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .cf-title {
+    --fit: clamp(2.75rem, 2.2rem + 2.4vw, 4.125rem);
+  }
+
+  .cf-intro {
+    max-width: 44rem;
+    margin-top: 0.75rem;
+    color: var(--tx2);
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.1875rem);
+  }
+
+  .cf-noscript {
+    margin-top: 2rem;
+    font-size: var(--fs-lead);
+  }
+
+  :global(html:not(.js)) .cf-form {
+    display: none;
+  }
+
+  .cf-form {
+    max-width: 44.5rem;
+    margin-top: clamp(1.75rem, 3vw, 2.25rem);
+  }
+
+  .topics {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .topics legend {
+    margin-bottom: 0.625rem;
+    color: var(--tx2);
+    font-size: var(--fs-small);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .chip input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    border: 1.5px solid var(--hair);
+    border-radius: 999px;
+    font-size: 1rem;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+
+  .chip input:checked + span {
+    background: var(--soft);
+    border-color: var(--line);
+  }
+
+  .chip input:focus-visible + span {
+    outline: 3px solid var(--sun);
+    outline-offset: 2px;
+  }
+
+  .fields {
+    display: grid;
+    gap: 1.25rem 2rem;
+  }
+
+  .field {
+    position: relative;
+    display: grid;
+    align-content: start;
+  }
+
+  .field label {
+    color: var(--tx2);
+    font-size: var(--fs-small);
+    line-height: 1.35;
+  }
+
+  .field input[type="text"],
+  .field input[type="email"],
+  .field input[type="tel"] {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.25rem 0 0;
+    border: 0;
+    background: none;
+    color: var(--tx);
+    font: inherit;
+    font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+    font-weight: 480;
+    letter-spacing: -0.015em;
+    outline: none;
+  }
+
+  .under {
+    display: block;
+    width: 100%;
+    height: 1.25rem;
+    margin-top: -0.25rem;
+    overflow: visible;
+  }
+
+  .under path {
+    fill: none;
+    stroke: var(--fl);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    transition:
+      d 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+      stroke 0.2s,
+      stroke-width 0.2s;
+  }
+
+  .field:focus-within .under path {
+    stroke: var(--line);
+    stroke-width: 3px;
+  }
+
+  /* Filled right: the line bends into a small smile. */
+  .field.valid .under path {
+    d: path("M2 5 Q170 23 338 5");
+    stroke: var(--line);
+    stroke-width: 3.4px;
+  }
+
+  .field.invalid .under path {
+    stroke: var(--err);
+    stroke-width: 3px;
+  }
+
+  .hint,
+  .error {
+    margin-top: 0.125rem;
+    font-size: var(--fs-small);
+    line-height: 1.4;
+  }
+
+  .hint {
+    color: var(--tx2);
+  }
+
+  .error {
+    color: var(--err);
+  }
+
+  .ta {
+    margin-top: 1.5rem;
+    padding: 1.125rem 1.5rem;
+    border-radius: 1.375rem;
+    background: var(--soft);
+  }
+
+  .ta textarea {
+    width: 100%;
+    min-height: 7rem;
+    margin-top: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--tx);
+    font: inherit;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.3125rem);
+    font-weight: 480;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+  }
+
+  .ta textarea::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .ta textarea::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: var(--line);
+  }
+
+  .ta:focus-within {
+    box-shadow: 0 0 0 2px var(--line);
+  }
+
+  .ta.invalid {
+    box-shadow: 0 0 0 2px var(--err);
+  }
+
+  .consent {
+    margin-top: 1.25rem;
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 2.75rem;
+    color: var(--tx) !important;
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem) !important;
+    cursor: pointer;
+  }
+
+  .check input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .box {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.875rem;
+    height: 1.875rem;
+    border: 2px solid var(--fl);
+    border-radius: 50%;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+
+  .box svg {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+
+  .box path {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .check input:checked + .box {
+    background: var(--line);
+    border-color: var(--line);
+  }
+
+  .check input:checked + .box svg {
+    opacity: 1;
+  }
+
+  .check input:focus-visible + .box {
+    outline: 3px solid var(--sun);
+    outline-offset: 3px;
+  }
+
+  .consent.invalid .box {
+    border-color: var(--err);
+  }
+
+  .hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .summary {
+    margin-top: 1rem;
+    color: var(--err);
+    font-size: var(--fs-small);
+  }
+
+  .send {
+    margin-top: 1.5rem;
+    min-width: 9rem;
+  }
+
+  .send[aria-busy="true"] {
+    opacity: 0.75;
+    cursor: progress;
+  }
+
+  .cf-panel,
+  .cf-sent {
+    max-width: 44.5rem;
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .cf-panel h3,
+  .cf-sent h3 {
+    font-size: clamp(2rem, 1.6rem + 1.6vw, 3.25rem);
+    outline: none;
+  }
+
+  .cf-panel p,
+  .cf-sent p {
+    max-width: 36rem;
+    margin-top: 1rem;
+    font-size: var(--fs-lead);
+  }
+
+  .cf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .btn-ghost {
+    border: 1.5px solid var(--hair);
+    background: none;
+    color: var(--tx);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--tx);
+  }
+
+  .sent-line {
+    display: block;
+    width: 100%;
+    height: clamp(6rem, 12vw, 11.875rem);
+    overflow: visible;
+  }
+
+  .sent-line path {
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: clamp(9px, 1vw, 14px);
+    stroke-linecap: round;
+  }
+
+  /* The side panel */
+  .cf-side {
+    padding: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 2vw, 2.5rem);
+    background: var(--soft);
+  }
+
+  .cf-side dl {
+    margin: 0;
+  }
+
+  .cf-side dl > div {
+    padding: 0.75rem 0 0.375rem;
+    border-top: 1px solid var(--hair);
+  }
+
+  .cf-side dl > div:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .cf-side dt {
+    color: var(--tx2);
+    font-size: var(--fs-small);
+  }
+
+  .cf-side dd {
+    margin: 0;
+  }
+
+  .cf-side dd a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: clamp(1.0625rem, 1rem + 0.15vw, 1.1875rem);
+    font-weight: 520;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .cf-side dd a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+  }
+
+  .qr {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.125rem;
+    margin-top: 1.5rem;
+  }
+
+  .qr img {
+    flex: none;
+    width: 8rem;
+    height: 8rem;
+    padding: 1rem;
+    border-radius: 1.5rem;
+    background: #ffffff;
+    box-sizing: content-box;
+  }
+
+  .qr p {
+    max-width: 8rem;
+    color: var(--tx2);
+    font-size: var(--fs-small);
+    line-height: 1.4;
+  }
+
+  .chats {
+    margin-top: 2rem;
+  }
+
+  .chats > p {
+    color: var(--tx2);
+    font-size: var(--fs-small);
+  }
+
+  .chat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 0.75rem;
+  }
+
+  .chat {
+    min-height: 2.875rem;
+    padding: 0 1.25rem;
+    font-size: 1rem;
+    border: 1.5px solid var(--fl);
+  }
+
+  .chat.stub {
+    border-style: dashed;
+    opacity: 0.8;
+    cursor: default;
+  }
+
+  @media (min-width: 40rem) {
+    .fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .cf {
+      grid-template-columns: minmax(0, 1fr) clamp(21rem, 25vw, 22.25rem);
+    }
+  }
+</style>

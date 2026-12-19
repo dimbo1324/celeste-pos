@@ -1,0 +1,114 @@
+---
+/**
+ * Page not found. Night, a flat line, the coin resting on it: a flat line means no. Static hosts
+ * serve one 404 page for every address, so it speaks every enabled language; the visitor's own
+ * (from the address) is moved to the top.
+ */
+import Base from "../layouts/Base.astro";
+import { useI18n } from "../i18n";
+import { DEFAULT_LOCALE, ENABLED_LOCALES } from "../i18n/locales";
+import { pathFor } from "../i18n/routes";
+
+const i18n = useI18n(DEFAULT_LOCALE);
+const blocks = ENABLED_LOCALES.map((locale) => {
+  const { t } = useI18n(locale.code);
+  return { code: locale.code, prefix: locale.prefix, t: t.notFound, home: pathFor(locale, "home") };
+});
+---
+
+<Base i18n={i18n} page="notFound" top="night">
+  <section class="nf" data-anchor data-night id="nf">
+    <svg class="nf-line" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-10 20 L1450 20" vector-effect="non-scaling-stroke"></path>
+    </svg>
+    <span class="nf-coin" aria-hidden="true" translate="no">
+      {i18n.money(5)}
+    </span>
+    <h1 class="sr-only">404</h1>
+    <div class="wrap nf-list" data-nf-list>
+      {blocks.map((b) => (
+        <div class="nf-block" lang={b.code} data-nf={b.prefix}>
+          <h2>{b.t.title}</h2>
+          <p>{b.t.text}</p>
+          <a class="btn btn-sun" href={b.home}>
+            {b.t.home}
+          </a>
+        </div>
+      ))}
+    </div>
+  </section>
+  <script is:inline>
+    (() => {
+      // Put the language of the address first: /ru/... reads Russian on top.
+      const prefix = location.pathname.split("/")[1] || "";
+      const list = document.querySelector("[data-nf-list]");
+      const own = list && [...list.children].find((b) => b.dataset.nf === prefix && prefix);
+      if (own) {
+        list.prepend(own);
+        document.documentElement.lang = own.lang;
+      }
+    })();
+  </script>
+</Base>
+
+<style>
+  .nf {
+    position: relative;
+    min-height: 100svh;
+    padding: clamp(8rem, 26svh, 15rem) 0 clamp(4rem, 8vw, 7rem);
+    background: linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 52%, var(--night-3) 100%);
+    color: #ffffff;
+    overflow: clip;
+  }
+
+  .nf-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: clamp(6rem, 18svh, 10rem);
+    width: 100%;
+    height: 40px;
+  }
+
+  .nf-line path {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: clamp(7px, 0.62vw, 9px);
+    stroke-linecap: round;
+  }
+
+  .nf-coin {
+    position: absolute;
+    right: 22%;
+    top: calc(clamp(6rem, 18svh, 10rem) + 20px - 2 * clamp(2rem, 4vw, 3.5rem));
+    display: grid;
+    place-items: center;
+    width: calc(2 * clamp(2rem, 4vw, 3.5rem));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--sun);
+    color: var(--ink);
+    font-size: clamp(1.5rem, 3.2vw, 2.75rem);
+    font-weight: 640;
+    letter-spacing: -0.04em;
+  }
+
+  .nf-list {
+    display: grid;
+    gap: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .nf-block h2 {
+    font-size: var(--fs-h2);
+  }
+
+  .nf-block:not(:first-child) h2 {
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.75rem);
+  }
+
+  .nf-block p {
+    max-width: 34rem;
+    margin: 1rem 0 1.75rem;
+    font-size: var(--fs-lead);
+  }
+</style>

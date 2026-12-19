@@ -1,0 +1,617 @@
+---
+/**
+ * The latest video. The cover is alive: the terminal takes one payment after another; the coin is
+ * the button. YouTube (or, until the channel has a video, the film fragment) loads only after the
+ * press. The coin drops onto the line under the video and rolls along it: that line is the only
+ * progress bar. Our own file gets our own controls, drawn with the same line, dark over a bright
+ * picture and yellow over a dark one; YouTube keeps its own, and nothing ever lies on top of it.
+ * On wide screens a playing video follows into a corner.
+ */
+import { VIDEO } from "../../config/video";
+import Device from "../terminal/Device.astro";
+import Edge from "../ui/Edge.astro";
+import { longest, type I18n } from "../../i18n";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+const { t } = i18n;
+const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
+---
+
+<section class="video" id="video" data-anchor aria-labelledby="video-title">
+  <Edge color="var(--bg)" />
+  <div class="wrap video-grid">
+    <div class="video-copy">
+      <h2 id="video-title" class="video-title fit" style={`--longest: ${longest(t.video.title)}`}>
+        <span class="hl">
+          <span>{t.video.title}</span>
+        </span>
+      </h2>
+      <p data-lang-fade>
+        {text} <span class="follows">{t.video.follow}</span>
+      </p>
+      <a class="btn btn-chip yt" href={VIDEO.channelUrl} rel="noopener" target="_blank">
+        {t.video.open}
+        <svg class="fwd" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </a>
+    </div>
+
+    <div class="slot" data-video-slot>
+      <div
+        class="player"
+        data-player
+        data-mode={VIDEO.mode}
+        data-src={
+          VIDEO.mode === "youtube" ? `${VIDEO.embedUrl}&autoplay=1&rel=0&playsinline=1` : VIDEO.clip
+        }
+        data-title={t.video.title}
+      >
+        <div class="mini-bar">
+          <button class="mini-close" type="button" data-video-close aria-label={t.video.close}>
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        <div class="frame" data-frame>
+          <div class="live" data-live role="img" aria-label={t.video.cover}>
+            <svg class="live-sign" viewBox="-60 -42 120 78" aria-hidden="true">
+              <circle cx="-15" cy="-26" r="5"></circle>
+              <circle cx="15" cy="-26" r="5"></circle>
+              <path d="M-40 0 Q0 44 40 0"></path>
+            </svg>
+            <div class="live-device">
+              <Device i18n={i18n} mode="auto" state="paid" />
+            </div>
+          </div>
+          {VIDEO.mode === "clip" && (
+            <div class="ctl" data-ctl hidden>
+              <button type="button" data-ctl-play aria-label={t.video.pause}>
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <path
+                    class="when-paused"
+                    d="M11 7.500 Q17 10 25 16 Q17 22 11 24.500 Q9.500 16 11 7.500Z"
+                  />
+                  <path
+                    class="when-playing"
+                    d="M11.500 7 Q10 16 11.500 25 M20.500 7 Q22 16 20.500 25"
+                  />
+                </svg>
+              </button>
+              <span class="ctl-time" data-ctl-time translate="no" />
+              <button type="button" data-ctl-more aria-label={t.video.more} aria-expanded="false">
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <g class="dots">
+                    <circle cx="8" cy="16" r="2.600" />
+                    <circle cx="16" cy="18" r="2.600" />
+                    <circle cx="24" cy="16" r="2.600" />
+                  </g>
+                </svg>
+              </button>
+              <button type="button" data-ctl-full aria-label={t.video.full}>
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <path d="M6 13 Q5 8 7 7 Q8 5 13 6 M19 6 Q24 5 25 7 Q27 8 26 13 M26 19 Q27 24 25 25 Q24 27 19 26 M13 26 Q8 27 7 25 Q5 24 6 19" />
+                </svg>
+              </button>
+              <div class="ctl-menu glass" data-ctl-menu hidden>
+                <span>{t.video.speed}</span>
+                <div class="speeds">
+                  {[0.5, 1, 1.5, 2].map((v) => (
+                    <button type="button" data-speed={v} aria-pressed={v === 1 ? "true" : "false"}>
+                      {i18n.num(v)}×
+                    </button>
+                  ))}
+                </div>
+                <button class="again" type="button" data-ctl-loop aria-pressed="false">
+                  <i></i>
+                  {t.video.again}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+        <svg
+          class="track"
+          data-track
+          viewBox="0 0 680 40"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path class="rail" d="M6 14 L674 14" vector-effect="non-scaling-stroke" />
+          <path class="progress" data-progress d="M6 14 L7 14" vector-effect="non-scaling-stroke" />
+        </svg>
+        {VIDEO.mode === "clip" && (
+          <input
+            class="seek"
+            type="range"
+            min="0"
+            max="1000"
+            value="0"
+            data-seek
+            aria-label={t.video.seek}
+            hidden
+          />
+        )}
+        <button
+          class="coin-play"
+          type="button"
+          data-play
+          data-label-play={t.video.play}
+          data-label-pause={t.video.pause}
+          aria-label={t.video.play}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8.4 5.8 L18.4 12 L8.4 18.2Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .video {
+    position: relative;
+    padding: clamp(6rem, 12vw, 11rem) 0 clamp(6rem, 11vw, 10rem);
+    background: var(--soft);
+  }
+
+  .video-grid {
+    display: grid;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .video-title {
+    --fit: var(--fs-h2);
+  }
+
+  .video-copy p {
+    max-width: 29rem;
+    margin-top: 1.5rem;
+  }
+
+  /* On a phone the video stays in its place, so the promise to follow is not made there. */
+  .follows {
+    display: none;
+  }
+
+  .yt {
+    margin-top: 2.25rem;
+  }
+
+  .yt svg path,
+  .mini-close path {
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .slot {
+    position: relative;
+  }
+
+  .player {
+    --track-h: 2.5rem;
+    position: relative;
+    width: 100%;
+  }
+
+  .frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border-radius: clamp(1.25rem, 2vw, 1.75rem);
+    background: var(--night);
+    box-shadow: 0 26px 60px #0b103833;
+  }
+
+  .frame :global(video),
+  .frame :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: cover;
+  }
+
+  /* The living cover */
+  .live {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    contain: strict;
+    background:
+      radial-gradient(44% 60% at 70% 46%, #2f6bff73, transparent 72%),
+      radial-gradient(60% 80% at 20% 90%, #4347a666, transparent 70%),
+      linear-gradient(180deg, #070b2b, #141a55);
+  }
+
+  .live-device {
+    --d: 23.5cqw;
+    position: absolute;
+    right: 17cqw;
+    top: 50%;
+    transform: translateY(-52%) perspective(140cqw) rotateY(-13deg) rotateX(4deg) rotateZ(2deg);
+  }
+
+  .live-device :global(.device) {
+    filter: none;
+  }
+
+  .live-sign {
+    position: absolute;
+    left: 11cqw;
+    top: 19cqh;
+    width: 25cqw;
+    overflow: visible;
+    fill: var(--sun);
+    filter: drop-shadow(0 0 3cqw #ffc83d66);
+  }
+
+  .live-sign path {
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: 7;
+    stroke-linecap: round;
+    transition: d 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .live-sign circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.3s 0.2s cubic-bezier(0.34, 1.8, 0.64, 1);
+  }
+
+  @media (hover: none) {
+    .live-sign {
+      filter: none;
+    }
+
+    .frame {
+      box-shadow: none;
+    }
+  }
+
+  /* Flat while the terminal waits, a smile once it is there. */
+  .live:is([data-state="entry"], [data-state="look"], [data-state="smile"]) .live-sign path {
+    d: path("M-40 4 Q0 4 40 4");
+  }
+
+  .live:is([data-state="entry"], [data-state="look"], [data-state="smile"]) .live-sign circle {
+    transform: scale(0);
+  }
+
+  .player.playing .live {
+    display: none;
+  }
+
+  /* Our own controls: the same line as everywhere, yellow over a dark picture, ink over a bright. */
+  .ctl {
+    --ctl: var(--sun);
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem 0.875rem 0.625rem;
+    color: var(--ctl);
+    transition:
+      opacity 0.3s,
+      color 0.3s;
+  }
+
+  .ctl[hidden] {
+    display: none;
+  }
+
+  .ctl.bright {
+    --ctl: var(--ink);
+  }
+
+  .player.idle .ctl {
+    opacity: 0;
+  }
+
+  .ctl button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.34, 1.8, 0.64, 1);
+  }
+
+  .ctl > button:hover {
+    transform: rotate(-6deg) scale(1.14);
+  }
+
+  .ctl svg {
+    width: 2rem;
+    height: 2rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.3s;
+  }
+
+  .ctl .dots {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .ctl .when-paused,
+  .ctl.paused .when-playing {
+    display: none;
+  }
+
+  .ctl.paused .when-paused {
+    display: inline;
+  }
+
+  .ctl-time {
+    margin-right: auto;
+    font-size: 1rem;
+    font-weight: 560;
+    font-feature-settings: "tnum";
+  }
+
+  .ctl-menu {
+    --glass-tint: #0b1038;
+    --glass-alpha: 70%;
+    position: absolute;
+    right: 0.875rem;
+    bottom: 3.75rem;
+    display: grid;
+    gap: 0.375rem;
+    padding: 0.75rem 1rem 0.625rem;
+    border-radius: 1.125rem;
+    color: #ffffff;
+    font-size: 1rem;
+  }
+
+  .ctl-menu[hidden] {
+    display: none;
+  }
+
+  .speeds {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .ctl-menu .speeds button {
+    width: auto;
+    min-width: 2.75rem;
+    padding: 0 0.5rem;
+    border-radius: 0.75rem;
+    font: inherit;
+  }
+
+  .ctl-menu .speeds [aria-pressed="true"] {
+    background: var(--sun);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .ctl-menu .again {
+    display: flex;
+    justify-content: start;
+    gap: 0.625rem;
+    width: auto;
+    font: inherit;
+  }
+
+  .again i {
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid var(--sun);
+    border-radius: 50%;
+  }
+
+  .again[aria-pressed="true"] i {
+    background: radial-gradient(var(--sun) 46%, transparent 52%);
+  }
+
+  /* The line under the video takes the pointer and the keyboard. */
+  .seek {
+    position: absolute;
+    left: 0;
+    bottom: calc(var(--track-h) - 14px - 1.375rem);
+    z-index: 3;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .seek[hidden] {
+    display: none;
+  }
+
+  .seek:focus-visible ~ .coin-play {
+    outline: 3px solid var(--line);
+    outline-offset: 3px;
+  }
+
+  /* Full screen: the picture fills it, the line lies along its foot. */
+  .player:fullscreen {
+    --track-h: 2.5rem;
+    display: grid;
+    align-content: center;
+    background: #000000;
+  }
+
+  .player:fullscreen .frame {
+    width: 100%;
+    max-height: 100vh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .player:fullscreen .ctl {
+    position: fixed;
+    inset: auto 1.5rem 3.25rem;
+  }
+
+  .player:fullscreen .track {
+    position: fixed;
+    inset: auto 2rem 0.75rem;
+    width: calc(100% - 4rem);
+  }
+
+  .player:fullscreen .seek {
+    position: fixed;
+    left: 2rem;
+    bottom: 0.75rem;
+    width: calc(100% - 4rem);
+  }
+
+  .player:fullscreen .coin-play {
+    position: fixed;
+    left: calc(2rem + 6px - var(--size) / 2);
+    bottom: calc(0.75rem + var(--track-h) - 14px - var(--size) / 2);
+  }
+
+  .player.idle:fullscreen :is(.track, .coin-play) {
+    opacity: 0;
+  }
+
+  .track {
+    display: block;
+    width: 100%;
+    height: var(--track-h);
+    margin-top: 0.5rem;
+    overflow: visible;
+  }
+
+  .rail,
+  .progress {
+    fill: none;
+    stroke-width: 6px;
+    stroke-linecap: round;
+  }
+
+  .rail {
+    stroke: var(--pic);
+  }
+
+  .progress {
+    stroke: var(--sun);
+  }
+
+  /* The coin: the play button on the cover, then the handle on the track. */
+  .coin-play {
+    --size: clamp(3.5rem, 6.4vw, 5.75rem);
+    position: absolute;
+    left: clamp(1rem, 2vw, 1.875rem);
+    bottom: calc(var(--track-h) + 0.5rem + clamp(1rem, 2vw, 1.875rem));
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--sun);
+    cursor: pointer;
+    box-shadow: 0 10px 24px #0b103840;
+    transition: transform 0.25s var(--ease-out);
+  }
+
+  .coin-play:hover {
+    transform: scale(1.06);
+  }
+
+  .coin-play svg {
+    width: 48%;
+    height: 48%;
+  }
+
+  .coin-play path {
+    fill: var(--ink);
+    stroke: var(--ink);
+    stroke-width: 2.6;
+    stroke-linejoin: round;
+  }
+
+  /* Once playing, the coin rides on the track; it lies under the video, never on it. */
+  .player.playing .coin-play {
+    --size: 1.875rem;
+    left: calc(6px - var(--size) / 2);
+    bottom: calc(var(--track-h) - 14px - var(--size) / 2);
+    box-shadow: 0 4px 10px #0b103833;
+    transition: none;
+  }
+
+  .player.playing .coin-play svg {
+    opacity: 0;
+  }
+
+  .mini-bar {
+    display: none;
+  }
+
+  /* The small player in the corner, wide screens only. */
+  .player.mini {
+    position: fixed;
+    right: clamp(1rem, 2vw, 2rem);
+    bottom: clamp(2.75rem, 3.5vw, 3.25rem);
+    z-index: 30;
+    width: max(22.25rem, min(26rem, 28vw));
+  }
+
+  .player.mini .mini-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.5rem;
+  }
+
+  .mini-close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--night);
+    cursor: pointer;
+    box-shadow: 0 8px 20px #0b103840;
+  }
+
+  .player.mini .frame {
+    box-shadow: 0 20px 50px #0b103859;
+  }
+
+  @media (min-width: 64rem) {
+    .follows {
+      display: inline;
+    }
+
+    .video-grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+
+    .video-title {
+      --fit-width: calc((var(--inner) - clamp(3rem, 6vw, 6rem)) * 0.85 / 2);
+    }
+  }
+</style>

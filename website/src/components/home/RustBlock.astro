@@ -1,0 +1,1216 @@
+---
+/**
+ * Rust: its own rust-orange colours, a code window seen at an angle, a part of the site behind it
+ * at the same angle. The block pins to the screen and the scroll drives a camera: close over the
+ * first lines while the code types, then back until the window and the site are seen. Bars like
+ * in cinema. It is a forge: sparks fly up from the hot seam in the floor behind the window, more of
+ * them the faster the page goes; the title comes out of the fire and cools. In the free corner on the
+ * left the Rust logo rolls in like a wheel and stops over the figures, which are drawn one by one
+ * like a blade, each with a small crab of its own; Ferris, the crab of Rust, walks in at the lower
+ * right. Before the block ends the figures melt and run down into the furnace (src/scripts/melt.ts).
+ * The scroll drives all of it, both ways.
+ * The wheel is never captured: the block simply scrolls past.
+ * Without JavaScript or with reduced motion it is the finished frame.
+ */
+import markColor from "../../assets/brand/celeste-mark-color-on-dark.svg";
+import { RUST_LINES, RUST_TESTS } from "../../data/facts";
+import { escapeHtml, longest, type I18n } from "../../i18n";
+import { NAV_PAGES } from "../../i18n/routes";
+import CrabPin from "../rust/CrabPin.astro";
+import Ferris from "../rust/Ferris.astro";
+import RustGear from "../rust/RustGear.astro";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+const { t, locale } = i18n;
+const c = t.rust.comments;
+
+const CODE = [
+  `//! ${c.about}`,
+  `//! ${c.sample}`,
+  ``,
+  `/// ${c.fast}`,
+  `/// ${c.safe}`,
+  `/// ${c.modern}`,
+  `pub enum Answer {`,
+  `    Paid(Receipt),`,
+  `    NotCharged(Reason),`,
+  `}`,
+  ``,
+  `impl Counter {`,
+  `    /// ${c.compiler}`,
+  `    pub async fn pay(&self, face: Face, price: Money) -> Answer {`,
+  `        let Some(smile) = face.smile() else {`,
+  `            return Answer::NotCharged(Reason::NoSmile);`,
+  `        };`,
+  ``,
+  `        match self.bank.charge(smile.owner(), price).await {`,
+  `            Ok(receipt) => Answer::Paid(receipt),`,
+  `            Err(reason) => Answer::NotCharged(reason),`,
+  `        }`,
+  `    }`,
+  `}`,
+];
+
+const KEYWORDS = new Set([
+  "pub",
+  "enum",
+  "impl",
+  "async",
+  "fn",
+  "let",
+  "else",
+  "return",
+  "match",
+  "self",
+  "await",
+]);
+
+/** Highlighting in the spirit of the mockup: keywords, types, calls, punctuation, comments. */
+function highlight(line: string): string {
+  const comment = line.match(/^(\s*\/\/[!/]?)( ?)(.*)$/);
+  if (comment) {
+    const [, slashes = "", space = "", rest = ""] = comment;
+    const body = escapeHtml(rest).replace(
+      /\*\*(.+?)\*\*/g,
+      '</span><b class="rk">$1</b><span class="rc">',
+    );
+    return `<span class="rc">${escapeHtml(slashes + space)}${body}</span>`;
+  }
+  return line.replace(/[A-Za-z_]+|\s+|[^A-Za-z_\s]+/g, (m, i: number) => {
+    if (/^\s/.test(m)) return m;
+    if (KEYWORDS.has(m)) return `<b class="rk">${m}</b>`;
+    if (/^[A-Z]/.test(m)) return `<span class="rt">${m}</span>`;
+    if (/^[a-z_]/.test(m)) return line[i + m.length] === "(" ? `<span class="rf">${m}</span>` : m;
+    return `<span class="rp">${escapeHtml(m)}</span>`;
+  });
+}
+
+const lines = CODE.map((line) => ({
+  html: highlight(line) || "&nbsp;",
+  length: line.trim().length,
+}));
+const facts = t.rust.facts.map((fact) =>
+  i18n.fill(fact, { lines: RUST_LINES.value, tests: RUST_TESTS.value }),
+);
+---
+
+<section class="rust" id="rust" data-rust data-anchor data-night aria-labelledby="rust-title">
+  <svg class="rust-edge" viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 -2 L1440 -2 L1440 0 Q720 140 0 0Z"></path>
+  </svg>
+  <div class="rust-pin">
+    <div class="rust-scene" data-rust-scene aria-hidden="true">
+      <div class="furnace"></div>
+      <canvas class="sparks" data-sparks></canvas>
+      <div class="world" data-world>
+        <div class="far" data-far>
+          <div class="far-in" inert>
+            <div class="far-sky"></div>
+            <div class="far-glow"></div>
+            <svg class="far-scene" viewBox="0 0 1440 810">
+              <path d="M0 600 Q720 836 1440 600 L1440 812 L0 812Z" fill="#fff"></path>
+              <path
+                d="M0 600 Q720 836 1440 600"
+                fill="none"
+                stroke="#2E8BFF"
+                stroke-width="9"
+                stroke-linecap="round"
+              ></path>
+              <circle cx="720" cy="656" r="58" fill="#FFC83D"></circle>
+              <path
+                d="M699 657 L715 673 L743 640"
+                fill="none"
+                stroke="#12123F"
+                stroke-width="8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            <div class="far-head">
+              <span class="far-brand">
+                <img src={markColor.src} width="36" height="36" alt="" />
+                Celeste
+              </span>
+              <span class="far-nav">
+                {NAV_PAGES.map((key) => (
+                  <span>{t.nav[key]}</span>
+                ))}
+              </span>
+              <span class="far-right">
+                <span>{locale.short}</span>
+                <span class="far-toggle"></span>
+                <span class="far-cta">{t.cta}</span>
+              </span>
+            </div>
+            <p class="far-title" style={`font-size: ${Math.round(116 * locale.heroScale)}px`}>
+              {t.hero.title.map((l) => (
+                <span>{l}</span>
+              ))}
+            </p>
+            <p class="far-sub">{t.hero.sub}</p>
+            <p class="far-paid">{t.hero.paid}</p>
+          </div>
+        </div>
+
+        <div class="win" data-win>
+          <div class="win-bar">
+            <i></i>
+            <i></i>
+            <i></i>
+            <RustGear uid="tab" class="tab-gear" />
+            <span>smile.rs</span>
+          </div>
+          <div class="win-code" data-code>
+            {lines.map((l, i) => (
+              <div class="cl" data-len={l.length}>
+                <em>{i + 1}</em>
+                <span class="ct" set:html={l.html} />
+              </div>
+            ))}
+            <i class="caret" data-caret></i>
+          </div>
+          <div class="win-term" data-term>
+            <div>
+              <b class="rk">$</b> cargo run --release
+            </div>
+            <div>
+              <span class="rc">Running</span> smile
+            </div>
+            <div>
+              <b class="rk">{t.rust.output.paid}</b> <span class="rc">{t.rust.output.bye}</span>
+            </div>
+          </div>
+          <div class="sweep"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shade" data-shade aria-hidden="true"></div>
+    <canvas class="sparks front" data-sparks-front aria-hidden="true"></canvas>
+
+    <div class="bars" data-bars aria-hidden="true">
+      <i></i>
+      <i></i>
+    </div>
+
+    <div class="hud wrap">
+      <div class="hud-in">
+        <div class="hud-gear" data-hud-gear aria-hidden="true">
+          <RustGear uid="hud" />
+        </div>
+        <ul class="hud-facts">
+          {facts.map((fact, i) => (
+            <li data-fact style={`--i: ${i}`}>
+              <span class="pin-crab">
+                <CrabPin uid={`fact-${i}`} />
+              </span>
+              <span class="metal" data-metal>
+                {fact}
+              </span>
+              <span class="star" aria-hidden="true" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <canvas class="melt" data-melt aria-hidden="true"></canvas>
+
+    <div class="rust-copy wrap" data-rust-copy>
+      <div class="floor-crab" data-crab aria-hidden="true">
+        <Ferris />
+      </div>
+      <h2 id="rust-title" class="rust-title fit" style={`--longest: ${longest(t.rust.title)}`}>
+        <span class="hl">
+          <span>{t.rust.title}</span>
+        </span>
+      </h2>
+      <p class="rust-text" data-lang-fade>
+        {t.rust.lead}
+      </p>
+    </div>
+    <p class="sr-only">{t.rust.figure}</p>
+  </div>
+</section>
+
+<style>
+  .rust {
+    --bar-h: clamp(28px, 7.2vh, 64px);
+    position: relative;
+    height: 100svh;
+    min-height: 34rem;
+    background: var(--rust-soot);
+    color: var(--rust-ash);
+  }
+
+  /* With motion, the block is tall and its frame stays pinned while the scroll plays it. */
+  :global(html.js.motion) .rust {
+    height: 420svh;
+  }
+
+  .rust-edge {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 6;
+    width: 100%;
+    height: clamp(32px, 5vw, 72px);
+    fill: var(--band2);
+    pointer-events: none;
+  }
+
+  .rust-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 34rem;
+    overflow: hidden;
+    background: var(--rust-bg);
+  }
+
+  .rust-scene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: radial-gradient(
+      1200px 820px at 70% 16%,
+      var(--rust-heat) 0%,
+      var(--rust-rust) 34%,
+      #3a1206 68%,
+      var(--rust-soot) 100%
+    );
+  }
+
+  /* The scene is drawn in a 1440 × 900 frame and scaled to cover the screen. */
+  .world {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1440px;
+    height: 900px;
+    transform: translate(-50%, -50%) scale(var(--k, 1));
+    perspective: 1900px;
+    perspective-origin: 60% 34%;
+  }
+
+  .far {
+    position: absolute;
+    left: -252px;
+    top: -176px;
+    width: 1440px;
+    height: 810px;
+    overflow: hidden;
+    border-radius: 34px;
+    background: #ffffff;
+    box-shadow: 0 60px 140px #000000a0;
+    filter: blur(3px);
+    transform: rotateX(26deg) rotateY(-24deg) rotateZ(7deg) translateZ(-560px);
+    will-change: transform, opacity;
+  }
+
+  .far::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, #e8632a, #a33a12 60%, #5e1d08);
+    mix-blend-mode: multiply;
+  }
+
+  .far-in {
+    position: absolute;
+    inset: 0;
+    color: #12123f;
+    filter: grayscale(1) contrast(1.2) brightness(1.04);
+  }
+
+  .far-sky {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #78c1ff 0%, #bde2ff 52%, #f3faff 100%);
+  }
+
+  .far-glow {
+    position: absolute;
+    left: 290px;
+    top: 226px;
+    width: 860px;
+    height: 860px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #ffe7a3f2, #ffe7a361 35%, #ffe7a300);
+  }
+
+  .far-scene {
+    position: absolute;
+    inset: 0;
+    width: 1440px;
+    height: 810px;
+  }
+
+  .far-head {
+    position: absolute;
+    left: 80px;
+    right: 80px;
+    top: 20px;
+    display: flex;
+    align-items: center;
+    height: 46px;
+    font-size: 17px;
+    font-weight: 450;
+  }
+
+  .far-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 24px;
+    font-weight: 620;
+    letter-spacing: -0.03em;
+  }
+
+  .far-nav {
+    position: absolute;
+    left: 50%;
+    display: flex;
+    gap: 40px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .far-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-left: auto;
+    font-size: 16px;
+    font-weight: 560;
+  }
+
+  .far-toggle {
+    width: 60px;
+    height: 32px;
+    border: 1.5px solid #12123f40;
+    border-radius: 16px;
+  }
+
+  .far-cta {
+    padding: 12px 22px;
+    border-radius: 23px;
+    background: #12123f;
+    color: #ffffff;
+    font-weight: 520;
+  }
+
+  .far-title {
+    position: absolute;
+    left: 80px;
+    top: 150px;
+    font-weight: 620;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .far-title span {
+    display: block;
+  }
+
+  .far-sub {
+    position: absolute;
+    left: 80px;
+    top: 410px;
+    width: 560px;
+    font-size: 21px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .far-paid {
+    position: absolute;
+    left: 420px;
+    width: 600px;
+    top: 752px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 520;
+  }
+
+  .win {
+    position: absolute;
+    left: 560px;
+    top: -10px;
+    width: 1060px;
+    overflow: hidden;
+    border: 3px solid;
+    border-color: #f2935c #a3522b #6b3018 #c66f3f;
+    border-radius: 16px;
+    background: linear-gradient(150deg, #4a1a0a, #230d06 62%, #1a0905);
+    box-shadow:
+      0 70px 160px #000000c0,
+      0 0 140px #f74c0030;
+    font-family: var(--font-mono);
+    transform: rotateX(26deg) rotateY(-24deg) rotateZ(7deg);
+    transform-origin: 50% 50%;
+    will-change: transform;
+  }
+
+  /* Bolts in the corners of the plate. */
+  .win::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle, #f0a274 0 3px, #6b3018 3.5px 6px, transparent 6.5px) right 12px top
+        14px / 14px 14px no-repeat,
+      radial-gradient(circle, #f0a274 0 3px, #6b3018 3.5px 6px, transparent 6.5px) right 12px bottom
+        12px / 14px 14px no-repeat,
+      radial-gradient(circle, #f0a274 0 3px, #6b3018 3.5px 6px, transparent 6.5px) left 12px bottom
+        12px / 14px 14px no-repeat;
+    pointer-events: none;
+  }
+
+  .win-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 54px;
+    padding: 0 22px;
+    border-bottom: 1px solid #f7753f33;
+    color: var(--rust-copper);
+    font-size: 16px;
+  }
+
+  .win-bar i {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #b7410e;
+  }
+
+  .win-bar i:nth-child(2) {
+    background: var(--rust-copper);
+  }
+
+  .win-bar i:nth-child(3) {
+    background: #f74c00;
+  }
+
+  .win-bar span {
+    margin-left: 14px;
+  }
+
+  .win-code {
+    position: relative;
+    padding: 20px 0 14px;
+  }
+
+  .cl {
+    position: relative;
+    height: 31px;
+    padding-left: 76px;
+    color: #ffe9d9;
+    font-size: 20px;
+    line-height: 31px;
+    white-space: nowrap;
+  }
+
+  .cl em {
+    position: absolute;
+    left: 0;
+    width: 52px;
+    color: #8a4b2c;
+    font-size: 16px;
+    font-style: normal;
+    text-align: right;
+  }
+
+  .ct {
+    display: inline-block;
+    white-space: pre;
+  }
+
+  .win :global(.rk) {
+    color: var(--rust-spark);
+    font-weight: 600;
+  }
+
+  .win :global(.rt) {
+    color: #ffc79a;
+  }
+
+  .win :global(.rf) {
+    color: #ffe3a8;
+  }
+
+  .win :global(.rp) {
+    color: #d9966b;
+  }
+
+  .win :global(.rc) {
+    color: #e8ae88;
+  }
+
+  .caret {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 11px;
+    height: 23px;
+    background: var(--rust-spark);
+    opacity: 0;
+  }
+
+  .caret.blink {
+    animation: blink 0.9s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .win-term {
+    padding: 16px 28px 22px;
+    border-top: 1px solid #f7753f33;
+    color: #ffe9d9;
+    font-size: 19px;
+    line-height: 30px;
+  }
+
+  .win-term div {
+    white-space: pre;
+  }
+
+  .sweep {
+    position: absolute;
+    inset: -20%;
+    background: linear-gradient(105deg, transparent 42%, #ffb27a26 50%, transparent 58%);
+    transform: translateX(-70%);
+    pointer-events: none;
+  }
+
+  :global(html.motion) .rust.playing .sweep {
+    animation: sweep 4.4s 1.2s linear infinite;
+  }
+
+  @keyframes sweep {
+    0% {
+      transform: translateX(-70%);
+    }
+    59%,
+    100% {
+      transform: translateX(70%);
+    }
+  }
+
+  /* Once the words are here, what is behind them steps back. */
+  .rust.titled .shade {
+    opacity: 1 !important;
+    transition: opacity 0.35s;
+  }
+
+  .shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(0deg, var(--rust-soot) 12%, #170b06f2 24%, #170b0600 46%),
+      linear-gradient(90deg, #170b06c8 0%, #170b0600 44%);
+    pointer-events: none;
+  }
+
+  /* The mouth of the furnace: its light comes from below, behind everything. */
+  .furnace {
+    position: absolute;
+    inset: 40% 0 0;
+    background: radial-gradient(70% 90% at 62% 104%, #ff8a3d9e, #d2521a59 38%, #d2521a00 72%);
+  }
+
+  :global(html.motion) .rust.playing .furnace {
+    animation: breathe 3.2s ease-in-out infinite alternate;
+  }
+
+  /* The sparks of the furnace fly behind the window; only those of the title fly in front. */
+  .sparks {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: calc(100% - var(--bar-h));
+    pointer-events: none;
+  }
+
+  .sparks.front {
+    z-index: 3;
+  }
+
+  /* Molten figures, behind the title: the script gives the place, from the figures to the floor. */
+  .melt {
+    position: absolute;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  /* The seam of the furnace: a hot line along the floor, breathing. */
+  .rust-pin::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 var(--bar-h);
+    z-index: 3;
+    height: 3px;
+    background: linear-gradient(90deg, #ff7a3d00, #ff7a3d 30%, #ffd27a 62%, #ff7a3d 86%, #ff7a3d00);
+    box-shadow: 0 -6px 34px 4px #ff6a2a66;
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
+  :global(html.motion) .rust.playing .rust-pin::after {
+    animation: breathe 3.2s ease-in-out infinite alternate;
+  }
+
+  @keyframes breathe {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 0.9;
+    }
+  }
+
+  /* Cinema bars */
+  .bars i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    height: var(--bar-h);
+    background: #080301;
+    transform: translateY(-100%);
+    will-change: transform;
+  }
+
+  .bars i:last-child {
+    top: auto;
+    bottom: 0;
+    transform: translateY(100%);
+  }
+
+  .bars i:first-child {
+    top: 0;
+  }
+
+  .rust-copy {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--bar-h) + clamp(1.5rem, 6vh, 4.5rem));
+    z-index: 4;
+  }
+
+  .rust-title {
+    --fit: clamp(3.25rem, 2.7rem + 5.9vw, 10rem);
+    max-width: 5.6em;
+    line-height: 0.98;
+    color: var(--rust-ash);
+  }
+
+  .win-bar :global(.tab-gear) {
+    width: 24px;
+    height: 24px;
+    margin: 0 -6px 0 10px;
+    color: #f7853f;
+  }
+
+  /* The free corner on the left: the logo, centred over the figures under it. */
+  .hud {
+    --mark: clamp(4.75rem, 17vh, 11rem);
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--bar-h) + clamp(1rem, 2.6vh, 2.25rem));
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  /* Keeps the figures readable where the slab of the site comes close. */
+  .hud::before {
+    content: "";
+    position: absolute;
+    left: -50vw;
+    top: -6rem;
+    z-index: -1;
+    width: calc(50vw + var(--mark) * 1.4 + 22rem);
+    height: calc(var(--mark) * 1.5 + 14rem);
+    background: radial-gradient(closest-side at 62% 50%, #170b06e0, #170b0699 55%, #170b0600);
+  }
+
+  .hud-in {
+    display: grid;
+    width: max-content;
+  }
+
+  .hud-gear {
+    justify-self: center;
+    width: var(--mark);
+    height: var(--mark);
+    color: var(--rust-spark);
+    filter: drop-shadow(0 0 18px #ff7a3d59);
+  }
+
+  .hud-gear :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hud-facts {
+    display: grid;
+    gap: 0.3em;
+    margin: clamp(0.875rem, 2.4vh, 1.625rem) 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--rust-ash);
+    font-size: clamp(0.9375rem, 2.15vh, 1.375rem);
+    font-weight: 480;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .hud-facts li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    width: max-content;
+    white-space: nowrap;
+  }
+
+  .pin-crab {
+    flex: none;
+    width: 1.5em;
+    margin-block: -0.2em;
+    transform: translateX(var(--crab, 0));
+  }
+
+  /*
+   * Polished steel: white, with the fire of the forge in its lower half. Over it a glint, white
+   * between two orange edges, that runs along the line like light along a drawn blade.
+   */
+  .metal {
+    --glint: 105%;
+    padding: 0.06em 0;
+    background:
+      linear-gradient(
+          106deg,
+          #ff7a2d00 41%,
+          #ff7a2d 46%,
+          #ffe2b0 48.6%,
+          #ffffff 50%,
+          #ffd08a 51.2%,
+          #ff6a1a 54%,
+          #ff6a1a00 60%
+        )
+        var(--glint) 0 / 300% 100% no-repeat,
+      linear-gradient(
+        180deg,
+        #ffffff 18%,
+        #ffeede 44%,
+        #f3b48b 57%,
+        #ffe9d8 68%,
+        #ffffff 78%,
+        #ffc9a3 96%
+      );
+    background-clip: text;
+    color: transparent;
+  }
+
+  @media (forced-colors: active) {
+    .metal {
+      background: none;
+      color: inherit;
+    }
+  }
+
+  /* The flash at the tip of the blade. */
+  .star {
+    position: absolute;
+    right: -0.75em;
+    top: -0.35em;
+    width: 1.5em;
+    height: 1.5em;
+    background: radial-gradient(circle, #ffffff 12%, #ffe2a8 34%, #ff9a3d 78%);
+    clip-path: polygon(
+      50% 0,
+      55% 42%,
+      70% 30%,
+      58% 45%,
+      100% 50%,
+      58% 55%,
+      70% 70%,
+      55% 58%,
+      50% 100%,
+      45% 58%,
+      30% 70%,
+      42% 55%,
+      0 50%,
+      42% 45%,
+      30% 30%,
+      45% 42%
+    );
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :global(html.motion) .drawn .metal {
+    animation: glint 7.5s calc(var(--i) * 0.5s + 2.6s) ease-in-out infinite both;
+  }
+
+  :global(html.motion) .drawn .star {
+    animation:
+      flash 0.75s linear both,
+      flash-again 7.5s calc(var(--i) * 0.5s + 2.6s) linear infinite;
+  }
+
+  :global(html.motion) .molten :is(.metal, .star) {
+    animation: none;
+  }
+
+  @keyframes glint {
+    0% {
+      background-position:
+        88% 0,
+        0 0;
+    }
+    16%,
+    100% {
+      background-position:
+        12% 0,
+        0 0;
+    }
+  }
+
+  @keyframes flash {
+    0%,
+    100% {
+      opacity: 0;
+      transform: scale(0.1) rotate(0deg);
+    }
+    35% {
+      opacity: 1;
+      transform: scale(1.15) rotate(40deg);
+    }
+    99% {
+      opacity: 0;
+      transform: scale(0.1) rotate(95deg);
+    }
+  }
+
+  @keyframes flash-again {
+    0%,
+    11% {
+      opacity: 0;
+      transform: scale(0.1) rotate(0deg);
+    }
+    14% {
+      opacity: 1;
+      transform: scale(0.95) rotate(40deg);
+    }
+    19%,
+    100% {
+      opacity: 0;
+      transform: scale(0.1) rotate(95deg);
+    }
+  }
+
+  /* Too hot: the letters hand over to the liquid metal, and the crabs run for it. */
+  :global(html.motion) .hud-facts .metal {
+    transition: opacity 0.16s;
+  }
+
+  .molten .metal {
+    opacity: 0;
+  }
+
+  .pin-crab > :global(svg) {
+    transition: transform 0.7s cubic-bezier(0.3, 0, 0.3, 1);
+  }
+
+  .molten .pin-crab > :global(svg) {
+    transform: translateX(var(--away, -60vw));
+    transition: transform 1.1s cubic-bezier(0.6, -0.25, 0.9, 0.6);
+  }
+
+  :global(html.motion) .molten .pin-crab {
+    animation: scuttle 0.16s linear infinite alternate;
+  }
+
+  @keyframes scuttle {
+    from {
+      rotate: -7deg;
+      translate: 0 0;
+    }
+    to {
+      rotate: 7deg;
+      translate: 0 -2px;
+    }
+  }
+
+  :global(html.js.motion) .drawn:not(.molten) .pin-crab :global(.pincer.left) {
+    animation: claw-wave 5.2s calc(var(--i) * 0.7s) ease-in-out infinite;
+  }
+
+  /*
+   * Right to left: the scene is not mirrored (code reads left to right), so the logo, the figures
+   * and the title keep to its free side on the left; only their words run right to left.
+   */
+  :global([dir="rtl"]) :is(.hud, .rust-copy, .rust-scene) {
+    direction: ltr;
+  }
+
+  :global([dir="rtl"]) :is(.hud-facts li, .rust-title, .rust-text) {
+    direction: rtl;
+  }
+
+  /* Ferris stands at the lower right, level with the end of the words, a little paler. */
+  .floor-crab {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: clamp(5.5rem, 14vh, 10rem);
+    opacity: 0.88;
+    filter: saturate(0.78) drop-shadow(0 8px 12px #00000080);
+    pointer-events: none;
+  }
+
+  .rust-text {
+    max-width: 36rem;
+    margin-top: clamp(1rem, 3vh, 2rem);
+    color: var(--rust-text);
+    font-size: var(--fs-lead);
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  :global(html.js.motion) .rust.arrived .floor-crab :global(.claw-left) {
+    animation: claw-wave 4.6s 0.4s ease-in-out infinite;
+  }
+
+  :global(html.js.motion) .rust.arrived .floor-crab :global(.claw-right) {
+    animation: snap 4.6s 0.4s ease-in-out infinite;
+  }
+
+  :global(html.js.motion) .rust.arrived .floor-crab :global(.eye) {
+    animation: blink-eye 3.9s 1.4s infinite;
+  }
+
+  @keyframes claw-wave {
+    0%,
+    36%,
+    100% {
+      transform: rotate(0deg);
+    }
+    6%,
+    18%,
+    30% {
+      transform: rotate(16deg);
+    }
+    12%,
+    24% {
+      transform: rotate(-9deg);
+    }
+  }
+
+  @keyframes snap {
+    0%,
+    50%,
+    70%,
+    100% {
+      transform: rotate(0deg);
+    }
+    56%,
+    64% {
+      transform: rotate(-10deg);
+    }
+    60% {
+      transform: rotate(4deg);
+    }
+  }
+
+  @keyframes blink-eye {
+    0%,
+    94%,
+    100% {
+      transform: scaleY(1);
+    }
+    97% {
+      transform: scaleY(0.1);
+    }
+  }
+
+  /* The title comes out of the fire: white-hot, then it cools. In place at once without motion. */
+  :global(html.js.motion) .rust .rust-title > .hl > span,
+  :global(html.js.motion) .rust .rust-text {
+    opacity: 0;
+    transform: translateY(40%);
+    transition:
+      opacity 0.45s var(--ease-out),
+      transform 0.45s var(--ease-out);
+  }
+
+  :global(html.js.motion) .rust .rust-text {
+    transform: translateY(1.5rem);
+  }
+
+  :global(html.js.motion) .rust.titled .rust-title > .hl > span,
+  :global(html.js.motion) .rust.titled .rust-text {
+    opacity: 1;
+    transform: none;
+  }
+
+  :global(html.js.motion) .rust.titled .rust-title > .hl > span {
+    animation: cool 2.4s var(--ease-out) both;
+  }
+
+  /* The glow reaches out of the line; only the language change needs the line to clip. */
+  :global(html:not(.lang-in)) .rust-title > .hl {
+    overflow: visible;
+  }
+
+  @keyframes cool {
+    0% {
+      color: #fffdf0;
+      text-shadow:
+        0 0 0.1em #ffe9a8,
+        0 0 0.35em #ff9a3d,
+        0 0 0.8em #ff5a1a;
+    }
+    35% {
+      color: #ffc46b;
+      text-shadow:
+        0 0 0.06em #ffb45a80,
+        0 0 0.3em #ff7a2dcc,
+        0 0 0.7em #ff4a1280;
+    }
+    100% {
+      color: var(--rust-ash);
+      text-shadow:
+        0 0 0.06em #ffb45a00,
+        0 0 0.3em #ff7a2d00,
+        0 0 0.7em #ff4a1200;
+    }
+  }
+
+  /* A touch screen: the same forge with less to repaint on every frame. */
+  @media (hover: none) {
+    .sparks {
+      top: auto;
+      bottom: var(--bar-h);
+      height: 46%;
+    }
+
+    .sparks.front,
+    .sweep {
+      display: none;
+    }
+
+    :global(html.motion) .rust.playing .furnace,
+    :global(html.motion) .rust.playing .rust-pin::after {
+      animation: none;
+    }
+
+    .rust-pin::after {
+      box-shadow: none;
+    }
+
+    .win {
+      box-shadow: none;
+    }
+
+    .hud-gear {
+      filter: none;
+    }
+
+    .floor-crab {
+      filter: saturate(0.78);
+    }
+
+    :global(html.js.motion) .rust.titled .rust-title > .hl > span {
+      animation-name: cool-plain;
+    }
+  }
+
+  @keyframes cool-plain {
+    0% {
+      color: #fffdf0;
+    }
+    35% {
+      color: #ffc46b;
+    }
+    100% {
+      color: var(--rust-ash);
+    }
+  }
+
+  /* Phones and tall screens: only the window, larger, without the site behind it. */
+  @media (max-aspect-ratio: 4/5) {
+    .world {
+      width: 390px;
+      height: 844px;
+      perspective: 1100px;
+    }
+
+    .far {
+      display: none;
+    }
+
+    .hud {
+      --mark: clamp(3.5rem, 9vh, 4.75rem);
+      top: calc(var(--bar-h) + 0.625rem);
+    }
+
+    .hud::before {
+      left: -2rem;
+      top: -4rem;
+      width: 120vw;
+      height: calc(var(--mark) + 12rem);
+      background: linear-gradient(#170b06d9 45%, #170b0600);
+    }
+
+    .hud-facts {
+      margin: 0.5rem 0 0;
+      font-size: clamp(0.875rem, 3.7vw, 1.0625rem);
+      line-height: 1.22;
+    }
+
+    .hud-facts li {
+      gap: 0.4em;
+    }
+
+    .win {
+      /* Only as wide as the screen can ever show: a third of the pixels to draw. */
+      width: 660px;
+      left: 30px;
+      /* Below the logo and the three figures stacked over each other. */
+      top: 250px;
+      transform-origin: 0 0;
+      transform: rotateX(24deg) rotateY(-26deg) rotateZ(7deg) scale(0.78);
+    }
+
+    .shade {
+      background: linear-gradient(0deg, var(--rust-soot) 30%, #170b06e6 44%, #170b0600 66%);
+    }
+
+    .rust {
+      --bar-h: clamp(20px, 4vh, 40px);
+    }
+
+    .floor-crab {
+      bottom: 100%;
+      width: clamp(4rem, 19vw, 5.5rem);
+      margin-bottom: 0.5rem;
+    }
+  }
+</style>

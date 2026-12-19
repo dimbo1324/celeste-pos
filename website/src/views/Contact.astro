@@ -1,0 +1,37 @@
+---
+/** The contact page: the same form as the sheet, on a page of its own, so it can be linked. */
+import Closing from "../components/chrome/Closing.astro";
+import ContactForm from "../components/form/ContactForm.astro";
+import Base from "../layouts/Base.astro";
+import type { I18n } from "../i18n";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+---
+
+<Base i18n={i18n} page="contact" top="plain" image="/og/contact.jpg">
+  <section class="contact" id="say-hello" data-anchor>
+    <div class="wrap">
+      <div class="frame">
+        <ContactForm i18n={i18n} prefix="page" level={1} />
+      </div>
+    </div>
+  </section>
+  <Closing i18n={i18n} next="home" above="var(--bg)" slot="after" />
+</Base>
+
+<style>
+  .contact {
+    padding: clamp(6rem, 14svh, 9rem) 0 clamp(5rem, 9vw, 8rem);
+    background: var(--bg);
+  }
+
+  .frame {
+    overflow: hidden;
+    border: 1px solid var(--hair);
+    border-radius: clamp(1.5rem, 3vw, 2.5rem);
+  }
+</style>

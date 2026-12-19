@@ -1,0 +1,34 @@
+---
+/**
+ * The curved top edge of a section: the colour of the section above bends down into this one,
+ * the same smile as everywhere else. Put it first inside a `position: relative` section.
+ */
+interface Props {
+  /** The colour of the section above. */
+  color: string;
+}
+
+const { color } = Astro.props;
+---
+
+<svg
+  class="edge"
+  viewBox="0 0 1440 72"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  style={`fill: ${color}`}
+>
+  <path d="M0 -2 L1440 -2 L1440 0 Q720 140 0 0Z"></path>
+</svg>
+
+<style>
+  .edge {
+    position: absolute;
+    left: 0;
+    top: -1px;
+    z-index: 1;
+    width: 100%;
+    height: clamp(28px, 4.9vw, 72px);
+    pointer-events: none;
+  }
+</style>

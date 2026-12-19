@@ -1,0 +1,146 @@
+---
+/**
+ * The scroll, told with the site's own line: a bright horizon along the bottom of the window. Where
+ * the page is, the line bends into a smile with two dots above it, as plain as the curve in the
+ * menu; the faster the page goes, the deeper it bends, and at the end of the page it smiles wide.
+ * It replaces the browser's scrollbar, so with a mouse the smile can be dragged and the line
+ * clicked. In the Rust block the Rust gear rolls along instead. Keyboard, wheel and touch scroll
+ * as always; without JavaScript the browser keeps its scrollbar.
+ */
+import RustGear from "../rust/RustGear.astro";
+---
+
+<div class="sline" data-sline aria-hidden="true" hidden>
+  <svg class="sline-svg">
+    <defs>
+      <linearGradient id="sline-ink" data-sline-ink gradientUnits="userSpaceOnUse" x1="0" x2="1440">
+        <stop offset="0" stop-color="#2e8bff"></stop>
+        <stop offset="0.38" stop-color="#8a6bff"></stop>
+        <stop offset="0.7" stop-color="#ff6b5e"></stop>
+        <stop offset="1" stop-color="#ffc83d"></stop>
+      </linearGradient>
+    </defs>
+    <path class="sline-rail" data-sline-rail></path>
+    <path class="sline-halo" data-sline-done></path>
+    <path class="sline-done" data-sline-done></path>
+    <circle class="sline-dot" data-sline-dot r="3"></circle>
+    <circle class="sline-dot" data-sline-dot r="3"></circle>
+  </svg>
+  <div class="sline-strip" data-sline-strip></div>
+  <div class="sline-grip" data-sline-grip>
+    <div class="sline-gear" data-sline-gear>
+      <RustGear uid="sline" />
+    </div>
+  </div>
+</div>
+
+<style>
+  .sline {
+    position: fixed;
+    inset: auto 0 env(safe-area-inset-bottom, 0);
+    z-index: 35;
+    height: 3.25rem;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .sline-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sline-rail {
+    stroke: #8e98dc73;
+    stroke-width: 3px;
+  }
+
+  .sline-done {
+    stroke: url("#sline-ink");
+    stroke-width: 5px;
+  }
+
+  .sline-halo {
+    stroke: url("#sline-ink");
+    stroke-width: 13px;
+    opacity: 0.2;
+  }
+
+  .sline-dot {
+    fill: url("#sline-ink");
+    transition: opacity 0.2s;
+  }
+
+  /* Holds the gear and gives a mouse something to take. */
+  .sline-grip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 3rem;
+    height: 3rem;
+    margin: -1.5rem 0 0 -1.5rem;
+  }
+
+  .sline-gear {
+    position: absolute;
+    inset: 0.625rem;
+    color: var(--rust-spark);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .sline-gear :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  :global(html[data-rust="pinned"]) .sline-gear {
+    opacity: 1;
+  }
+
+  :global(html[data-rust="pinned"]) .sline-dot {
+    opacity: 0;
+  }
+
+  :global(html[data-rust="pinned"]) :is(.sline-done, .sline-halo) {
+    stroke: var(--rust-spark);
+  }
+
+  /* With a mouse it works like a scrollbar: click the line, drag the smile. */
+  @media (hover: hover) and (pointer: fine) {
+    .sline-strip {
+      position: absolute;
+      inset: auto 0 0;
+      height: 1.25rem;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .sline-grip {
+      border-radius: 50%;
+      cursor: grab;
+      pointer-events: auto;
+    }
+
+    .sline.dragging .sline-grip {
+      cursor: grabbing;
+    }
+  }
+
+  @media (hover: none) {
+    .sline-halo {
+      display: none;
+    }
+  }
+
+  @media print {
+    .sline {
+      display: none;
+    }
+  }
+</style>

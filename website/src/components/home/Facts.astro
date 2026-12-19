@@ -1,0 +1,135 @@
+---
+/** 0.3 seconds, the best result so far, and the honest state of the project. */
+import { FASTEST_PAYMENT, TRIAL_SINCE } from "../../data/facts";
+import Edge from "../ui/Edge.astro";
+import type { I18n } from "../../i18n";
+import { pathFor } from "../../i18n/routes";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+const { t } = i18n;
+const statement = i18n.rich(t.facts.statement, { seconds: FASTEST_PAYMENT.value.seconds });
+const note = i18n.fill(t.facts.note, {
+  date: i18n.date(FASTEST_PAYMENT.date),
+  ms: FASTEST_PAYMENT.value.measuredMs,
+});
+---
+
+<section class="facts" id="facts" data-anchor data-reveal aria-labelledby="facts-title">
+  <Edge color="var(--rust-soot)" />
+  <div class="wrap">
+    <p id="facts-title" class="statement" set:html={statement} />
+    <p class="note">{note}</p>
+    <ul class="status">
+      {t.facts.status.map((item) => (
+        <li>
+          <h3>{item.title}</h3>
+          <p>{i18n.fill(item.text, { month: i18n.sinceMonth(TRIAL_SINCE.value) })}</p>
+        </li>
+      ))}
+    </ul>
+    <a class="to-journal" href={`${pathFor(i18n.locale, "inside")}#journal`}>
+      {t.journal.link}
+    </a>
+  </div>
+</section>
+
+<style>
+  .facts {
+    position: relative;
+    padding: clamp(6.5rem, 12vw, 11rem) 0 clamp(6rem, 11vw, 10rem);
+    background: var(--bg);
+  }
+
+  .statement {
+    max-width: 20em;
+    font-size: clamp(2.25rem, 1.6rem + 3.9vw, 6rem);
+    font-weight: 360;
+    letter-spacing: -0.04em;
+    /* Where the text wraps, the smile under the figure needs air above the next line. */
+    line-height: 1.28;
+    text-wrap: balance;
+  }
+
+  .statement :global(b) {
+    position: relative;
+    display: inline-block;
+    font-weight: 640;
+    white-space: nowrap;
+  }
+
+  /* The smile under "0.3 seconds", drawn from left to right when the section arrives. */
+  .statement :global(b)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.32em;
+    height: 0.38em;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 424 34' preserveAspectRatio='none'%3E%3Cpath d='M5 6 Q212 44 419 6' fill='none' stroke='%23FFC83D' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E")
+      no-repeat center / 100% 100%;
+  }
+
+  :global(html.js.motion) .facts .statement :global(b)::after {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.7s 0.2s var(--ease-io);
+  }
+
+  :global(html.js.motion) .facts.in .statement :global(b)::after {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .note {
+    max-width: 54rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    color: var(--tx2);
+    font-size: var(--fs-small);
+  }
+
+  .to-journal {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 2rem;
+    font-weight: 480;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .status {
+    display: grid;
+    gap: 2rem;
+    margin: clamp(3rem, 7vw, 6rem) 0 0;
+    padding: 1.75rem 0 0;
+    list-style: none;
+    border-top: 1px solid var(--hair);
+  }
+
+  .status h3 {
+    font-size: var(--fs-h3);
+    letter-spacing: -0.025em;
+  }
+
+  .status p {
+    margin-top: 0.5rem;
+    color: var(--tx2);
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  }
+
+  @media (min-width: 80rem) {
+    .statement {
+      line-height: 1.1;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .status {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+  }
+</style>

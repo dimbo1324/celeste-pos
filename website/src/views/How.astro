@@ -1,0 +1,504 @@
+---
+/** How it works: the path of one payment, the three questions of the server, on and off. */
+import { Landmark, Server, Smartphone, Store } from "@lucide/astro";
+import Closing from "../components/chrome/Closing.astro";
+import Demo from "../components/how/Demo.astro";
+import Edge from "../components/ui/Edge.astro";
+import Base from "../layouts/Base.astro";
+import { longest, type I18n } from "../i18n";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+const { t } = i18n;
+const ICONS = [Store, Smartphone, Server, Landmark];
+// The route in a 1440 × 260 frame: the stops sit on it.
+const ROUTE =
+  "M-10 90 C60 90 90 90 220 90 C390 90 390 180 553 180 C720 180 720 60 887 60 C1060 60 1060 120 1220 120 C1330 120 1380 120 1450 120";
+const STOPS: [number, number][] = [
+  [220, 90],
+  [553, 180],
+  [887, 60],
+  [1220, 120],
+];
+const smile = (w: number, h: number, y = 6) =>
+  `M6 ${y} C${w * 0.26} ${y + h * 1.3} ${w * 0.74} ${y + h * 1.3} ${w - 6} ${y}`;
+const titleLines = t.how.title.split("\n");
+---
+
+<Base i18n={i18n} page="how" top="sky" image="/og/how.jpg">
+  <section class="path" id="path" data-anchor data-how aria-labelledby="how-title">
+    <div class="wrap">
+      <h1 id="how-title" class="how-title fit" style={`--longest: ${longest(titleLines)}`}>
+        {titleLines.map((line) => (
+          <span class="hl">
+            <span>{line}</span>
+          </span>
+        ))}
+      </h1>
+    </div>
+    <div class="route" data-route aria-label={t.how.routeLabel}>
+      <svg class="route-line" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
+        <path class="rail" d={ROUTE} vector-effect="non-scaling-stroke"></path>
+        <path
+          class="trail"
+          data-route-path
+          d={ROUTE}
+          pathLength="1"
+          vector-effect="non-scaling-stroke"
+        ></path>
+      </svg>
+      <svg class="route-down" viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          d="M10 0 L10 100"
+          pathLength="1"
+          data-draw="down"
+          vector-effect="non-scaling-stroke"
+        ></path>
+      </svg>
+      <ol class="stops">
+        {t.how.stops.map((stop, i) => {
+          const Icon = ICONS[i] ?? Store;
+          const [x, y] = STOPS[i] ?? [0, 0];
+          return (
+            <li
+              class="stop on"
+              data-stop={i}
+              style={`--x: ${((x / 1440) * 100).toFixed(2)}%; --y: ${((y / 260) * 100).toFixed(2)}%`}
+            >
+              <span class="dot" aria-hidden="true">
+                <Icon size={30} stroke-width={1.9} />
+              </span>
+              <span class="stop-text">
+                <h2>{stop.title}</h2>
+                <p>{stop.text}</p>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <span class="route-coin" data-route-coin aria-hidden="true" translate="no">
+        {i18n.money(5)}
+      </span>
+    </div>
+  </section>
+
+  <Demo i18n={i18n} />
+
+  <section class="asks" id="asks" data-anchor data-night data-smiles aria-labelledby="asks-title">
+    <Edge color="var(--soft)" />
+    <div class="wrap">
+      <h2 id="asks-title" class="asks-title">
+        {t.how.asksTitle}
+      </h2>
+      <ul class="ask-list">
+        {t.how.asks.map((ask) => (
+          <li class="ask">
+            <h3 class="fit" style={`--longest: ${longest(ask.q)}`}>
+              {ask.q}
+            </h3>
+            <p>{ask.a}</p>
+            <svg viewBox="0 0 150 50" aria-hidden="true">
+              <path d={smile(150, 36)} data-smile />
+            </svg>
+          </li>
+        ))}
+      </ul>
+      <p class="asks-end">{t.how.asksEnd}</p>
+    </div>
+  </section>
+
+  <section class="onoff" id="onoff" data-anchor aria-labelledby="onoff-title">
+    <Edge color="var(--band2)" />
+    <div class="wrap onoff-grid">
+      <div>
+        <h2
+          id="onoff-title"
+          class="onoff-title fit"
+          style={`--longest: ${longest(t.how.onoffTitle)}`}
+        >
+          {t.how.onoffTitle}
+        </h2>
+        <p class="onoff-text">{t.how.onoffText}</p>
+      </div>
+      <button
+        class="switch"
+        type="button"
+        data-switch
+        aria-pressed="true"
+        aria-label={t.how.toggle}
+      >
+        <svg viewBox="0 0 520 270" aria-hidden="true">
+          <rect class="switch-track" width="520" height="270" rx="135"></rect>
+          <g class="switch-knob">
+            <circle cx="385" cy="135" r="107"></circle>
+            <path class="switch-mouth" d="M345 140 Q385 190 425 140"></path>
+          </g>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <Closing i18n={i18n} next="security" above="var(--bg)" slot="after" />
+</Base>
+
+<style>
+  .path {
+    position: relative;
+    padding: clamp(7.5rem, 18svh, 11rem) 0 clamp(4rem, 5vw, 6rem);
+    background: linear-gradient(180deg, var(--sky1), var(--sky2) 52%, var(--sky3));
+  }
+
+  .how-title {
+    --fit: var(--fs-display);
+  }
+
+  /* The route: a vertical list on narrow screens, the drawn path on wide ones. */
+  .route {
+    position: relative;
+    width: min(100% - 2 * var(--gutter), var(--page-max));
+    margin: clamp(2.5rem, 6vw, 4rem) auto 0;
+  }
+
+  .route-line,
+  .route-coin {
+    display: none;
+  }
+
+  /* Right to left the road runs the other way: from the counter on the right to the bank. */
+  :global([dir="rtl"]) .route-down {
+    left: auto;
+    right: 1.75rem;
+  }
+
+  .route-down {
+    position: absolute;
+    left: 1.75rem;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    width: 1.25rem;
+    height: calc(100% - 3rem);
+    margin-left: -0.625rem;
+    overflow: visible;
+  }
+
+  .route-down path,
+  .rail,
+  .trail {
+    fill: none;
+    stroke-width: clamp(7px, 0.62vw, 9px);
+    stroke-linecap: round;
+  }
+
+  .route-down path,
+  .trail {
+    stroke: var(--line);
+  }
+
+  .rail {
+    stroke: var(--rail);
+  }
+
+  .stops {
+    display: grid;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+  }
+
+  .dot {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    aspect-ratio: 1;
+    border: 4px solid #ffffff;
+    border-radius: 50%;
+    background: #ffffff;
+    color: var(--ink);
+    transition: border-color 0.3s;
+  }
+
+  .stop.on .dot {
+    border-color: var(--blue);
+  }
+
+  .dot :global(svg) {
+    width: 55%;
+    height: 55%;
+  }
+
+  .stop h2 {
+    font-size: var(--fs-h3);
+    letter-spacing: -0.025em;
+  }
+
+  .stop p {
+    margin-top: 0.375rem;
+    color: var(--tx2);
+    font-size: clamp(1rem, 0.95rem + 0.15vw, 1.09rem);
+    line-height: 1.45;
+  }
+
+  @media (min-width: 72rem) {
+    .route {
+      width: 100%;
+      height: clamp(12rem, 18vw, 19rem);
+      margin-bottom: clamp(7.5rem, 8.5vw, 9rem);
+    }
+
+    .route-down {
+      display: none;
+    }
+
+    .route-line {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .stops {
+      position: absolute;
+      inset: 0;
+      display: block;
+    }
+
+    :global([dir="rtl"]) .route-line {
+      scale: -1 1;
+    }
+
+    :global([dir="rtl"]) .stop {
+      left: calc(100% - var(--x));
+    }
+
+    .stop {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      display: block;
+      width: clamp(14rem, 19.5vw, 18rem);
+      margin-left: calc(clamp(14rem, 19.5vw, 18rem) / -2);
+      text-align: center;
+    }
+
+    .dot {
+      width: clamp(4rem, 5.4vw, 4.875rem);
+      margin: calc(clamp(4rem, 5.4vw, 4.875rem) / -2) auto 0;
+      border-width: 5px;
+    }
+
+    .stop-text {
+      display: block;
+      margin-top: 1rem;
+    }
+
+    .route-coin {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 3.125rem;
+      height: 3.125rem;
+      margin: -1.5625rem 0 0 -1.5625rem;
+      border-radius: 50%;
+      background: var(--sun);
+      color: var(--ink);
+      font-size: 1.125rem;
+      font-weight: 640;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      transform: translate(
+        calc(var(--route-w, 100vw) * 0.8472),
+        calc(var(--route-h, 16rem) * 0.1385)
+      );
+    }
+  }
+
+  /* The three questions */
+  .asks {
+    position: relative;
+    padding: clamp(6.5rem, 12vw, 11rem) 0 clamp(6rem, 11vw, 10rem);
+    background: linear-gradient(180deg, var(--band1), var(--band2));
+    color: #ffffff;
+  }
+
+  .asks-title {
+    font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.75rem);
+    font-weight: 460;
+    letter-spacing: -0.03em;
+  }
+
+  .ask-list {
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ask {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "q q"
+      "a smile";
+    gap: 0.75rem 1.5rem;
+    align-items: center;
+    padding: 1.75rem 0;
+    border-top: 1px solid #ffffff2e;
+  }
+
+  .ask h3 {
+    --fit: clamp(2.25rem, 1.6rem + 2.8vw, 3.75rem);
+    grid-area: q;
+  }
+
+  .ask p {
+    grid-area: a;
+    max-width: 22rem;
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+    opacity: 0.88;
+  }
+
+  .ask svg {
+    grid-area: smile;
+    width: clamp(6rem, 10vw, 9.375rem);
+    height: auto;
+    overflow: visible;
+  }
+
+  .ask path {
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: 9;
+    stroke-linecap: round;
+  }
+
+  .asks-end {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    font-size: var(--fs-lead);
+  }
+
+  @media (min-width: 64rem) {
+    .ask {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.48fr) auto;
+      grid-template-areas: "q a smile";
+      gap: 3rem;
+      min-height: 9.375rem;
+    }
+
+    .ask h3 {
+      --fit-width: calc((var(--inner) - 6rem - 9.375rem) / 1.48);
+    }
+  }
+
+  /* On and off */
+  .onoff {
+    position: relative;
+    padding: clamp(7rem, 12vw, 11rem) 0 clamp(5rem, 10vw, 9rem);
+    background: var(--bg);
+  }
+
+  .onoff-grid {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .onoff-title {
+    --fit: var(--fs-h2);
+    max-width: 8em;
+  }
+
+  .onoff-text {
+    max-width: 35rem;
+    margin-top: 1.75rem;
+  }
+
+  .switch {
+    width: min(100%, 32.5rem);
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    justify-self: center;
+    border-radius: 999px;
+  }
+
+  .switch svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .switch-track {
+    fill: #9fd3ff;
+    transition: fill 0.35s;
+  }
+
+  .switch-knob {
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  .switch-knob circle {
+    fill: var(--sun);
+    transition: fill 0.35s;
+  }
+
+  .switch-mouth {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 13;
+    stroke-linecap: round;
+    transition: d 0.35s var(--ease-out);
+  }
+
+  .switch[aria-pressed="false"] .switch-track {
+    fill: #c9cde6;
+  }
+
+  .switch[aria-pressed="false"] .switch-knob {
+    transform: translateX(-250px);
+  }
+
+  .switch[aria-pressed="false"] .switch-knob circle {
+    fill: #ffffff;
+  }
+
+  .switch[aria-pressed="false"] .switch-mouth {
+    d: path("M345 152 Q385 152 425 152");
+  }
+
+  :global(html[data-theme="dark"]) .switch-track {
+    fill: #2e6fd6;
+  }
+
+  :global(html[data-theme="dark"]) .switch[aria-pressed="false"] .switch-track {
+    fill: #3a3f6e;
+  }
+
+  @media (min-width: 64rem) {
+    .onoff-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .switch {
+      justify-self: end;
+    }
+  }
+</style>

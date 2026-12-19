@@ -1,0 +1,125 @@
+---
+/**
+ * The form as a sheet that slides in from the right over any page (full screen on a phone). A
+ * native modal <dialog>: focus stays inside, Escape closes it. Instead of a scrollbar the left
+ * edge shows the place: a yellow line grows along it (src/scripts/edge.ts).
+ */
+import ContactForm from "./ContactForm.astro";
+import type { I18n } from "../../i18n";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+---
+
+<dialog class="sheet" data-sheet aria-labelledby="sheet-title">
+  <button class="sheet-close" type="button" data-sheet-close aria-label={i18n.t.form.close}>
+    <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18"></path>
+    </svg>
+  </button>
+  <div class="sheet-scroll" data-edge-scroll>
+    <ContactForm i18n={i18n} prefix="sheet" />
+  </div>
+  <svg class="sheet-edge" data-edge aria-hidden="true">
+    <path class="track"></path>
+    <path class="fill"></path>
+  </svg>
+</dialog>
+
+<style>
+  .sheet {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--tx);
+  }
+
+  .sheet-scroll {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .sheet-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sheet-edge {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .sheet-edge path {
+    fill: none;
+    stroke-width: 5px;
+    stroke-linecap: round;
+  }
+
+  .sheet-edge .track {
+    stroke: var(--hair);
+  }
+
+  .sheet-edge .fill {
+    stroke: var(--sun);
+  }
+
+  .sheet::backdrop {
+    background: #0b1038;
+    opacity: 0.5;
+  }
+
+  .sheet-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--tx);
+    cursor: pointer;
+  }
+
+  .sheet :global(.cf-head) {
+    padding-right: 3rem;
+  }
+
+  .sheet-close path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  @media (min-width: 64rem) {
+    .sheet {
+      width: min(73.75rem, 100% - 4rem);
+      border-radius: 2.5rem 0 0 2.5rem;
+    }
+  }
+
+  :global(html:has(.sheet[open])) {
+    overflow: hidden;
+  }
+</style>

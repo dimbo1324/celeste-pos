@@ -6,11 +6,59 @@
  * the video stays where it is. Our own file has our own controls; they read the picture under them
  * and turn dark over a bright one.
  */
+import { CAPTIONS_OFF, LISTENING, playerMessage } from "../lib/youtube";
 import { lerp, reducedMotion } from "./motion";
 import { initLiveCover } from "./terminal";
 
 /** How often the controls look at how light the video is under them. */
 const LIGHT_EVERY = 250; // ms
+/** For this long after a video starts its captions are kept off; later the viewer decides. */
+const CAPTIONS_WINDOW = 4000; // ms
+
+/**
+ * Every video on the site starts without YouTube's captions, whatever the viewer's YouTube
+ * settings say; a viewer who turns them on afterwards keeps them. Only the player's own message
+ * channel is used: no script from YouTube runs on the page.
+ */
+function startWithoutCaptions(frame: HTMLIFrameElement): void {
+  const origin = new URL(frame.src).origin;
+  const post = (text: string) => frame.contentWindow?.postMessage(text, origin);
+  let video = "";
+  let until = 0;
+  let heard = false;
+  const off = () => CAPTIONS_OFF.forEach(post);
+  const fresh = () => {
+    until = performance.now() + CAPTIONS_WINDOW;
+    off();
+  };
+  addEventListener("message", (e) => {
+    if (e.source !== frame.contentWindow || e.origin !== origin) return;
+    const message = playerMessage(e.data);
+    if (!message) return;
+    heard = true;
+    if (message.event === "onReady") fresh();
+    else if (message.videoId && message.videoId !== video) {
+      video = message.videoId;
+      fresh();
+    } else if (
+      performance.now() < until &&
+      (message.event === "apiInfoDelivery" ||
+        message.event === "onApiChange" ||
+        message.state === 1)
+    )
+      off();
+  });
+  // The player answers only once it is ready to listen: ask until it does, for a while.
+  frame.addEventListener("load", () => {
+    let tries = 0;
+    const ask = () => {
+      if (heard || tries++ > 40) return;
+      post(LISTENING);
+      setTimeout(ask, 250);
+    };
+    ask();
+  });
+}
 
 export function initVideo(root: HTMLElement): void {
   const player = root.querySelector<HTMLElement>("[data-player]");
@@ -229,11 +277,13 @@ export function initVideo(root: HTMLElement): void {
     const first = coin.getBoundingClientRect();
     if (youtube) {
       const f = document.createElement("iframe");
-      f.src = src;
+      // The player's message channel answers only a page that names itself.
+      f.src = `${src}&origin=${encodeURIComponent(location.origin)}`;
       f.title = player.dataset.title ?? "YouTube";
       f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
       f.allowFullscreen = true;
       f.referrerPolicy = "strict-origin-when-cross-origin";
+      startWithoutCaptions(f);
       media = f;
     } else {
       const v = document.createElement("video");

@@ -1,10 +1,10 @@
-# Celeste website: rules for AI assistants
+# Celeste POS website: rules for AI assistants
 
 This folder is a real project, not a page of the showcase: it has types, tests and a build. The rules
 of the [root `AGENTS.md`](../AGENTS.md) hold here too (public repository, `main` only, facts from
 `../celeste-pos-dev`); this file adds what the site needs.
 
-The showcase site of Celeste (face payment for Android POS). One idea runs through it: a flat line
+The showcase site of Celeste POS (face payment for Android POS terminals). One idea runs through it: a flat line
 means no, a curved line means yes. The product's source code is private and is not in this
 repository.
 

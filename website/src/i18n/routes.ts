@@ -7,6 +7,7 @@ export const PAGES = [
   { key: "security", slug: "security" },
   { key: "inside", slug: "inside" },
   { key: "contact", slug: "contact" },
+  { key: "privacy", slug: "privacy" },
 ] as const;
 
 export type PageKey = (typeof PAGES)[number]["key"];

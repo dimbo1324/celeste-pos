@@ -25,7 +25,7 @@ function run(name: string, init: () => void): void {
   try {
     init();
   } catch (error) {
-    console.error(`Celeste: ${name} did not start`, error);
+    console.error(`Celeste POS: ${name} did not start`, error);
   }
 }
 

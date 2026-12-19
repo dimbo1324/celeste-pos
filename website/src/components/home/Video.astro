@@ -47,7 +47,9 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
         data-player
         data-mode={VIDEO.mode}
         data-src={
-          VIDEO.mode === "youtube" ? `${VIDEO.embedUrl}&autoplay=1&rel=0&playsinline=1` : VIDEO.clip
+          VIDEO.mode === "youtube"
+            ? `${VIDEO.embedUrl}&autoplay=1&rel=0&playsinline=1&cc_load_policy=0&enablejsapi=1`
+            : VIDEO.clip
         }
         data-title={t.video.title}
       >

@@ -6,7 +6,9 @@ import ScrollLine from "../components/chrome/ScrollLine.astro";
 import TerminalMode from "../components/terminal/TerminalMode.astro";
 import Sheet from "../components/form/Sheet.astro";
 import { EXTRA_FONT_VARIABLE, GEOLOGICA_SUBSETS } from "../config/font-vars";
-import { INDEXABLE, absoluteUrl } from "../config/site";
+import { INDEXABLE, SITE_URL, absoluteUrl } from "../config/site";
+import { LINKS } from "../data/contact";
+import { jsonLd, organization } from "../lib/structured";
 import type { I18n } from "../i18n";
 import { DEFAULT_LOCALE } from "../i18n/locales";
 import { type PageKey, alternates, pathFor } from "../i18n/routes";
@@ -30,6 +32,18 @@ const links = page === "notFound" ? [] : alternates(page);
 const canonical = page === "notFound" ? null : absoluteUrl(pathFor(locale, page));
 const xDefault = page === "notFound" ? null : absoluteUrl(pathFor(DEFAULT_LOCALE, page));
 const ogImage = absoluteUrl(image);
+// Who stands behind the site, for search engines: on the home page, once there is a domain.
+const structured =
+  page === "home" && SITE_URL
+    ? jsonLd(
+        organization(SITE_URL, absoluteUrl("/brand/icon-512.png") ?? "", {
+          youtube: LINKS.youtube.href,
+          telegram: LINKS.telegramChannel.href,
+          github: LINKS.github.href,
+          linkedin: LINKS.linkedin.href,
+        }),
+      )
+    : null;
 
 // Preload only the subsets this language reads: Latin everywhere, Cyrillic for Russian.
 // Astro lists the files in the order of the variants in src/config/fonts.ts.
@@ -73,6 +87,7 @@ const extraFonts = locale.fonts.map((f) => EXTRA_FONT_VARIABLE[f]);
     {ogImage && <meta property="og:image:width" content="1200" />}
     {ogImage && <meta property="og:image:height" content="630" />}
     <meta name="twitter:card" content="summary_large_image" />
+    {structured && <script type="application/ld+json" set:html={structured} />}
     <meta name="theme-color" content="#0b1038" />
     <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />

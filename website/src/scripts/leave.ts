@@ -21,7 +21,7 @@ const NAMES: Record<string, string> = {
   "youtu.be": "YouTube",
   "t.me": "Telegram",
   "linkedin.com": "LinkedIn",
-  "wa.me": "WhatsApp",
+  "github.com": "GitHub",
 };
 const OPEN_AFTER = 950; // ms from the click to the new tab
 const EASE = "cubic-bezier(0.3, 0.75, 0.25, 1)";

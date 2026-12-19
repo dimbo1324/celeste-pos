@@ -3,6 +3,7 @@
 import { LINKS, PRIMARY_EMAIL } from "../../data/contact";
 import { STATUS_DATE } from "../../data/facts";
 import type { I18n } from "../../i18n";
+import { pathFor } from "../../i18n/routes";
 import CalmToggle from "./CalmToggle.astro";
 import Flag from "./Flag.astro";
 
@@ -20,6 +21,7 @@ const items = [
     text: LINKS.telegramChannel.handle,
   },
   { label: t.footer.youtube, href: LINKS.youtube.href, text: LINKS.youtube.handle },
+  { label: t.footer.github, href: LINKS.github.href, text: LINKS.github.handle },
   { label: t.footer.linkedin, href: LINKS.linkedin.href, text: LINKS.linkedin.handle },
 ];
 ---
@@ -42,7 +44,10 @@ const items = [
   </ul>
 </nav>
 <div class="fine">
-  <span>{i18n.fill(t.footer.fine, { month: i18n.month(STATUS_DATE) })}</span>
+  <span class="fine-left">
+    <span>{i18n.fill(t.footer.fine, { month: i18n.month(STATUS_DATE) })}</span>
+    <a href={pathFor(i18n.locale, "privacy")}>{t.footer.privacy}</a>
+  </span>
   <CalmToggle i18n={i18n} />
   <span class="place">
     <Flag />
@@ -95,6 +100,24 @@ const items = [
     gap: 0.5rem 2rem;
     margin-top: clamp(2.5rem, 5vw, 4rem);
     font-size: var(--fs-small);
+  }
+
+  .fine-left {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.5rem;
+  }
+
+  .fine-left a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--sun);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
   }
 
   .place {

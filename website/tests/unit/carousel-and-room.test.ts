@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SLACK, nextStop } from "../../src/lib/carousel";
-import { clearance, gap } from "../../src/lib/room";
+import { clearance, gap, pickSpot } from "../../src/lib/room";
 
 describe("a row that goes round", () => {
   const stops = [0, 300, 700, 1000];
@@ -40,5 +40,35 @@ describe("free room", () => {
     expect(clearance(220, 120, 10, 10, [box], 50, 5)).toBe(20);
     expect(clearance(203, 120, 10, 10, [box], 50, 5)).toBe(-1);
     expect(clearance(0, 0, 10, 10, [], 50, 5)).toBe(50);
+  });
+});
+
+describe("a free place for the gallery buttons", () => {
+  const view = { l: 0, t: 0, r: 400, b: 300 };
+  const title = { l: 0, t: 0, r: 200, b: 60 };
+  const photos = { l: 0, t: 120, r: 400, b: 300 };
+
+  it("takes free room near the place it prefers", () => {
+    const spot = pickSpot(view, 100, 40, [title, photos], { x: 0, y: 260 }, 16, 10);
+    expect(spot).not.toBeNull();
+    const s = spot as { x: number; y: number };
+    // Clear of the title and of the photos by the room it needs.
+    expect(clearance(s.x, s.y, 100, 40, [title, photos], 48, 16)).toBeGreaterThanOrEqual(16);
+    expect(s.y + 40).toBeLessThanOrEqual(120 - 16);
+  });
+
+  it("stays where it is while that place is free and in view", () => {
+    const current = { x: 280, y: 10 };
+    expect(pickSpot(view, 100, 40, [title], { x: 0, y: 0 }, 16, 10, current)).toBe(current);
+    const covered = { x: 0, y: 140 };
+    expect(pickSpot(view, 100, 40, [photos], { x: 0, y: 0 }, 16, 10, covered)).not.toBe(covered);
+    const outside = { x: 380, y: 10 };
+    expect(pickSpot(view, 100, 40, [], { x: 0, y: 0 }, 16, 10, outside)).not.toBe(outside);
+  });
+
+  it("says so when there is no free place at all", () => {
+    expect(
+      pickSpot(view, 100, 40, [{ l: 0, t: 0, r: 400, b: 300 }], { x: 0, y: 0 }, 16),
+    ).toBeNull();
   });
 });

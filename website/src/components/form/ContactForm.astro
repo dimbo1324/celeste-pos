@@ -6,17 +6,11 @@
  */
 import qr from "../../assets/brand/qr-telegram-channel.svg";
 import { FORM } from "../../config/form";
-import {
-  EMAILS,
-  LINKS,
-  PRIMARY_EMAIL,
-  TELEGRAM_CHAT,
-  TOPICS,
-  WHATSAPP_CHAT,
-} from "../../data/contact";
+import { EMAILS, LINKS, PRIMARY_EMAIL, TELEGRAM_CHAT, TOPICS } from "../../data/contact";
 import { longest, type I18n } from "../../i18n";
 import Mate from "./Mate.astro";
-import { resolveChannel, telegramLink, whatsappLink } from "../../lib/channels";
+import { resolveChannel, telegramLink } from "../../lib/channels";
+import { pathFor } from "../../i18n/routes";
 
 interface Props {
   i18n: I18n;
@@ -102,11 +96,7 @@ const names = locale.nameOrder === "family-first" ? [family, given] : [given, fa
 const fields = [...names, middle, org, email, phone];
 
 const telegram = resolveChannel(TELEGRAM_CHAT.mode, telegramLink(TELEGRAM_CHAT.username));
-const whatsapp = resolveChannel(WHATSAPP_CHAT.mode, whatsappLink(WHATSAPP_CHAT.phone));
-const chats = [
-  { label: f.side.telegram, state: telegram },
-  { label: f.side.whatsapp, state: whatsapp },
-].filter((c) => c.state.kind !== "off");
+const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.state.kind !== "off");
 ---
 
 <div
@@ -218,6 +208,9 @@ const chats = [
           </span>
           <span>{f.consent}</span>
         </label>
+        <a class="privacy-link" href={pathFor(locale, "privacy")}>
+          {f.privacy}
+        </a>
         <p class="error" id={id("consent-error")} hidden>
           {f.errors.consent}
         </p>
@@ -319,6 +312,14 @@ const chats = [
         </dd>
       </div>
       <div>
+        <dt>{f.side.github}</dt>
+        <dd>
+          <a href={LINKS.github.href} rel="noopener" target="_blank" translate="no">
+            {LINKS.github.handle}
+          </a>
+        </dd>
+      </div>
+      <div>
         <dt>{f.side.channel}</dt>
         <dd>
           <a href={LINKS.telegramChannel.href} rel="noopener" target="_blank" translate="no">
@@ -333,7 +334,7 @@ const chats = [
     </div>
     {chats.length > 0 && (
       <div class="chats">
-        <p>{f.side.chat}</p>
+        <p>{chats.some((c) => c.state.kind === "link") ? f.side.chatOpen : f.side.chat}</p>
         <div class="chat-row">
           {chats.map((c) =>
             c.state.kind === "link" ? (
@@ -569,6 +570,19 @@ const chats = [
     margin-top: 1.25rem;
   }
 
+  .privacy-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-inline-start: 2.75rem;
+    color: var(--tx2);
+    font-size: var(--fs-small);
+    text-decoration: underline;
+    text-decoration-color: var(--sun);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
   .check {
     display: flex;
     align-items: center;
@@ -772,6 +786,13 @@ const chats = [
     color: var(--tx2);
     font-size: var(--fs-small);
     line-height: 1.4;
+  }
+
+  /* A phone or a tablet cannot scan its own screen: the channel is the link just above. */
+  @media (hover: none) {
+    .qr {
+      display: none;
+    }
   }
 
   .chats {

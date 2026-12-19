@@ -1,19 +1,21 @@
 /**
  * Where to reach Dmitrii. Public channels only: never a phone number.
  *
- * Chat in Telegram and WhatsApp is a stub until the owner fills it: switch `mode` to "live" and
- * give the handle (Telegram username without "@", WhatsApp number in international digits). A live
- * channel without a valid handle falls back to the stub, so a half-finished setup never shows a
- * broken link.
+ * A chat in Telegram, beside the form: `mode` "live" with the username without "@" (on since
+ * 2026-12-19), "stub" for a "coming soon" button, "off" for none. A live chat without a valid
+ * username falls back to the stub, so a half-finished setup never shows a broken link.
+ * There is no WhatsApp on purpose: it would lead to the owner's phone number (owner, 2026-12-19).
  */
 
-export const EMAILS = ["dimaprihodko180@gmail.com", "dmitriiprikhodko9@gmail.com"] as const;
+export const EMAILS = ["dmitriiprikhodko9@gmail.com", "dimaprihodko180@gmail.com"] as const;
 export const PRIMARY_EMAIL = EMAILS[0];
 
 /** The channel addresses, in one place: the video block takes its link from here too. */
 export const LINKS = {
   telegramChannel: { href: "https://t.me/celeste_pos", handle: "@celeste_pos" },
   youtube: { href: "https://www.youtube.com/@celeste-pos", handle: "@celeste-pos" },
+  /** The public repository: the site, the films and the brand. The product's code is private. */
+  github: { href: "https://github.com/dimbo1324/celeste-pos", handle: "dimbo1324/celeste-pos" },
   linkedin: {
     href: "https://www.linkedin.com/in/dimbo1324/",
     handle: "dimbo1324",
@@ -30,13 +32,8 @@ export const CV_URL: string | null = null;
 export type ChannelMode = "stub" | "live" | "off";
 
 export const TELEGRAM_CHAT: { readonly mode: ChannelMode; readonly username: string } = {
-  mode: "stub",
-  username: "",
-};
-
-export const WHATSAPP_CHAT: { readonly mode: ChannelMode; readonly phone: string } = {
-  mode: "stub",
-  phone: "",
+  mode: "live",
+  username: "dimbo1324",
 };
 
 /** Topics of a message; the cards "Who I'd like to meet" open the form with one chosen. */

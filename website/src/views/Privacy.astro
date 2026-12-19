@@ -1,0 +1,115 @@
+---
+/**
+ * Your data: what the form collects and where it goes, the camera of the terminal mode, the video,
+ * what the browser keeps. Every sentence follows the code: `config/form.ts`, `scripts/smile.ts`,
+ * `scripts/video.ts`, `scripts/head.js`, `theme.ts`, `calm.ts` and `memory.ts`. Change the page
+ * when they change.
+ */
+import Closing from "../components/chrome/Closing.astro";
+import { FORM } from "../config/form";
+import { PRIMARY_EMAIL } from "../data/contact";
+import Base from "../layouts/Base.astro";
+import { longest, type I18n } from "../i18n";
+
+interface Props {
+  i18n: I18n;
+}
+
+/** The day the text was last checked against the code. */
+const UPDATED = "2026-12-19";
+
+const { i18n } = Astro.props;
+const { t } = i18n;
+const p = t.privacy;
+const live = FORM.mode === "live" && FORM.endpoint !== "";
+const mail = `<a href="mailto:${PRIMARY_EMAIL}" translate="no">${PRIMARY_EMAIL}</a>`;
+/** A sentence with the address as a link: `rich` escapes the text and leaves {email} for it. */
+const withMail = (s: string) => i18n.rich(s).replace("{email}", mail);
+const sections = [
+  { title: p.form.title, text: [p.form.text[0], live ? p.form.live : p.form.stub, p.form.text[1]] },
+  { title: p.camera.title, text: p.camera.text },
+  { title: p.video.title, text: p.video.text },
+  { title: p.browser.title, text: p.browser.text },
+  { title: p.others.title, text: p.others.text },
+  { title: p.ask.title, text: [p.ask.text] },
+];
+---
+
+<Base i18n={i18n} page="privacy" top="plain">
+  <section class="privacy" id="privacy" data-anchor aria-labelledby="privacy-title">
+    <div class="wrap">
+      <h1 id="privacy-title" class="privacy-title fit" style={`--longest: ${longest(p.title)}`}>
+        <span class="hl">
+          <span>{p.title}</span>
+        </span>
+      </h1>
+      <p class="lead" data-lang-fade>
+        {p.lead}
+      </p>
+      <p class="updated">{i18n.fill(p.updated, { date: i18n.date(UPDATED) })}</p>
+      <div class="parts">
+        {sections.map((s) => (
+          <section>
+            <h2>{s.title}</h2>
+            {s.text.map((line) => (
+              <p set:html={withMail(line ?? "")} />
+            ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+  <Closing i18n={i18n} next="home" above="var(--bg)" slot="after" />
+</Base>
+
+<style>
+  .privacy {
+    padding: clamp(7.5rem, 18svh, 11rem) 0 clamp(5rem, 9vw, 8rem);
+    background: var(--bg);
+    color: var(--tx);
+  }
+
+  .privacy-title {
+    --fit: var(--fs-h2);
+  }
+
+  .lead {
+    max-width: 44rem;
+    margin-top: clamp(1.25rem, 2.5vw, 2rem);
+    font-size: var(--fs-lead);
+  }
+
+  .updated {
+    margin-top: 1rem;
+    color: var(--tx2);
+    font-size: var(--fs-small);
+  }
+
+  .parts {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 3.5rem);
+    max-width: 46rem;
+    margin-top: clamp(3rem, 7vw, 5rem);
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .parts p {
+    margin-top: 0.875rem;
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.1875rem);
+    line-height: 1.6;
+  }
+
+  .parts p :global(a) {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--sun);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+    overflow-wrap: anywhere;
+  }
+</style>

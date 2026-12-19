@@ -3,42 +3,47 @@ import type { Dictionary } from "../types.ts";
 /** Portuguese (Brazil). Você. */
 const dict = {
   meta: {
-    siteName: "Celeste",
+    siteName: "Celeste POS",
     pages: {
       home: {
-        title: "Celeste: pague com um sorriso",
+        title: "Celeste POS: pague com um sorriso",
         description:
-          "Com o Celeste, as pessoas pagam no caixa com o rosto e um sorriso. É um protótipo funcional, com servidor em Rust, criado por um único desenvolvedor independente em Montevidéu.",
+          "Com o Celeste POS, as pessoas pagam no caixa com o rosto e um sorriso. É um protótipo funcional, com servidor em Rust, criado por um único desenvolvedor independente em Montevidéu.",
       },
       how: {
-        title: "Como funciona · Celeste",
+        title: "Como funciona · Celeste POS",
         description:
           "Acompanhe um pagamento do começo ao fim: o caixa, o terminal, o servidor e o banco. E as três perguntas que o servidor faz antes de dizer sim.",
       },
       security: {
-        title: "Segurança · Celeste",
+        title: "Segurança · Celeste POS",
         description:
-          "Tente enganar o Celeste com uma foto, uma cara séria ou uma conta sem saldo. E veja o que o servidor faz com o seu rosto.",
+          "Tente enganar o Celeste POS com uma foto, uma cara séria ou uma conta sem saldo. E veja o que o servidor faz com o seu rosto.",
       },
       inside: {
-        title: "Por dentro · Celeste",
+        title: "Por dentro · Celeste POS",
         description:
-          "O servidor é Rust de ponta a ponta. Do que o Celeste é feito e o que é preciso para colocá-lo para rodar.",
+          "O servidor é Rust de ponta a ponta. Do que o Celeste POS é feito e o que é preciso para colocá-lo para rodar.",
       },
       contact: {
-        title: "Fale comigo · Celeste",
+        title: "Fale comigo · Celeste POS",
         description:
-          "Escreva para Dmitrii Prikhodko se quiser investir no Celeste, integrá-lo ao seu produto ou contratá-lo.",
+          "Escreva para Dmitrii Prikhodko se quiser investir no Celeste POS, integrá-lo ao seu produto ou contratá-lo.",
       },
       notFound: {
-        title: "Página não encontrada · Celeste",
+        title: "Página não encontrada · Celeste POS",
         description: "Não existe nenhuma página neste endereço.",
+      },
+      privacy: {
+        title: "Seus dados · Celeste POS",
+        description:
+          "O que este site coleta, o que o seu navegador guarda e o que nunca sai do seu aparelho.",
       },
     },
   },
   a11y: {
     skip: "Pular para o conteúdo",
-    home: "Celeste, página inicial",
+    home: "Celeste POS, página inicial",
     mainNav: "Principal",
     menuOpen: "Abrir menu",
     menuClose: "Fechar menu",
@@ -59,7 +64,7 @@ const dict = {
   },
   hero: {
     title: ["Sem\u00a0cartão. Sem\u00a0celular.", "Só um\u00a0sorriso."],
-    sub: "Com o Celeste, as pessoas pagam no caixa com o rosto e um sorriso. Um protótipo funcional, com servidor em Rust, criado por um único desenvolvedor independente.",
+    sub: "Com o Celeste POS, as pessoas pagam no caixa com o rosto e um sorriso. Um protótipo funcional, com servidor em Rust, criado por um único desenvolvedor independente.",
     hint: "Puxe a linha para baixo",
     handle: "Puxe a linha para baixo e pague com um sorriso",
     paid: "Pago. É só isso.",
@@ -67,12 +72,12 @@ const dict = {
   },
   rust: {
     title: "Escrito em\u00a0Rust.",
-    lead: "Rust é uma linguagem moderna, segura e rápida ao mesmo tempo. É a principal linguagem do Celeste, e o servidor inteiro é escrito nela.",
+    lead: "Rust é uma linguagem moderna, segura e rápida ao mesmo tempo. É a principal linguagem do Celeste POS, e o servidor inteiro é escrito nela.",
     facts: ["{lines} linhas de Rust", "Mais de {tests} testes", "Dois núcleos, sem placa de vídeo"],
-    figure: "Exemplo de código Rust escrito para esta página (não é o código-fonte do Celeste)",
+    figure: "Exemplo de código Rust escrito para esta página (não é o código-fonte do Celeste POS)",
     comments: {
       about: "**Rust** é uma linguagem moderna, segura e rápida.",
-      sample: "Escrito para esta página. Não é o código do Celeste.",
+      sample: "Escrito para esta página. Não é o código do Celeste POS.",
       fast: "**Rápida**: código de máquina, sem coletor de lixo, sem pausas.",
       safe: "**Segura**: sem null, sem condições de corrida, sem uso após liberar.",
       modern: "**Moderna**: async, tipagem forte, uma ferramenta para tudo.",
@@ -139,21 +144,21 @@ const dict = {
       },
       {
         title: "Próximo passo",
-        text: "O primeiro banco de verdade. Até lá, o Celeste continua sem fins comerciais.",
+        text: "O primeiro banco de verdade. Até lá, o Celeste POS continua sem fins comerciais.",
       },
     ],
   },
   video: {
     title: "Último vídeo",
-    text: "O vídeo mais recente do canal do Celeste sempre aparece aqui.",
+    text: "O vídeo mais recente do canal do Celeste POS sempre aparece aqui.",
     textClip:
-      "Um trecho do filme do Celeste. Quando o canal publicar vídeos, o mais novo vai passar bem aqui.",
+      "Um trecho do filme do Celeste POS. Quando o canal publicar vídeos, o mais novo vai passar bem aqui.",
     follow: "Dê o play e ele acompanha você enquanto rola a página.",
     open: "Ver no YouTube",
     play: "Reproduzir vídeo",
     pause: "Pausar vídeo",
     close: "Fechar o miniplayer",
-    cover: "Capa do vídeo: um terminal do Celeste recebendo um pagamento atrás do outro",
+    cover: "Capa do vídeo: um terminal do Celeste POS recebendo um pagamento atrás do outro",
     seek: "Avançar ou voltar no vídeo",
     full: "Tela cheia",
     more: "Mais",
@@ -165,7 +170,7 @@ const dict = {
     cards: [
       {
         title: "Investidores",
-        text: "Para levar o Celeste de protótipo funcional ao primeiro banco de verdade.",
+        text: "Para levar o Celeste POS de protótipo funcional ao primeiro banco de verdade.",
         go: "Falar sobre investimento",
       },
       {
@@ -182,7 +187,7 @@ const dict = {
   },
   me: {
     title: "Oi, eu sou o Dmitrii.",
-    text: "Sou engenheiro independente de software e automação, e estou aberto a oportunidades. Moro em Montevidéu e desenvolvo o Celeste sozinho.",
+    text: "Sou engenheiro independente de software e automação, e estou aberto a oportunidades. Moro em Montevidéu e desenvolvo o Celeste POS sozinho.",
     cv: "Ver meu currículo",
     photo: "Dmitrii Prikhodko",
     turn: "Dmitrii se vira para você",
@@ -203,7 +208,7 @@ const dict = {
   },
   gallery: {
     title: "Por trás do sorriso",
-    text: "O caixa, o código e a cidade onde o Celeste é feito. Por enquanto as fotos são do Unsplash; logo as minhas vão ficar no lugar delas.",
+    text: "O caixa, o código e a cidade onde o Celeste POS é feito. Por enquanto as fotos são do Unsplash; logo as minhas vão ficar no lugar delas.",
     open: "Abrir imagem: {title}",
     prev: "Imagem anterior",
     next: "Próxima imagem",
@@ -296,7 +301,7 @@ const dict = {
       name: "Modo terminal",
       title: "Pague com o seu próprio sorriso",
       offer:
-        "Transforme este celular ou computador em um terminal do Celeste: sua câmera, seu sorriso, sem cadastro.",
+        "Transforme este celular ou computador em um terminal do Celeste POS: sua câmera, seu sorriso, sem cadastro.",
       open: "Abrir o terminal",
       text: "Digite um valor, aperte o botão e sorria para a câmera.",
       privacy:
@@ -312,12 +317,16 @@ const dict = {
     link: "Diário do projeto",
     entries: [
       {
+        title: "Um nome só: Celeste POS",
+        text: "O projeto agora tem um nome só, e a parte pública dele está no GitHub: este site, os filmes e a marca. O código do produto continua fechado.",
+      },
+      {
         title: "Este site",
         text: "Feito pelo mesmo desenvolvedor, em torno de uma única linha que sabe sorrir.",
       },
       {
         title: "Fase de testes",
-        text: "O Celeste roda em terminais reais, com o servidor de testes e um simulador de banco.",
+        text: "O Celeste POS roda em terminais reais, com o servidor de testes e um simulador de banco.",
       },
       {
         title: "O servidor avalia o sorriso",
@@ -341,7 +350,7 @@ const dict = {
       },
       {
         title: "Consentimento no terminal",
-        text: "O cliente ativa o Celeste no próprio caixa, e antes dá o seu consentimento.",
+        text: "O cliente ativa o Celeste POS no próprio caixa, e antes dá o seu consentimento.",
       },
       {
         title: "O servidor em Rust",
@@ -367,9 +376,11 @@ const dict = {
     email: "E-mail",
     telegram: "Telegram",
     youtube: "YouTube",
+    github: "GitHub",
     linkedin: "LinkedIn",
     fine: "Projeto sem fins comerciais, {month}",
     place: "Montevidéu, Uruguai, UTC−3",
+    privacy: "Seus dados",
   },
   closing: {
     next: "Próximo",
@@ -410,7 +421,7 @@ const dict = {
       },
       {
         q: "Quem é?",
-        a: "O rosto é comparado com os de quem ativou o Celeste.",
+        a: "O rosto é comparado com os de quem ativou o Celeste POS.",
       },
       {
         q: "A pessoa sorriu?",
@@ -420,8 +431,8 @@ const dict = {
     asksEnd: "Três vezes sim, e o pagamento vai para o banco.",
     onoffTitle: "Liga quando você quiser. Desliga com a mesma facilidade.",
     onoffText:
-      "Você ativa o Celeste uma vez, com o seu consentimento. Desative, e os números que descrevem o seu rosto são apagados.",
-    toggle: "Celeste para este cliente",
+      "Você ativa o Celeste POS uma vez, com o seu consentimento. Desative, e os números que descrevem o seu rosto são apagados.",
+    toggle: "Celeste POS para este cliente",
   },
   security: {
     title: "Tente enganar.",
@@ -430,7 +441,7 @@ const dict = {
     gates: ["Pessoa real", "Cliente conhecido", "Sorriso", "Saldo suficiente"],
     hints: [
       "Nem foto, nem vídeo numa tela",
-      "Um rosto que ativou o Celeste",
+      "Um rosto que ativou o Celeste POS",
       "Lido em vários quadros",
       "O banco aprova o valor",
     ],
@@ -510,6 +521,7 @@ const dict = {
     phoneHint: "Formato internacional, começando com + e o código do país",
     message: "Sobre o que você quer conversar?",
     consent: "Você pode usar estes dados para me responder.",
+    privacy: "Como eu cuido dos seus dados",
     send: "Enviar",
     sending: "Enviando…",
     errors: {
@@ -541,7 +553,7 @@ const dict = {
       title: "Enviado. Obrigado, {given}!",
       text: "Dmitrii vai responder para {email}.",
     },
-    mailSubject: "Celeste: {topic}",
+    mailSubject: "Celeste POS: {topic}",
     mailLong:
       "Sua mensagem é longa demais para um link de e-mail, então o botão copia o texto. É só colar no e-mail que vai abrir.",
     mailPaste: "(Cole sua mensagem aqui. Ela já foi copiada.)",
@@ -552,11 +564,57 @@ const dict = {
       email: "E-mail",
       linkedin: "LinkedIn",
       youtube: "YouTube",
+      github: "GitHub",
       channel: "Canal no Telegram",
       scan: "Escaneie para abrir o canal",
       chat: "Chat em breve",
+      chatOpen: "Prefere conversar por chat?",
       telegram: "Telegram",
-      whatsapp: "WhatsApp",
+    },
+  },
+  privacy: {
+    title: "Seus dados.",
+    lead: "O que este site coleta, o que o seu navegador guarda e o que nunca sai do seu aparelho, sem juridiquês.",
+    updated: "Atualizado em {date}",
+    form: {
+      title: "O formulário",
+      text: [
+        "Quando você me escreve, o formulário pede seu nome, seu e-mail e sua mensagem e, se quiser, um nome do meio, uma empresa e um telefone. Uso esses dados para uma coisa só: responder você.",
+        "Enquanto você digita, um rascunho fica nesta aba do navegador, para não se perder se a página recarregar. Ao fechar a aba, ele é apagado.",
+      ],
+      stub: "Por enquanto o formulário não envia nada sozinho. Ele oferece abrir o seu próprio app de e-mail com o seu texto, e quem envia esse e-mail para {email} é você.",
+      live: "Sua mensagem passa pelo Formspree, um serviço de formulários, e chega à minha caixa de entrada; o Formspree guarda uma cópia até eu apagá-la. Eu mesmo leio e uso só para responder. Nada de listas de e-mail, nada de anúncios.",
+    },
+    camera: {
+      title: "A câmera",
+      text: [
+        "A câmera só liga no modo terminal, e só depois que você permitir. A imagem é analisada no próprio navegador para encontrar um rosto e um sorriso. Ela nunca sai do seu aparelho, não é guardada nem enviada a lugar nenhum, e ninguém é reconhecido.",
+        "O modelo que encontra o rosto é carregado deste site, não de terceiros. Feche o modo terminal e a câmera desliga.",
+      ],
+    },
+    video: {
+      title: "Vídeos",
+      text: [
+        "O vídeo da página inicial é tocado pelo YouTube, a partir de youtube-nocookie.com. Ele só carrega depois que você aperta o play, e até lá a página não se conecta ao YouTube. Quando começa a tocar, valem as regras do próprio YouTube.",
+      ],
+    },
+    browser: {
+      title: "O que o seu navegador guarda",
+      text: [
+        "O tema escolhido e a opção de menos movimento ficam no seu navegador até você apagar os dados dele.",
+        "Algumas anotações ficam só nesta aba e somem quando você a fecha: o rascunho do formulário e onde você parou, como a foto aberta na galeria.",
+        "Sem cookies, sem ferramentas de análise, sem anúncios. As fontes também vêm deste site.",
+      ],
+    },
+    others: {
+      title: "Outros sites",
+      text: [
+        "Os links para Telegram, YouTube, GitHub e LinkedIn abrem esses sites, e lá valem as regras de privacidade de cada um.",
+      ],
+    },
+    ask: {
+      title: "Fale comigo",
+      text: "Para saber o que eu guardo sobre você, ou para pedir que eu apague, escreva para {email}.",
     },
   },
   notFound: {

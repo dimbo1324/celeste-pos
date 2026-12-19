@@ -1,5 +1,8 @@
 /** The menu: the floating bar once the page scrolls, the language list, the full-screen menu. */
 
+/** px of a part that changes with the theme that must show before the theme toggle comes back. */
+const SLIVER = 24;
+
 export function initHeader(): void {
   const header = document.querySelector<HTMLElement>("[data-header]");
   if (!header) return;
@@ -8,8 +11,11 @@ export function initHeader(): void {
   const html = document.documentElement;
   const sections = [...document.querySelectorAll<HTMLElement>("[data-anchor]")];
   let tops: number[] = [];
+  let heights: number[] = [];
   const measure = () => {
-    tops = sections.map((el) => el.getBoundingClientRect().top + scrollY);
+    const boxes = sections.map((el) => el.getBoundingClientRect());
+    tops = boxes.map((r) => r.top + scrollY);
+    heights = boxes.map((r) => r.height);
   };
   const tone = (): "light" | "dark" => {
     if (html.dataset.theme === "dark") return "dark";
@@ -22,6 +28,18 @@ export function initHeader(): void {
     return night ? "dark" : "light";
   };
 
+  // Some parts look the same in both themes (data-one-look; the first screen only while it is
+  // night). While nothing else is on the screen the theme toggle would seem broken: it steps away,
+  // and comes back as soon as a strip of a part that does change shows.
+  const oneLook = (el: HTMLElement) =>
+    el.dataset.oneLook === "night" ? html.dataset.top === "night" : "oneLook" in el.dataset;
+  const themeShows = () =>
+    sections.some((el, i) => {
+      if (oneLook(el)) return false;
+      const top = (tops[i] ?? 0) - scrollY;
+      return top < innerHeight - SLIVER && top + (heights[i] ?? 0) > SLIVER;
+    });
+
   let frame = 0;
   const update = () => {
     frame = 0;
@@ -29,9 +47,16 @@ export function initHeader(): void {
     if (header.hasAttribute("data-bar") !== bar) header.toggleAttribute("data-bar", bar);
     const now = tone();
     if (header.dataset.tone !== now) header.dataset.tone = now;
+    const same = !themeShows();
+    if (header.hasAttribute("data-one-look") !== same)
+      header.toggleAttribute("data-one-look", same);
+    // From now on the toggle fades; the first look sets it at once.
+    if (!header.hasAttribute("data-looked"))
+      requestAnimationFrame(() => header.setAttribute("data-looked", ""));
   };
   const schedule = () => (frame ||= requestAnimationFrame(update));
   addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", schedule);
   new ResizeObserver(() => {
     measure();
     schedule();

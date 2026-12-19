@@ -11,6 +11,7 @@ import Contact from "../views/Contact.astro";
 import Home from "../views/Home.astro";
 import How from "../views/How.astro";
 import Inside from "../views/Inside.astro";
+import Privacy from "../views/Privacy.astro";
 import Security from "../views/Security.astro";
 
 export function getStaticPaths() {
@@ -37,3 +38,4 @@ const i18n = useI18n(code);
 {page === "security" && <Security i18n={i18n} />}
 {page === "inside" && <Inside i18n={i18n} />}
 {page === "contact" && <Contact i18n={i18n} />}
+{page === "privacy" && <Privacy i18n={i18n} />}

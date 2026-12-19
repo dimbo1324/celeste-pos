@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveChannel, telegramLink, whatsappLink } from "../../src/lib/channels";
+import { resolveChannel, telegramLink } from "../../src/lib/channels";
 import {
   MAX_E164_DIGITS,
   MIN_E164_DIGITS,
@@ -21,12 +21,6 @@ describe("phone numbers", () => {
 });
 
 describe("chat links", () => {
-  it("builds a WhatsApp link only for a plausible number", () => {
-    expect(whatsappLink("+598 99 123 456")).toBe("https://wa.me/59899123456");
-    expect(whatsappLink("+598 99 123 456", " Hola ")).toBe("https://wa.me/59899123456?text=Hola");
-    expect(whatsappLink("12345")).toBeNull();
-  });
-
   it("builds a Telegram link only for a possible username", () => {
     expect(telegramLink("@celeste_pos")).toBe("https://t.me/celeste_pos");
     expect(telegramLink("celeste_pos", "hi there")).toBe(
@@ -37,7 +31,7 @@ describe("chat links", () => {
   });
 
   it("caps the message", () => {
-    const link = whatsappLink("+59899123456", "x".repeat(5000)) ?? "";
+    const link = telegramLink("celeste_pos", "x".repeat(5000)) ?? "";
     expect(decodeURIComponent(link.split("text=")[1] ?? "")).toHaveLength(1000);
   });
 

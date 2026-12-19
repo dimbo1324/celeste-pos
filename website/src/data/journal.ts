@@ -11,6 +11,10 @@ export interface JournalDay {
 }
 
 export const JOURNAL: readonly JournalDay[] = [
+  {
+    date: "2026-12-19",
+    source: "Repository celeste-pos: one name, Celeste POS, and the public showcase",
+  },
   { date: "2026-12-18", source: "This repository" },
   { date: "2026-12-15", source: "Tag mvp-stand-trial" },
   { date: "2026-12-13", source: "Commit: the server judges the smile on a short series (D-79)" },

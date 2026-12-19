@@ -432,14 +432,29 @@ const START = 1; // a photo on a screen: the first try the page shows
   }
 
   /* A phone: the same road, downwards, the words beside each disc. */
+  /* A phone: the gates stand in a column taller than the screen, so the answer comes first, right
+     under the buttons that were tapped, and the coin runs its way below it. */
   @media (max-width: 47.99rem) {
+    .try {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .verdicts {
+      order: 1;
+      min-height: 4.75rem;
+      margin-top: 1.5rem;
+    }
+
     .gates {
-      --d: 3.5rem;
+      --d: 3.25rem;
+      order: 2;
+      margin-top: 1.25rem;
     }
 
     .nodes {
       grid-template-columns: minmax(0, 1fr);
-      gap: 1.75rem;
+      gap: 1.25rem;
     }
 
     .node {

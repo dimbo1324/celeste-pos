@@ -280,4 +280,12 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
+
+  /* One card under another (phones, tablets): each a wide landscape, not a tall column of sky
+     made for three side by side. */
+  @media (max-width: 63.99rem) {
+    .card {
+      min-height: clamp(17.5rem, 58vw, 23rem);
+    }
+  }
 </style>

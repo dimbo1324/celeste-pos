@@ -61,9 +61,9 @@ export function composeLetter(s: Sender, familyFirst: boolean): string {
     .join("\n");
 }
 
-/** The subject of the letter: the chosen topic in the language's template, or just "Celeste". */
+/** The subject of the letter: the chosen topic in the language's template, or just "Celeste POS". */
 export function mailSubject(template: string, topicLabel: string): string {
-  return topicLabel ? template.replace("{topic}", topicLabel) : "Celeste";
+  return topicLabel ? template.replace("{topic}", topicLabel) : "Celeste POS";
 }
 
 /** A mail link with the subject and the body; line breaks as mail wants them. */

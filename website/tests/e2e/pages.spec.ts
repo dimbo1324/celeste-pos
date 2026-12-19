@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { LANGS, PAGES, ready, watchErrors } from "./helpers";
+import { expect } from "@playwright/test";
+import { LANGS, PAGES, ready, watchErrors, test } from "./helpers";
 
 for (const lang of LANGS) {
   for (const slug of PAGES) {
@@ -11,7 +11,7 @@ for (const lang of LANGS) {
       const html = page.locator("html");
       await expect(html).toHaveAttribute("lang", lang.code);
       await expect(html).toHaveAttribute("dir", lang.dir);
-      await expect(page).toHaveTitle(/Celeste/);
+      await expect(page).toHaveTitle(/Celeste POS/);
       await expect(page.locator("h1")).toHaveCount(1);
       // Nothing sticks out sideways.
       const overflow = await page.evaluate(

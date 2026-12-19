@@ -14,7 +14,15 @@ const { i18n } = Astro.props;
 const { t } = i18n;
 ---
 
-<footer class="foot" id="foot" data-anchor data-night data-foot aria-labelledby="foot-title">
+<footer
+  class="foot"
+  id="foot"
+  data-anchor
+  data-night
+  data-one-look
+  data-foot
+  aria-labelledby="foot-title"
+>
   <Picture
     src={sunset}
     formats={["avif", "webp"]}
@@ -48,7 +56,7 @@ const { t } = i18n;
       vector-effect="non-scaling-stroke"
     ></path>
   </svg>
-  <div class="wrap">
+  <div class="wrap foot-contacts">
     <Contacts i18n={i18n} />
   </div>
 </footer>
@@ -63,10 +71,12 @@ const { t } = i18n;
     color: #ffffff;
   }
 
+  /* Under the night overlay and the shade of the contacts: at the same level the photo, coming later,
+     would cover both. */
   .foot :global(.foot-photo) {
     position: absolute;
     inset: 0;
-    z-index: -1;
+    z-index: -2;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -81,17 +91,25 @@ const { t } = i18n;
     background: linear-gradient(180deg, #0b103866 0%, #0b103800 45%, #0b103800 70%, #0b10388c 100%);
   }
 
-  /* On a phone the contacts lie over the bright sky: more night under them. */
-  @media (max-width: 48rem) {
-    .foot::before {
-      background: linear-gradient(
-        180deg,
-        #0b103866 0%,
-        #0b103826 34%,
-        #0b1038b3 58%,
-        #0b1038d9 100%
-      );
-    }
+  /* The contacts and the fine print get a band of night under them, edge to edge, wherever the
+     bright horizon of the photo happens to fall at this width: their small labels keep 4.5:1. */
+  .foot-contacts {
+    position: relative;
+  }
+
+  .foot-contacts::before {
+    content: "";
+    position: absolute;
+    inset: -2.5rem calc(50% - 50vw) -1.5rem;
+    z-index: -1;
+    background: linear-gradient(
+      180deg,
+      #0b103800,
+      #0b1038b8 2.5rem,
+      #0b1038b8 calc(100% - 1.5rem),
+      #0b103800
+    );
+    pointer-events: none;
   }
 
   .foot-title {

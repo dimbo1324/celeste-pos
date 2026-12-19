@@ -3,7 +3,8 @@
  * how far it has scrolled becomes a time `T` on the mockup's timeline (seconds). Nothing listens to
  * the wheel: the page scrolls as always. Between the scrolls only the forge lives and
  * throws a spark now and then. After the last frame the scroll heats the figures one by one, the
- * lowest first; how the metal runs is up to gravity (melt.ts).
+ * lowest first; how the metal runs is up to gravity (melt.ts). Phones, tablets and small screens
+ * have the calm cut of RustBlock.astro: there the metal is never made.
  */
 import {
   clamp,
@@ -22,6 +23,8 @@ const DURATION = 4.6; // seconds of the mockup's camera move played over the pin
 const PLAY = 2.16; // screens of scroll that play it; the rest is for the figures and their end
 const MELT = 2.36; // screens after which the lowest figure starts to melt
 const MELT_STEP = 0.17; // and how much further each next one
+/** The calm cut of RustBlock.astro: no liquid metal, no Ferris. Keep the two queries equal. */
+const CALM = "(hover: none), (max-width: 63.99rem), (max-height: 37.5rem)";
 
 export function initRust(root: HTMLElement): void {
   if (reducedMotion()) return;
@@ -31,7 +34,6 @@ export function initRust(root: HTMLElement): void {
   const far = q<HTMLElement>("[data-far]");
   const win = q<HTMLElement>("[data-win]");
   const shade = q<HTMLElement>("[data-shade]");
-  const crab = q<HTMLElement>("[data-crab]");
   const logo = q<HTMLElement>("[data-hud-gear]");
   const facts = [...root.querySelectorAll<HTMLElement>("[data-fact]")];
   const metals = [...root.querySelectorAll<HTMLElement>("[data-metal]")];
@@ -44,6 +46,7 @@ export function initRust(root: HTMLElement): void {
   const term = [...root.querySelectorAll<HTMLElement>("[data-term] > div")];
   const html = document.documentElement;
   const phoneQuery = matchMedia("(max-aspect-ratio: 4/5)");
+  const calm = matchMedia(CALM);
 
   // Typing schedule: every line takes a little time, longer lines a little longer.
   const lengths = rows.map((row) => Number(row.dataset.len) || 0);
@@ -60,13 +63,11 @@ export function initRust(root: HTMLElement): void {
   let top = 0;
   let height = 1;
   let mark = 1;
-  let crabWidth = 1;
   const stand = () => {
     const r = root.getBoundingClientRect();
     top = r.top + scrollY;
     height = r.height;
     mark = logo.offsetWidth;
-    crabWidth = crab.offsetWidth;
   };
 
   const fit = () => {
@@ -138,16 +139,13 @@ export function initRust(root: HTMLElement): void {
     caret.classList.toggle("blink", !typing);
     term.forEach((el, i) => (el.style.opacity = T > total + 0.15 + i * 0.3 ? "1" : "0"));
 
-    // The logo rolls in from the left like a wheel and stops over the figures; Ferris walks in
-    // from the right at the same time. The figures follow one by one. All of it goes back the
-    // same way when the page is scrolled up.
+    // The logo rolls in from the left like a wheel and stops over the figures; Ferris, beside the
+    // title, starts waving once it has come. The figures follow one by one. All of it goes back
+    // the same way when the page is scrolled up.
     const arrive = easeOut(span(T, 1.9, 2.95));
     const dx = (arrive - 1) * (mark * 3 + 180);
     logo.style.transform = `translateX(${dx.toFixed(1)}px) rotate(${(dx / (mark / 2 || 1)).toFixed(3)}rad)`;
-    const walk = arrive > 0.995 ? 0 : 1;
-    const cx = (1 - arrive) * (crabWidth * 2 + 160);
-    crab.style.transform = `translate(${cx.toFixed(1)}px, ${(-Math.abs(Math.sin(cx / 13)) * 5 * walk).toFixed(1)}px) rotate(${(Math.sin(cx / 13) * 4 * walk).toFixed(2)}deg)`;
-    root.classList.toggle("arrived", walk === 0 && near);
+    root.classList.toggle("arrived", arrive > 0.995 && near);
     // Each is drawn like a blade, the glint at its tip, while a small crab runs in before it.
     facts.forEach((el, i) => {
       const k = smooth(span(T, 2.8 + i * 0.36, 3.4 + i * 0.36));
@@ -258,13 +256,16 @@ export function initRust(root: HTMLElement): void {
       struck.step(dt);
     }
     blow = false;
-    // The liquid metal is made ready when the browser has a moment, not in a frame of the scroll.
-    if (melt === undefined && !meltSoon) {
-      meltSoon = true;
-      whenIdle(readyMelt);
+    // The liquid metal is made ready when the browser has a moment, not in a frame of the scroll;
+    // the calm cut never makes it.
+    if (!calm.matches) {
+      if (melt === undefined && !meltSoon) {
+        meltSoon = true;
+        whenIdle(readyMelt);
+      }
+      melt?.aim(hot);
+      melt?.step(dt);
     }
-    melt?.aim(hot);
-    melt?.step(dt);
     beat = requestAnimationFrame(forgeFrame);
   };
   new IntersectionObserver(([entry]) => {

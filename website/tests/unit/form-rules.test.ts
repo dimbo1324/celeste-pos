@@ -71,9 +71,9 @@ describe("the letter", () => {
     );
   });
 
-  it("names the topic in the subject, or just Celeste", () => {
-    expect(mailSubject("Celeste: {topic}", "Investing")).toBe("Celeste: Investing");
-    expect(mailSubject("Celeste: {topic}", "")).toBe("Celeste");
+  it("names the topic in the subject, or just Celeste POS", () => {
+    expect(mailSubject("Celeste POS: {topic}", "Investing")).toBe("Celeste POS: Investing");
+    expect(mailSubject("Celeste POS: {topic}", "")).toBe("Celeste POS");
   });
 
   it("builds a mail link with CRLF line breaks", () => {

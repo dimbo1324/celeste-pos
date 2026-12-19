@@ -1,5 +1,5 @@
 /**
- * Every figure on the site, with where it comes from and when. The owner's rule for Celeste:
+ * Every figure on the site, with where it comes from and when. The owner's rule for Celeste POS:
  * show only what exists in the code and has been checked; nothing is invented, and anything not
  * done yet is not shown as done. Pages format the numbers for each language with Intl.
  */
@@ -11,7 +11,7 @@ export interface Fact<T> {
   readonly date: string;
 }
 
-/** Lines of Rust in the Celeste source code: about 115,000, across seven services, shared crates and tools. */
+/** Lines of Rust in the Celeste POS source code: about 115,000, across seven services, shared crates and tools. */
 export const RUST_LINES: Fact<number> = {
   value: 115_000,
   source: "Line count of the private source repository",

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { LANGS, ready } from "./helpers";
+import { expect } from "@playwright/test";
+import { LANGS, ready, test } from "./helpers";
 
 test("the theme changes at once, and only the toggle animates", async ({ page }) => {
   await page.goto("/");

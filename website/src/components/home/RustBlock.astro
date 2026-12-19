@@ -6,9 +6,11 @@
  * in cinema. It is a forge: sparks fly up from the hot seam in the floor behind the window, more of
  * them the faster the page goes; the title comes out of the fire and cools. In the free corner on the
  * left the Rust logo rolls in like a wheel and stops over the figures, which are drawn one by one
- * like a blade, each with a small crab of its own; Ferris, the crab of Rust, walks in at the lower
- * right. Before the block ends the figures melt and run down into the furnace (src/scripts/melt.ts).
- * The scroll drives all of it, both ways.
+ * like a blade, each with a small crab of its own; Ferris, the crab of Rust, hops in right after the
+ * word Rust of the title. Before the block ends the figures melt and run down into the furnace
+ * (src/scripts/melt.ts). The scroll drives all of it, both ways.
+ * Phones, tablets and small screens get a calmer cut: no Ferris, no figures of liquid metal; the
+ * logo stands right after the word Rust, and the figures are plain small words under the text.
  * The wheel is never captured: the block simply scrolls past.
  * Without JavaScript or with reduced motion it is the finished frame.
  */
@@ -96,9 +98,29 @@ const lines = CODE.map((line) => ({
 const facts = t.rust.facts.map((fact) =>
   i18n.fill(fact, { lines: RUST_LINES.value, tests: RUST_TESTS.value }),
 );
+/**
+ * The title around its word Rust: the mark (Ferris on a computer, the logo elsewhere) stands right
+ * after the word, after its full stop when only the stop follows, so it never comes between words.
+ */
+const title = (() => {
+  const text = t.rust.title;
+  const at = text.indexOf("Rust");
+  if (at < 0) return { before: text, word: "", after: "" };
+  const rest = text.slice(at + 4);
+  const stop = rest.match(/^[.。!！]*/)?.[0] ?? "";
+  return { before: text.slice(0, at), word: `Rust${stop}`, after: rest.slice(stop.length) };
+})();
 ---
 
-<section class="rust" id="rust" data-rust data-anchor data-night aria-labelledby="rust-title">
+<section
+  class="rust"
+  id="rust"
+  data-rust
+  data-anchor
+  data-night
+  data-one-look
+  aria-labelledby="rust-title"
+>
   <svg class="rust-edge" viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0 -2 L1440 -2 L1440 0 Q720 140 0 0Z"></path>
   </svg>
@@ -133,7 +155,7 @@ const facts = t.rust.facts.map((fact) =>
             <div class="far-head">
               <span class="far-brand">
                 <img src={markColor.src} width="36" height="36" alt="" />
-                Celeste
+                Celeste POS
               </span>
               <span class="far-nav">
                 {NAV_PAGES.map((key) => (
@@ -221,17 +243,25 @@ const facts = t.rust.facts.map((fact) =>
     <canvas class="melt" data-melt aria-hidden="true"></canvas>
 
     <div class="rust-copy wrap" data-rust-copy>
-      <div class="floor-crab" data-crab aria-hidden="true">
-        <Ferris />
-      </div>
-      <h2 id="rust-title" class="rust-title fit" style={`--longest: ${longest(t.rust.title)}`}>
+      <h2
+        id="rust-title"
+        class="rust-title fit"
+        style={`--longest: ${longest(t.rust.title) + (title.word ? 2 : 0)}`}
+      >
         <span class="hl">
-          <span>{t.rust.title}</span>
+          {/* One line: in the markup a line break would become a space around the word. */}
+          <!-- prettier-ignore -->
+          <span>{title.before}<span class="rust-word">{title.word}{title.word && (<span class="title-mark" aria-hidden="true"><span class="mark-ferris" data-crab><Ferris /></span><RustGear uid="title" class="mark-gear" /></span>)}</span>{title.after}</span>
         </span>
       </h2>
       <p class="rust-text" data-lang-fade>
         {t.rust.lead}
       </p>
+      <ul class="rust-facts" data-lang-fade>
+        {facts.map((fact) => (
+          <li>{fact}</li>
+        ))}
+      </ul>
     </div>
     <p class="sr-only">{t.rust.figure}</p>
   </div>
@@ -710,8 +740,10 @@ const facts = t.rust.facts.map((fact) =>
     z-index: 4;
   }
 
+  /* As big as the width allows, and no bigger than a short screen leaves room for under the
+     logo and the figures: a wide laptop is not tall. */
   .rust-title {
-    --fit: clamp(3.25rem, 2.7rem + 5.9vw, 10rem);
+    --fit: min(clamp(3.25rem, 2.7rem + 5.9vw, 10rem), 15svh);
     max-width: 5.6em;
     line-height: 0.98;
     color: var(--rust-ash);
@@ -974,15 +1006,83 @@ const facts = t.rust.facts.map((fact) =>
     direction: rtl;
   }
 
-  /* Ferris stands at the lower right, level with the end of the words, a little paler. */
-  .floor-crab {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: clamp(5.5rem, 14vh, 10rem);
-    opacity: 0.88;
-    filter: saturate(0.78) drop-shadow(0 8px 12px #00000080);
-    pointer-events: none;
+  /*
+   * The mark right after the word Rust: Ferris on a computer, the Rust logo on phones, tablets and
+   * small screens. It keeps its own colours while the letters cool from white-hot.
+   */
+  .rust-word {
+    white-space: nowrap;
+  }
+
+  .title-mark {
+    display: inline-flex;
+    align-items: flex-end;
+    margin-inline-start: 0.16em;
+    vertical-align: baseline;
+  }
+
+  .mark-ferris {
+    display: block;
+    width: 1.08em;
+    margin-bottom: -0.04em;
+    filter: saturate(0.85) drop-shadow(0 0.05em 0.08em #00000080);
+  }
+
+  .mark-ferris :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  :global(.mark-gear) {
+    display: none;
+    width: 0.74em;
+    height: 0.74em;
+    margin-bottom: 0.06em;
+    color: var(--rust-spark);
+  }
+
+  /* With motion Ferris hops in once the title has landed. */
+  :global(html.js.motion) .rust .mark-ferris {
+    opacity: 0;
+    transform: translateY(0.3em) scale(0.6);
+    transform-origin: 50% 100%;
+    transition:
+      opacity 0.3s,
+      transform 0.5s cubic-bezier(0.34, 1.6, 0.6, 1);
+  }
+
+  :global(html.js.motion) .rust.titled .mark-ferris {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.55s;
+  }
+
+  /* The figures as plain words, for the calm cut below; a computer shows them in metal. */
+  .rust-facts {
+    display: none;
+    margin: clamp(0.875rem, 2.2vh, 1.25rem) 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--rust-text);
+    font-size: var(--fs-small);
+    line-height: 1.45;
+  }
+
+  .rust-facts li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55em;
+  }
+
+  .rust-facts li::before {
+    content: "";
+    flex: none;
+    width: 0.42em;
+    height: 0.42em;
+    border-radius: 50%;
+    background: var(--rust-spark);
+    translate: 0 -0.08em;
   }
 
   .rust-text {
@@ -994,15 +1094,15 @@ const facts = t.rust.facts.map((fact) =>
     line-height: 1.5;
   }
 
-  :global(html.js.motion) .rust.arrived .floor-crab :global(.claw-left) {
+  :global(html.js.motion) .rust.arrived .mark-ferris :global(.claw-left) {
     animation: claw-wave 4.6s 0.4s ease-in-out infinite;
   }
 
-  :global(html.js.motion) .rust.arrived .floor-crab :global(.claw-right) {
+  :global(html.js.motion) .rust.arrived .mark-ferris :global(.claw-right) {
     animation: snap 4.6s 0.4s ease-in-out infinite;
   }
 
-  :global(html.js.motion) .rust.arrived .floor-crab :global(.eye) {
+  :global(html.js.motion) .rust.arrived .mark-ferris :global(.eye) {
     animation: blink-eye 3.9s 1.4s infinite;
   }
 
@@ -1133,8 +1233,8 @@ const facts = t.rust.facts.map((fact) =>
       filter: none;
     }
 
-    .floor-crab {
-      filter: saturate(0.78);
+    .mark-ferris {
+      filter: saturate(0.85);
     }
 
     :global(html.js.motion) .rust.titled .rust-title > .hl > span {
@@ -1206,11 +1306,52 @@ const facts = t.rust.facts.map((fact) =>
     .rust {
       --bar-h: clamp(20px, 4vh, 40px);
     }
+  }
 
-    .floor-crab {
-      bottom: 100%;
-      width: clamp(4rem, 19vw, 5.5rem);
-      margin-bottom: 0.5rem;
+  /*
+   * Phones, tablets and small screens: a calmer cut. No figures of liquid metal and no Ferris; the
+   * Rust logo stands right after the word, and the figures are small plain words under the text.
+   * The same query decides in scripts/rust.ts that the metal is never made here.
+   */
+  @media (hover: none), (max-width: 63.99rem), (max-height: 37.5rem) {
+    .hud,
+    .melt,
+    .mark-ferris {
+      display: none;
+    }
+
+    :global(.mark-gear) {
+      display: block;
+    }
+
+    .rust-facts {
+      display: grid;
+      gap: 0.2em;
+    }
+
+    :global(html.js.motion) .rust .rust-facts {
+      opacity: 0;
+      transform: translateY(1rem);
+      transition:
+        opacity 0.45s 0.12s var(--ease-out),
+        transform 0.45s 0.12s var(--ease-out);
+    }
+
+    :global(html.js.motion) .rust.titled .rust-facts {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* On a phone the window rises into the room the logo and the figures left, and the words below
+     get a clean floor of soot to stand on. */
+  @media (max-aspect-ratio: 4/5) {
+    .win {
+      top: 120px;
+    }
+
+    .shade {
+      background: linear-gradient(0deg, var(--rust-soot) 40%, #170b06eb 54%, #170b0600 76%);
     }
   }
 </style>

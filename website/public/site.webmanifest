@@ -1,6 +1,6 @@
 {
-  "name": "Celeste: pay with a smile",
-  "short_name": "Celeste",
+  "name": "Celeste POS: pay with a smile",
+  "short_name": "Celeste POS",
   "icons": [
     { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png" }

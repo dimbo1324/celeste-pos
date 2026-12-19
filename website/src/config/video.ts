@@ -7,7 +7,7 @@ import { LINKS } from "../data/contact";
  *   YouTube itself always puts the latest video first, so a new upload is on the site at once,
  *   without a new build. The player loads only after a press on the coin. On since the first
  *   upload (2026-12-19).
- * - "clip": a fragment of the Celeste film served by the site itself, for a channel without
+ * - "clip": a fragment of the Celeste POS film served by the site itself, for a channel without
  *   uploads.
  */
 export type VideoMode = "clip" | "youtube";

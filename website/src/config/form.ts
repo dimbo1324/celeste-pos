@@ -7,12 +7,15 @@
  *   answers 2xx on success, Formspree-style). "Sent" appears only after the service says so.
  *
  * A live mode without an endpoint falls back to the stub.
+ *
+ * The service is Formspree, live since 2026-12-19. `public/_headers` lets the page reach
+ * formspree.io. Its free plan takes 50 messages a month: the end-to-end tests never send one.
  */
 export type FormMode = "stub" | "live";
 
 export const FORM = {
-  mode: "stub" as FormMode,
-  endpoint: "",
+  mode: "live" as FormMode,
+  endpoint: "https://formspree.io/f/mqpbdrzw",
   /** How the service wants the data. */
   format: "json" as "json" | "form",
   /** Give up after this long and keep the visitor's text. */

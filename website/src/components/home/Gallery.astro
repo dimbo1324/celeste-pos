@@ -3,7 +3,8 @@
  * The gallery: photographs hang on the line that runs through the site, and it gives under each of
  * them. The row scrolls sideways (wheel, finger, drag or the round buttons), the pictures swing a
  * little; a press opens one on the whole screen. The buttons sit in the free space under the
- * pictures, never over them, and go round: after the last picture comes the first again.
+ * pictures and go round: after the last picture comes the first again. When that place is off the
+ * screen they float to free room in the part that is seen, so the row can always be turned.
  * The photos: see src/data/gallery.ts.
  */
 import { Picture } from "astro:assets";
@@ -162,10 +163,14 @@ const items = GALLERY.map((place) => {
 
   /* The strip runs left to right in every language (see the row), and so do its buttons. */
   .gallery-nav {
+    position: relative;
+    z-index: 3;
     direction: ltr;
     display: flex;
     gap: 0.625rem;
     width: max-content;
+    /* It glides to free room when its place is off the screen (scripts/gallery.ts). */
+    transition: transform 0.6s cubic-bezier(0.34, 1.2, 0.5, 1);
   }
 
   :global(html:not(.js)) .gallery-nav {

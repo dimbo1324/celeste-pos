@@ -1,6 +1,6 @@
 /**
  * How it works. The route draws itself from the counter to the bank, stopping at every station;
- * the coin rides on its tip and pops up over the bank. The switch turns Celeste off and on: off,
+ * the coin rides on its tip and pops up over the bank. The switch turns Celeste POS off and on: off,
  * the smile goes flat. On narrow screens the route is a list and its line follows the scroll.
  */
 import { animate, back, clamp, reducedMotion, smooth, span } from "./motion";

@@ -34,3 +34,43 @@ export function clearance(
   }
   return least;
 }
+
+export interface Spot {
+  x: number;
+  y: number;
+}
+
+/**
+ * The best free place for a `w` × `h` rectangle inside `view`, keeping `need` from every box: the
+ * roomiest, and of equal ones the nearest to `prefer`. A `current` place that is still free and in
+ * view wins, so nothing jumps while it can stay. Null when there is no free place at all.
+ */
+export function pickSpot(
+  view: Box,
+  w: number,
+  h: number,
+  boxes: readonly Box[],
+  prefer: Spot,
+  need: number,
+  step = 12,
+  current: Spot | null = null,
+): Spot | null {
+  const cap = need * 3;
+  const inView = (s: Spot) =>
+    s.x >= view.l && s.y >= view.t && s.x + w <= view.r && s.y + h <= view.b;
+  if (current && inView(current) && clearance(current.x, current.y, w, h, boxes, cap, need) >= 0)
+    return current;
+  let best: Spot | null = null;
+  let bestScore = -Infinity;
+  for (let y = view.t; y + h <= view.b; y += step)
+    for (let x = view.l; x + w <= view.r; x += step) {
+      const free = clearance(x, y, w, h, boxes, cap, need);
+      if (free < 0) continue;
+      const score = free * 2 - Math.hypot(x - prefer.x, y - prefer.y) * 0.05;
+      if (score > bestScore) {
+        bestScore = score;
+        best = { x, y };
+      }
+    }
+  return best;
+}

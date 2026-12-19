@@ -9,21 +9,30 @@ import flag from "../../assets/photos/flag-uruguay.webp";
 const STRIPS = 16;
 ---
 
-<span class="flag" data-awake aria-hidden="true" style={`--flag: url(${flag.src}); --n: ${STRIPS}`}>
+{/* Quoted: an address with a space (a folder on a computer, in development) breaks a bare url(). */}
+<span
+  class="flag"
+  data-awake
+  aria-hidden="true"
+  style={`--flag: url(${JSON.stringify(flag.src)}); --n: ${STRIPS}`}
+>
   {Array.from({ length: STRIPS }, (_, i) => (
     <i style={`--i: ${i}`} />
   ))}
 </span>
 
 <style>
+  /* On the night blue of the footer the blue stripes would sink: a thin light rim keeps the cloth
+     apart from the sky, and the shadow under it is black, not blue. */
   .flag {
-    --w: 3.5rem;
+    --w: 4.25rem;
     display: inline-flex;
     flex: none;
     width: var(--w);
     aspect-ratio: 3 / 2;
     margin-block: 0.25rem;
-    filter: drop-shadow(0 4px 8px #0b103859);
+    filter: drop-shadow(0 0 0.6px #ffffffd9) drop-shadow(0 0 7px #ffffff38)
+      drop-shadow(0 5px 9px #00000073);
   }
 
   .flag i {
@@ -40,7 +49,7 @@ const STRIPS = 16;
     position: absolute;
     inset: 0;
     background: #06103a;
-    opacity: calc(0.16 - 0.14 * cos(var(--i) * 0.58));
+    opacity: calc(0.09 - 0.08 * cos(var(--i) * 0.58));
   }
 
   :global(html.motion) .flag:global(.awake) i {
@@ -69,10 +78,10 @@ const STRIPS = 16;
   @keyframes fold {
     0%,
     100% {
-      opacity: 0.02;
+      opacity: 0;
     }
     50% {
-      opacity: 0.32;
+      opacity: 0.18;
     }
   }
 </style>

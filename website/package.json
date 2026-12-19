@@ -2,7 +2,7 @@
   "name": "celeste-site",
   "version": "0.1.0",
   "private": true,
-  "description": "Celeste: the showcase site of a face payment system for Android POS terminals. Astro 7, TypeScript, Tailwind CSS v4, Lucide. Static, no backend.",
+  "description": "Celeste POS: the showcase site of a face payment system for Android POS terminals. Astro 7, TypeScript, Tailwind CSS v4, Lucide. Static, no backend.",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"

@@ -4,42 +4,47 @@ import type { Dictionary } from "../types.ts";
  * names no one: a given name alone would sound too familiar. */
 const dict = {
   meta: {
-    siteName: "Celeste",
+    siteName: "Celeste POS",
     pages: {
       home: {
-        title: "Celeste：笑顔で支払う",
+        title: "Celeste POS：笑顔で支払う",
         description:
-          "Celesteなら、レジで顔と笑顔だけで支払えます。Rust製のサーバーで動く試作版で、モンテビデオに住む個人開発者がひとりでつくりました。",
+          "Celeste POSなら、レジで顔と笑顔だけで支払えます。Rust製のサーバーで動く試作版で、モンテビデオに住む個人開発者がひとりでつくりました。",
       },
       how: {
-        title: "しくみ · Celeste",
+        title: "しくみ · Celeste POS",
         description:
           "1回の支払いを最初から最後までたどります。レジ、端末、サーバー、銀行。そして、サーバーが「はい」と言う前に確かめる3つのこと。",
       },
       security: {
-        title: "安全性 · Celeste",
+        title: "安全性 · Celeste POS",
         description:
-          "写真や笑っていない顔、残高のない口座でCelesteをだませるか試してみてください。サーバーがあなたの顔をどう扱うかも紹介します。",
+          "写真や笑っていない顔、残高のない口座でCeleste POSをだませるか試してみてください。サーバーがあなたの顔をどう扱うかも紹介します。",
       },
       inside: {
-        title: "中身 · Celeste",
+        title: "中身 · Celeste POS",
         description:
-          "サーバーは最初から最後までRust製。Celesteが何でできているか、動かすのに何が必要かをまとめました。",
+          "サーバーは最初から最後までRust製。Celeste POSが何でできているか、動かすのに何が必要かをまとめました。",
       },
       contact: {
-        title: "お問い合わせ · Celeste",
+        title: "お問い合わせ · Celeste POS",
         description:
-          "Celesteへの投資、自社製品への組み込み、採用のご相談は、ドミトリー・プリホドコまでお気軽にどうぞ。",
+          "Celeste POSへの投資、自社製品への組み込み、採用のご相談は、ドミトリー・プリホドコまでお気軽にどうぞ。",
       },
       notFound: {
-        title: "ページが見つかりません · Celeste",
+        title: "ページが見つかりません · Celeste POS",
         description: "このアドレスにはページがありません。",
+      },
+      privacy: {
+        title: "データの扱い · Celeste POS",
+        description:
+          "このサイトが集めるもの、ブラウザに残るもの、そして端末の外に出ないものについて。",
       },
     },
   },
   a11y: {
     skip: "本文へスキップ",
-    home: "Celeste、ホーム",
+    home: "Celeste POS、ホーム",
     mainNav: "メイン",
     menuOpen: "メニューを開く",
     menuClose: "メニューを閉じる",
@@ -60,7 +65,7 @@ const dict = {
   },
   hero: {
     title: ["カードも、スマホもいらない。", "笑顔ひとつで。"],
-    sub: "Celesteなら、レジで顔と笑顔だけで支払えます。Rust製のサーバーで動く試作版を、個人開発者がひとりでつくりました。",
+    sub: "Celeste POSなら、レジで顔と笑顔だけで支払えます。Rust製のサーバーで動く試作版を、個人開発者がひとりでつくりました。",
     hint: "線を下に引いてください",
     handle: "線を下に引いて、笑顔で支払う",
     paid: "お支払い完了。それだけです。",
@@ -68,12 +73,12 @@ const dict = {
   },
   rust: {
     title: "Rustで書いています。",
-    lead: "Rustは、安全性と速さを両立したモダンな言語です。Celesteの主な言語で、サーバーはすべてRustで書かれています。",
+    lead: "Rustは、安全性と速さを両立したモダンな言語です。Celeste POSの主な言語で、サーバーはすべてRustで書かれています。",
     facts: ["Rustのコード{lines}行", "{tests}件を超えるテスト", "CPU 2コア、GPUなし"],
-    figure: "このページのために書いたRustのサンプル（Celesteのソースコードではありません）",
+    figure: "このページのために書いたRustのサンプル（Celeste POSのソースコードではありません）",
     comments: {
       about: "**Rust**はモダンで安全、そして速い言語。",
-      sample: "このページ用のサンプル。Celesteのソースではない。",
+      sample: "このページ用のサンプル。Celeste POSのソースではない。",
       fast: "**速い**：機械語にコンパイル、GCなし、停止なし。",
       safe: "**安全**：nullなし、データ競合なし、解放後使用なし。",
       modern: "**モダン**：async、強い型付け、ひとつのツールで全部。",
@@ -139,21 +144,21 @@ const dict = {
       },
       {
         title: "次の目標",
-        text: "最初の本物の銀行。それまでCelesteは非営利のプロジェクトです。",
+        text: "最初の本物の銀行。それまでCeleste POSは非営利のプロジェクトです。",
       },
     ],
   },
   video: {
     title: "最新の動画",
-    text: "Celesteチャンネルの最新動画が、いつでもここで見られます。",
+    text: "Celeste POSチャンネルの最新動画が、いつでもここで見られます。",
     textClip:
-      "Celesteの映像作品からの抜粋です。チャンネルに動画が公開されたら、最新のものがここで再生されます。",
+      "Celeste POSの映像作品からの抜粋です。チャンネルに動画が公開されたら、最新のものがここで再生されます。",
     follow: "再生すると、スクロールしても動画がついてきます。",
     open: "YouTubeで見る",
     play: "動画を再生",
     pause: "動画を一時停止",
     close: "ミニプレーヤーを閉じる",
-    cover: "動画のカバー：Celesteの端末が次々と支払いを受け付けている",
+    cover: "動画のカバー：Celeste POSの端末が次々と支払いを受け付けている",
     seek: "再生位置を移動",
     full: "全画面",
     more: "その他",
@@ -165,7 +170,7 @@ const dict = {
     cards: [
       {
         title: "投資家の方",
-        text: "Celesteを動く試作版から、最初の本物の銀行まで進めるために。",
+        text: "Celeste POSを動く試作版から、最初の本物の銀行まで進めるために。",
         go: "投資について話す",
       },
       {
@@ -182,7 +187,7 @@ const dict = {
   },
   me: {
     title: "こんにちは、ドミトリーです。",
-    text: "ソフトウェアと自動化のフリーランスエンジニアで、お仕事のご相談を受け付けています。モンテビデオに住み、Celesteをひとりで開発しています。",
+    text: "ソフトウェアと自動化のフリーランスエンジニアで、お仕事のご相談を受け付けています。モンテビデオに住み、Celeste POSをひとりで開発しています。",
     cv: "経歴書を見る",
     photo: "ドミトリー・プリホドコ",
     turn: "ドミトリーがこちらを向く",
@@ -203,7 +208,7 @@ const dict = {
   },
   gallery: {
     title: "笑顔の舞台裏",
-    text: "レジ、コード、そしてCelesteが生まれる街。いまの写真はUnsplashのもので、近いうちに自分で撮った写真に差し替えます。",
+    text: "レジ、コード、そしてCeleste POSが生まれる街。いまの写真はUnsplashのもので、近いうちに自分で撮った写真に差し替えます。",
     open: "画像を開く：{title}",
     prev: "前の画像",
     next: "次の画像",
@@ -296,7 +301,7 @@ const dict = {
       name: "端末モード",
       title: "自分の笑顔で支払う",
       offer:
-        "このスマホやパソコンをCelesteの端末に。使うのはあなたのカメラと笑顔だけ、登録は不要です。",
+        "このスマホやパソコンをCeleste POSの端末に。使うのはあなたのカメラと笑顔だけ、登録は不要です。",
       open: "端末を開く",
       text: "金額を入力してボタンを押し、カメラに向かって笑ってください。",
       privacy:
@@ -312,12 +317,16 @@ const dict = {
     link: "プロジェクトの開発日誌",
     entries: [
       {
+        title: "名前はCeleste POSに",
+        text: "プロジェクトの名前をひとつにまとめ、公開できる部分をGitHubに置きました。このサイトと映像、ブランドです。製品のコードは非公開のままです。",
+      },
+      {
         title: "このサイト",
         text: "同じ開発者がつくりました。主役は、笑顔になる一本の線です。",
       },
       {
         title: "試験運用",
-        text: "Celesteが実機の端末で動いています。テストサーバーと銀行シミュレーターにつないでいます。",
+        text: "Celeste POSが実機の端末で動いています。テストサーバーと銀行シミュレーターにつないでいます。",
       },
       {
         title: "笑顔はサーバーが判定",
@@ -341,7 +350,7 @@ const dict = {
       },
       {
         title: "端末での同意",
-        text: "お客さまはレジでCelesteを有効にし、その前に同意します。",
+        text: "お客さまはレジでCeleste POSを有効にし、その前に同意します。",
       },
       {
         title: "Rust製のサーバー",
@@ -367,9 +376,11 @@ const dict = {
     email: "メール",
     telegram: "Telegram",
     youtube: "YouTube",
+    github: "GitHub",
     linkedin: "LinkedIn",
     fine: "非営利プロジェクト、{month}",
     place: "ウルグアイ・モンテビデオ、UTC−3",
+    privacy: "データの扱い",
   },
   closing: {
     next: "次へ",
@@ -410,7 +421,7 @@ const dict = {
       },
       {
         q: "誰なのか？",
-        a: "Celesteを有効にした人たちの顔と照合します。",
+        a: "Celeste POSを有効にした人たちの顔と照合します。",
       },
       {
         q: "笑ったか？",
@@ -420,8 +431,8 @@ const dict = {
     asksEnd: "3回「はい」なら、支払いは銀行へ。",
     onoffTitle: "使いたいときにオン。オフも同じくらい簡単。",
     onoffText:
-      "Celesteを有効にするのは一度だけ、あなたの同意のうえで。オフにすれば、あなたの顔を表す数値は削除されます。",
-    toggle: "このお客さまのCeleste",
+      "Celeste POSを有効にするのは一度だけ、あなたの同意のうえで。オフにすれば、あなたの顔を表す数値は削除されます。",
+    toggle: "このお客さまのCeleste POS",
   },
   security: {
     title: "だましてみて。",
@@ -430,7 +441,7 @@ const dict = {
     gates: ["生身の人", "登録済みの顔", "笑顔", "十分な残高"],
     hints: [
       "画面に映した写真や動画ではない",
-      "Celesteを有効にした顔",
+      "Celeste POSを有効にした顔",
       "複数のフレームで読み取る",
       "銀行が金額を承認する",
     ],
@@ -509,6 +520,7 @@ const dict = {
     phoneHint: "国際形式で、+と国番号から入力してください",
     message: "ご相談内容",
     consent: "返信のためにこの情報を使ってかまいません。",
+    privacy: "いただいた情報の扱いについて",
     send: "送信",
     sending: "送信中…",
     errors: {
@@ -543,7 +555,7 @@ const dict = {
       title: "送信しました。ありがとうございます。",
       text: "ドミトリーより{email}宛てにご返信いたします。",
     },
-    mailSubject: "Celeste：{topic}",
+    mailSubject: "Celeste POS：{topic}",
     mailLong:
       "メッセージが長すぎてメールのリンクに入らないため、ボタンでコピーします。開いたメールに貼り付けてください。",
     mailPaste: "（ここにメッセージを貼り付けてください。コピー済みです。）",
@@ -554,11 +566,57 @@ const dict = {
       email: "メール",
       linkedin: "LinkedIn",
       youtube: "YouTube",
+      github: "GitHub",
       channel: "Telegramチャンネル",
       scan: "スキャンしてチャンネルを開く",
       chat: "チャットは近日公開",
+      chatOpen: "チャットのほうが気軽なら",
       telegram: "Telegram",
-      whatsapp: "WhatsApp",
+    },
+  },
+  privacy: {
+    title: "データの扱い",
+    lead: "このサイトが集めるもの、ブラウザに残るもの、端末の外に出ないものを、わかりやすくまとめました。",
+    updated: "{date}更新",
+    form: {
+      title: "フォーム",
+      text: [
+        "お問い合わせフォームでは、お名前、メールアドレス、メッセージをお聞きします。ミドルネーム、会社名、電話番号は任意です。いただいた情報は、お返事をするためだけに使います。",
+        "入力中の内容は下書きとしてこのタブに残るので、再読み込みしても消えません。タブを閉じると消去されます。",
+      ],
+      stub: "いまのところ、フォームからは何も送信されません。代わりに、入力した文面でお使いのメールアプリを開けるので、{email} へのメールはご自身で送っていただきます。",
+      live: "メッセージはフォームサービスのFormspreeを通じて私のメールボックスに届き、私が削除するまでFormspreeにも控えが残ります。読むのは私だけで、お返事以外には使いません。メールマガジンや広告に使うこともありません。",
+    },
+    camera: {
+      title: "カメラ",
+      text: [
+        "カメラが動くのは端末モードのときだけで、それもあなたが許可した場合に限ります。映像はブラウザの中で処理され、顔と笑顔を探すだけです。端末の外に出ることはなく、保存も送信もされず、誰かを識別することもありません。",
+        "顔を見つけるモデルは、外部ではなくこのサイトから読み込みます。端末モードを閉じると、カメラは止まります。",
+      ],
+    },
+    video: {
+      title: "動画",
+      text: [
+        "トップページの動画は、youtube-nocookie.com を通じてYouTubeが再生します。再生ボタンを押すまでは読み込まれず、それまでページがYouTubeに接続することはありません。再生が始まると、YouTube自身のルールが適用されます。",
+      ],
+    },
+    browser: {
+      title: "ブラウザに残るもの",
+      text: [
+        "テーマの選択と「動きを減らす」の設定は、ブラウザのデータを消去するまで残ります。",
+        "いくつかのメモはこのタブの中だけに残り、タブを閉じると消えます。フォームの下書きや、ギャラリーで開いていた写真など、どこまで見たかの記録です。",
+        "Cookie、アクセス解析、広告は使っていません。フォントもこのサイトから配信しています。",
+      ],
+    },
+    others: {
+      title: "ほかのサイト",
+      text: [
+        "Telegram、YouTube、GitHub、LinkedInへのリンクは、それぞれのサイトを開きます。そこでは各サイトのプライバシールールが適用されます。",
+      ],
+    },
+    ask: {
+      title: "お問い合わせ",
+      text: "保存している情報の確認や削除をご希望の場合は、{email} までご連絡ください。",
     },
   },
   notFound: {

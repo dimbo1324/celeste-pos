@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { ready } from "./helpers";
+import { expect } from "@playwright/test";
+import { ready, test } from "./helpers";
 
 /** Which gates pass, stop or are never reached, for each try (as in src/scripts/security.ts). */
 const EXPECTED = [

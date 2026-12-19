@@ -4,40 +4,45 @@ import type { Dictionary } from "../types.ts";
  * sending names no one: a given name alone would sound too familiar. */
 const dict = {
   meta: {
-    siteName: "Celeste",
+    siteName: "Celeste POS",
     pages: {
       home: {
-        title: "Celeste：微笑支付",
+        title: "Celeste POS：微笑支付",
         description:
-          "有了 Celeste，顾客在收银台刷脸、微笑就能付款。这是一个可运行的原型，服务器用 Rust 编写，由蒙得维的亚的一位独立开发者独自完成。",
+          "有了 Celeste POS，顾客在收银台刷脸、微笑就能付款。这是一个可运行的原型，服务器用 Rust 编写，由蒙得维的亚的一位独立开发者独自完成。",
       },
       how: {
-        title: "工作原理 · Celeste",
+        title: "工作原理 · Celeste POS",
         description:
           "从头到尾跟着一笔付款走一遍：收银台、终端、服务器和银行，以及服务器在点头之前要问的三个问题。",
       },
       security: {
-        title: "安全 · Celeste",
-        description: "试试用照片、不笑的脸或者空账户骗过 Celeste，再看看服务器会怎样处理你的脸。",
+        title: "安全 · Celeste POS",
+        description:
+          "试试用照片、不笑的脸或者空账户骗过 Celeste POS，再看看服务器会怎样处理你的脸。",
       },
       inside: {
-        title: "技术 · Celeste",
-        description: "服务器从头到尾都用 Rust 编写。Celeste 由哪些部分组成，运行它需要什么。",
+        title: "技术 · Celeste POS",
+        description: "服务器从头到尾都用 Rust 编写。Celeste POS 由哪些部分组成，运行它需要什么。",
       },
       contact: {
-        title: "联系我 · Celeste",
+        title: "联系我 · Celeste POS",
         description:
-          "想投资 Celeste、把它集成到你的产品里，或者想聘请德米特里·普里霍季科，都可以给他写信。",
+          "想投资 Celeste POS、把它集成到你的产品里，或者想聘请德米特里·普里霍季科，都可以给他写信。",
       },
       notFound: {
-        title: "页面不存在 · Celeste",
+        title: "页面不存在 · Celeste POS",
         description: "这个地址没有页面。",
+      },
+      privacy: {
+        title: "你的数据 · Celeste POS",
+        description: "本站收集什么、你的浏览器保存什么，以及哪些内容永远不会离开你的设备。",
       },
     },
   },
   a11y: {
     skip: "跳到正文",
-    home: "Celeste 首页",
+    home: "Celeste POS 首页",
     mainNav: "主导航",
     menuOpen: "打开菜单",
     menuClose: "关闭菜单",
@@ -58,7 +63,7 @@ const dict = {
   },
   hero: {
     title: ["不用卡，不用手机。", "只需一个微笑。"],
-    sub: "有了 Celeste，顾客在收银台刷脸、微笑，就能完成付款。这是一个可运行的原型，服务器用 Rust 编写，由一位独立开发者独自打造。",
+    sub: "有了 Celeste POS，顾客在收银台刷脸、微笑，就能完成付款。这是一个可运行的原型，服务器用 Rust 编写，由一位独立开发者独自打造。",
     hint: "向下拉这条线",
     handle: "向下拉这条线，用微笑付款",
     paid: "已付款。就是这么简单。",
@@ -66,12 +71,12 @@ const dict = {
   },
   rust: {
     title: "用 Rust 编写。",
-    lead: "Rust 是一门现代编程语言，既安全又快速。它是 Celeste 的主要语言，整个服务器都用它编写。",
+    lead: "Rust 是一门现代编程语言，既安全又快速。它是 Celeste POS 的主要语言，整个服务器都用它编写。",
     facts: ["{lines} 行 Rust 代码", "超过 {tests} 个测试", "两个 CPU 核心，不用显卡"],
-    figure: "为本页编写的 Rust 示例代码（并非 Celeste 的源代码）",
+    figure: "为本页编写的 Rust 示例代码（并非 Celeste POS 的源代码）",
     comments: {
       about: "**Rust** 是一门现代、安全、快速的语言。",
-      sample: "为本页编写的示例，并非 Celeste 源代码。",
+      sample: "为本页编写的示例，并非 Celeste POS 源代码。",
       fast: "**快**：编译成机器码，没有垃圾回收，没有停顿。",
       safe: "**安全**：没有 null，没有数据竞争，没有释放后使用。",
       modern: "**现代**：async、强类型，一个工具搞定一切。",
@@ -137,20 +142,20 @@ const dict = {
       },
       {
         title: "下一步",
-        text: "第一家真正的银行。在那之前，Celeste 保持非商业性质。",
+        text: "第一家真正的银行。在那之前，Celeste POS 保持非商业性质。",
       },
     ],
   },
   video: {
     title: "最新视频",
-    text: "这里总会播放 Celeste 频道的最新视频。",
-    textClip: "Celeste 影片的一个片段。等频道发布视频后，最新的一条就会在这里播放。",
+    text: "这里总会播放 Celeste POS 频道的最新视频。",
+    textClip: "Celeste POS 影片的一个片段。等频道发布视频后，最新的一条就会在这里播放。",
     follow: "点击播放，滚动页面时视频会一直跟着你。",
     open: "在 YouTube 上观看",
     play: "播放视频",
     pause: "暂停视频",
     close: "关闭小窗播放器",
-    cover: "视频封面：一台 Celeste 终端接连完成一笔又一笔付款",
+    cover: "视频封面：一台 Celeste POS 终端接连完成一笔又一笔付款",
     seek: "拖动视频进度",
     full: "全屏",
     more: "更多",
@@ -162,7 +167,7 @@ const dict = {
     cards: [
       {
         title: "投资人",
-        text: "帮 Celeste 从可运行的原型走到第一家真正的银行。",
+        text: "帮 Celeste POS 从可运行的原型走到第一家真正的银行。",
         go: "聊聊投资",
       },
       {
@@ -179,7 +184,7 @@ const dict = {
   },
   me: {
     title: "你好，我是德米特里。",
-    text: "我是一名独立的软件和自动化工程师，正在寻找工作机会。我住在蒙得维的亚，一个人开发 Celeste。",
+    text: "我是一名独立的软件和自动化工程师，正在寻找工作机会。我住在蒙得维的亚，一个人开发 Celeste POS。",
     cv: "查看我的简历",
     photo: "德米特里·普里霍季科",
     turn: "德米特里转向你",
@@ -200,7 +205,7 @@ const dict = {
   },
   gallery: {
     title: "微笑背后",
-    text: "收银台、代码，还有诞生 Celeste 的这座城市。这些照片暂时来自 Unsplash，很快会换成我自己拍的。",
+    text: "收银台、代码，还有诞生 Celeste POS 的这座城市。这些照片暂时来自 Unsplash，很快会换成我自己拍的。",
     open: "打开图片：{title}",
     prev: "上一张",
     next: "下一张",
@@ -292,7 +297,7 @@ const dict = {
     mode: {
       name: "终端模式",
       title: "用你自己的微笑付款",
-      offer: "把这部手机或这台电脑变成一台 Celeste 终端：用你的摄像头和你的微笑，无需注册。",
+      offer: "把这部手机或这台电脑变成一台 Celeste POS 终端：用你的摄像头和你的微笑，无需注册。",
       open: "打开终端",
       text: "输入金额，点按钮，然后对着摄像头微笑。",
       privacy:
@@ -308,12 +313,16 @@ const dict = {
     link: "项目开发日志",
     entries: [
       {
+        title: "统一名称：Celeste POS",
+        text: "项目从此只用一个名字，公开的部分放在 GitHub 上：这个网站、影片和品牌设计。产品本身的代码仍不公开。",
+      },
+      {
         title: "这个网站",
         text: "由同一位开发者打造，整个网站围绕一条会微笑的线展开。",
       },
       {
         title: "开始试运行",
-        text: "Celeste 在真实终端上运行，连着测试服务器和银行模拟器。",
+        text: "Celeste POS 在真实终端上运行，连着测试服务器和银行模拟器。",
       },
       {
         title: "由服务器判断微笑",
@@ -337,7 +346,7 @@ const dict = {
       },
       {
         title: "在终端上征得同意",
-        text: "顾客在收银台开通 Celeste，开通前先表示同意。",
+        text: "顾客在收银台开通 Celeste POS，开通前先表示同意。",
       },
       {
         title: "Rust 服务器",
@@ -363,9 +372,11 @@ const dict = {
     email: "邮箱",
     telegram: "Telegram",
     youtube: "YouTube",
+    github: "GitHub",
     linkedin: "LinkedIn",
     fine: "非商业项目，{month}",
     place: "乌拉圭蒙得维的亚，UTC−3",
+    privacy: "你的数据",
   },
   closing: {
     next: "下一页",
@@ -406,7 +417,7 @@ const dict = {
       },
       {
         q: "是谁？",
-        a: "把这张脸和开通了 Celeste 的人进行比对。",
+        a: "把这张脸和开通了 Celeste POS 的人进行比对。",
       },
       {
         q: "笑了吗？",
@@ -415,8 +426,8 @@ const dict = {
     ],
     asksEnd: "三个“是”，付款就发往银行。",
     onoffTitle: "想开就开，想关就关。",
-    onoffText: "你只需在同意后开通一次 Celeste。关掉它，描述你面部的那些数字就会被删除。",
-    toggle: "为这位顾客开通 Celeste",
+    onoffText: "你只需在同意后开通一次 Celeste POS。关掉它，描述你面部的那些数字就会被删除。",
+    toggle: "为这位顾客开通 Celeste POS",
   },
   security: {
     title: "试试骗过它。",
@@ -425,7 +436,7 @@ const dict = {
     gates: ["真人", "已开通的顾客", "微笑", "余额充足"],
     hints: [
       "不是屏幕上的照片或视频",
-      "开通过 Celeste 的脸",
+      "开通过 Celeste POS 的脸",
       "在多帧画面中读取",
       "银行批准这笔金额",
     ],
@@ -504,6 +515,7 @@ const dict = {
     phoneHint: "国际格式，以 + 和国家代码开头",
     message: "你想聊些什么？",
     consent: "可以用这些信息回复我。",
+    privacy: "我如何处理你的信息",
     send: "发送",
     sending: "正在发送…",
     errors: {
@@ -535,7 +547,7 @@ const dict = {
       title: "已发送，谢谢！",
       text: "德米特里会回复到 {email}。",
     },
-    mailSubject: "Celeste：{topic}",
+    mailSubject: "Celeste POS：{topic}",
     mailLong: "你的消息太长，放不进邮件链接，所以按钮会把它复制下来。请粘贴到打开的邮件里。",
     mailPaste: "（请在这里粘贴你的消息，内容已经复制好了。）",
     noscript: "这个表单需要 JavaScript。也可以直接给我写信：",
@@ -545,11 +557,57 @@ const dict = {
       email: "邮箱",
       linkedin: "LinkedIn",
       youtube: "YouTube",
+      github: "GitHub",
       channel: "Telegram 频道",
       scan: "扫码打开频道",
       chat: "聊天即将开放",
+      chatOpen: "更喜欢聊天？",
       telegram: "Telegram",
-      whatsapp: "WhatsApp",
+    },
+  },
+  privacy: {
+    title: "你的数据",
+    lead: "本站收集什么、你的浏览器保存什么、哪些内容永远不会离开你的设备，这里用大白话说清楚。",
+    updated: "更新于 {date}",
+    form: {
+      title: "表单",
+      text: [
+        "你给我写信时，表单会请你填写姓名、邮箱和留言，也可以选填中间名、公司和电话。这些信息我只用来做一件事：给你回信。",
+        "你输入的内容会作为草稿留在当前浏览器标签页里，刷新页面也不会丢失。关闭标签页，草稿就会清除。",
+      ],
+      stub: "目前表单本身不会发送任何内容。它会帮你打开自己的邮件应用并填好正文，由你亲自把邮件发到 {email}。",
+      live: "你的留言会通过表单服务 Formspree 发到我的邮箱，Formspree 会保存一份副本，直到我把它删除。只有我本人阅读，也只用来回复你。不会拿去群发邮件，也没有广告。",
+    },
+    camera: {
+      title: "摄像头",
+      text: [
+        "只有在终端模式下，并且经过你的允许，摄像头才会打开。画面直接在你的浏览器里分析，用来找到人脸和微笑。画面不会离开你的设备，不会被保存，也不会发送到任何地方，更不会识别任何人。",
+        "找人脸的模型从本站加载，不经过第三方。关闭终端模式，摄像头随即关闭。",
+      ],
+    },
+    video: {
+      title: "视频",
+      text: [
+        "首页的视频由 YouTube 播放，地址是 youtube-nocookie.com。只有在你点击播放后才会加载，在此之前页面不会连接 YouTube。开始播放后，适用 YouTube 自己的规则。",
+      ],
+    },
+    browser: {
+      title: "你的浏览器保存什么",
+      text: [
+        "你选择的主题和“减少动效”设置会保存在浏览器里，直到你清除浏览器数据。",
+        "还有几条记录只保存在当前标签页，关闭后就会消失：表单草稿，以及你浏览到的位置，比如画廊里打开的那张照片。",
+        "没有 Cookie，没有统计分析，没有广告。字体也由本站提供。",
+      ],
+    },
+    others: {
+      title: "其他网站",
+      text: [
+        "指向 Telegram、YouTube、GitHub 和 LinkedIn 的链接会打开这些网站，那里适用它们各自的隐私规则。",
+      ],
+    },
+    ask: {
+      title: "问我",
+      text: "想知道我保存了你的哪些信息，或者希望删除，请写信到 {email}。",
     },
   },
   notFound: {

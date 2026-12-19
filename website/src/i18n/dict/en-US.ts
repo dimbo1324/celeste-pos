@@ -6,42 +6,47 @@
  */
 const en = {
   meta: {
-    siteName: "Celeste",
+    siteName: "Celeste POS",
     pages: {
       home: {
-        title: "Celeste: pay with a smile",
+        title: "Celeste POS: pay with a smile",
         description:
-          "Celeste lets people pay at the counter with their face and a smile. It’s a working prototype with a Rust server, built by a single independent developer in Montevideo.",
+          "Celeste POS lets people pay at the counter with their face and a smile. It’s a working prototype with a Rust server, built by a single independent developer in Montevideo.",
       },
       how: {
-        title: "How it works · Celeste",
+        title: "How it works · Celeste POS",
         description:
           "Follow one payment from start to finish through the counter, the terminal, the server and the bank, plus the three questions the server asks before it says yes.",
       },
       security: {
-        title: "Security · Celeste",
+        title: "Security · Celeste POS",
         description:
-          "Try to fool Celeste with a photo, a straight face or an empty account. Then see what the server does with your face.",
+          "Try to fool Celeste POS with a photo, a straight face or an empty account. Then see what the server does with your face.",
       },
       inside: {
-        title: "Inside · Celeste",
+        title: "Inside · Celeste POS",
         description:
-          "The server is Rust from end to end. What Celeste is made of, and what it takes to run it.",
+          "The server is Rust from end to end. What Celeste POS is made of, and what it takes to run it.",
       },
       contact: {
-        title: "Say hello · Celeste",
+        title: "Say hello · Celeste POS",
         description:
-          "Write to Dmitrii Prikhodko about investing in Celeste, building it into your product, or hiring him.",
+          "Write to Dmitrii Prikhodko about investing in Celeste POS, building it into your product, or hiring him.",
       },
       notFound: {
-        title: "Page not found · Celeste",
+        title: "Page not found · Celeste POS",
         description: "There’s no page at this address.",
+      },
+      privacy: {
+        title: "Your data · Celeste POS",
+        description:
+          "What this site collects, what your browser keeps and what never leaves your device.",
       },
     },
   },
   a11y: {
     skip: "Skip to content",
-    home: "Celeste, home page",
+    home: "Celeste POS, home page",
     mainNav: "Main",
     menuOpen: "Open menu",
     menuClose: "Close menu",
@@ -62,7 +67,7 @@ const en = {
   },
   hero: {
     title: ["No\u00a0card. No\u00a0phone.", "Just a\u00a0smile."],
-    sub: "Celeste lets people pay at the counter with their face and a smile. A working prototype with a Rust server, built by one independent developer.",
+    sub: "Celeste POS lets people pay at the counter with their face and a smile. A working prototype with a Rust server, built by one independent developer.",
     hint: "Pull the line down",
     handle: "Pull the line down to pay with a smile",
     paid: "Paid. That’s the whole idea.",
@@ -70,12 +75,12 @@ const en = {
   },
   rust: {
     title: "Written in\u00a0Rust.",
-    lead: "Rust is a modern language that’s both safe and fast. It’s the main language behind Celeste, and the whole server is written in it.",
+    lead: "Rust is a modern language that’s both safe and fast. It’s the main language behind Celeste POS, and the whole server is written in it.",
     facts: ["{lines} lines of Rust", "More than {tests} tests", "Two CPU cores, no graphics card"],
-    figure: "Sample Rust written for this page (it isn’t the Celeste source code)",
+    figure: "Sample Rust written for this page (it isn’t the Celeste POS source code)",
     comments: {
       about: "**Rust** is a modern, safe and fast language.",
-      sample: "Written for this page. Not the Celeste source.",
+      sample: "Written for this page. Not the Celeste POS source.",
       fast: "**Fast**: machine code, no garbage collector, no pauses.",
       safe: "**Safe**: no null, no data races, no use after free.",
       modern: "**Modern**: async, strong types, one tool for everything.",
@@ -141,21 +146,21 @@ const en = {
       },
       {
         title: "Next",
-        text: "The first real bank. Until then, Celeste stays non-commercial.",
+        text: "The first real bank. Until then, Celeste POS stays non-commercial.",
       },
     ],
   },
   video: {
     title: "Latest video",
-    text: "The newest upload from the Celeste channel always lands here.",
+    text: "The newest upload from the Celeste POS channel always lands here.",
     textClip:
-      "A clip from the Celeste film. Once the channel starts posting, its newest video will play right here.",
+      "A clip from the Celeste POS film. Once the channel starts posting, its newest video will play right here.",
     follow: "Press play and it’ll follow you as you scroll.",
     open: "Watch on YouTube",
     play: "Play video",
     pause: "Pause video",
     close: "Close mini player",
-    cover: "Video cover showing a Celeste terminal taking one payment after another",
+    cover: "Video cover showing a Celeste POS terminal taking one payment after another",
     seek: "Seek through the video",
     full: "Full screen",
     more: "More",
@@ -167,7 +172,7 @@ const en = {
     cards: [
       {
         title: "Investors",
-        text: "To take Celeste from a working prototype to its first real bank.",
+        text: "To take Celeste POS from a working prototype to its first real bank.",
         go: "Talk about investing",
       },
       {
@@ -184,7 +189,7 @@ const en = {
   },
   me: {
     title: "Hi, I’m Dmitrii.",
-    text: "I’m an independent software and automation engineer, and I’m open to work. I live in Montevideo and build Celeste on my own.",
+    text: "I’m an independent software and automation engineer, and I’m open to work. I live in Montevideo and build Celeste POS on my own.",
     cv: "Read my résumé",
     photo: "Dmitrii Prikhodko",
     turn: "Dmitrii turns toward you",
@@ -205,7 +210,7 @@ const en = {
   },
   gallery: {
     title: "Behind the smile",
-    text: "The counter, the code and the city where Celeste is made. For now these photos are from Unsplash; mine will take their place soon.",
+    text: "The counter, the code and the city where Celeste POS is made. For now these photos are from Unsplash; mine will take their place soon.",
     open: "Open picture: {title}",
     prev: "Previous picture",
     next: "Next picture",
@@ -298,7 +303,7 @@ const en = {
       name: "Terminal mode",
       title: "Pay with your own smile",
       offer:
-        "Turn this phone or computer into a Celeste terminal. Your camera, your smile, no sign-up.",
+        "Turn this phone or computer into a Celeste POS terminal. Your camera, your smile, no sign-up.",
       open: "Open the terminal",
       text: "Type an amount, press the button and smile at the camera.",
       privacy:
@@ -314,12 +319,16 @@ const en = {
     link: "Project journal",
     entries: [
       {
+        title: "One name: Celeste POS",
+        text: "The project has a single name now, and its public side is on GitHub: this site, the films and the brand. The product code stays private.",
+      },
+      {
         title: "This site",
         text: "Made by the same developer, around a single line that can smile.",
       },
       {
         title: "Trial run",
-        text: "Celeste is running on real terminals, with the test server and a bank simulator.",
+        text: "Celeste POS is running on real terminals, with the test server and a bank simulator.",
       },
       {
         title: "The server judges the smile",
@@ -343,7 +352,7 @@ const en = {
       },
       {
         title: "Consent at the terminal",
-        text: "Customers turn Celeste on right at the counter, and they agree to it first.",
+        text: "Customers turn Celeste POS on right at the counter, and they agree to it first.",
       },
       {
         title: "The server in Rust",
@@ -369,9 +378,11 @@ const en = {
     email: "Email",
     telegram: "Telegram",
     youtube: "YouTube",
+    github: "GitHub",
     linkedin: "LinkedIn",
     fine: "A non-commercial project, {month}",
     place: "Montevideo, Uruguay, UTC−3",
+    privacy: "Your data",
   },
   closing: {
     next: "Next up",
@@ -412,7 +423,7 @@ const en = {
       },
       {
         q: "Who is it?",
-        a: "The face is matched against people who turned Celeste on.",
+        a: "The face is matched against people who turned Celeste POS on.",
       },
       {
         q: "Did they smile?",
@@ -422,8 +433,8 @@ const en = {
     asksEnd: "Three yeses, and the payment goes to the bank.",
     onoffTitle: "On when you want it. Off just as easily.",
     onoffText:
-      "You turn Celeste on once, with your consent. Turn it off, and the numbers that describe your face are deleted.",
-    toggle: "Celeste for this customer",
+      "You turn Celeste POS on once, with your consent. Turn it off, and the numbers that describe your face are deleted.",
+    toggle: "Celeste POS for this customer",
   },
   security: {
     title: "Try to fool it.",
@@ -432,7 +443,7 @@ const en = {
     gates: ["Live person", "Known customer", "Smile", "Enough money"],
     hints: [
       "Not a photo or a video on a screen",
-      "A face that turned Celeste on",
+      "A face that turned Celeste POS on",
       "Read across several frames",
       "The bank approves the amount",
     ],
@@ -512,6 +523,7 @@ const en = {
     phoneHint: "International format, starting with + and the country code",
     message: "What would you like to talk about?",
     consent: "You may use these details to get back to me.",
+    privacy: "How I handle your details",
     send: "Send",
     sending: "Sending…",
     errors: {
@@ -545,7 +557,7 @@ const en = {
       title: "Sent. Thank you, {given}.",
       text: "Dmitrii will reply to {email}.",
     },
-    mailSubject: "Celeste: {topic}",
+    mailSubject: "Celeste POS: {topic}",
     mailLong:
       "Your message is too long for an email link, so the button copies it instead. Just paste it into the email that opens.",
     mailPaste: "(Paste your message here. It’s already been copied.)",
@@ -556,11 +568,57 @@ const en = {
       email: "Email",
       linkedin: "LinkedIn",
       youtube: "YouTube",
+      github: "GitHub",
       channel: "Telegram channel",
       scan: "Scan to open the channel",
       chat: "Chat coming soon",
+      chatOpen: "Prefer a chat?",
       telegram: "Telegram",
-      whatsapp: "WhatsApp",
+    },
+  },
+  privacy: {
+    title: "Your data.",
+    lead: "What this site collects, what your browser keeps and what never leaves your device, in plain words.",
+    updated: "Updated {date}",
+    form: {
+      title: "The form",
+      text: [
+        "When you write to me, the form asks for your name, your email and your message and, if you like, a middle name, a company and a phone number. I use them for one thing only: to reply to you.",
+        "While you type, a draft stays in this browser tab, so a reload doesn’t lose it. Closing the tab clears it.",
+      ],
+      stub: "Right now the form sends nothing by itself. It offers to open your own email app with your text, and you send that email to {email} yourself.",
+      live: "Your message goes through Formspree, a form service, to my mailbox, and Formspree keeps a copy until I delete it. I read it myself and use it only to reply. No mailing lists, no ads.",
+    },
+    camera: {
+      title: "The camera",
+      text: [
+        "The camera turns on only in terminal mode, and only after you allow it. The picture is read right in your browser to find a face and a smile. It never leaves your device, it isn’t stored or sent anywhere, and nobody is recognized.",
+        "The face model loads from this site, not from anyone else. Close terminal mode and the camera turns off.",
+      ],
+    },
+    video: {
+      title: "Videos",
+      text: [
+        "The video on the home page is played by YouTube, from youtube-nocookie.com. It loads only after you press play, and until then the page doesn’t contact YouTube. Once it plays, YouTube’s own rules apply.",
+      ],
+    },
+    browser: {
+      title: "What your browser keeps",
+      text: [
+        "Your choice of theme and of less motion stays in your browser until you clear its data.",
+        "A few notes stay in this tab only and go away when you close it: the form draft and where you left off, like the picture open in the gallery.",
+        "No cookies, no analytics, no ads. The fonts come from this site too.",
+      ],
+    },
+    others: {
+      title: "Other sites",
+      text: [
+        "Links to Telegram, YouTube, GitHub and LinkedIn open those sites, and their own privacy rules apply there.",
+      ],
+    },
+    ask: {
+      title: "Ask me",
+      text: "To find out what I keep about you, or to have it deleted, write to {email}.",
     },
   },
   notFound: {

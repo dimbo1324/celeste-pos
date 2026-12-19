@@ -39,7 +39,7 @@ export interface Mate {
 /** What must not be covered: elements by their box, and texts by the lines they really take. */
 const THINGS =
   "input:not([type=radio], [type=checkbox]), .ta, .chip, .check, .btn, .qr img, .sent-line";
-const TEXTS = "h1, h2, h3, p, legend, .field > label:not(.check), dt, dd";
+const TEXTS = "h1, h2, h3, p, legend, .field > label:not(.check), dt, dd, a";
 
 export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate | null {
   const el = root.querySelector<HTMLElement>("[data-mate]");
@@ -223,6 +223,8 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
   window.visualViewport?.addEventListener("resize", () => awake && later(180));
   root.addEventListener("focusin", () => later(60));
   new ResizeObserver(() => awake && later(60)).observe(root);
+  // A spot found before the fonts came was measured on other letters: look again.
+  document.fonts?.addEventListener("loadingdone", () => awake && later(60));
   new MutationObserver(() => awake && later(30)).observe(root, {
     subtree: true,
     attributes: true,

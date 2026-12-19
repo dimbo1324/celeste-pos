@@ -5,11 +5,98 @@
  * first and back. The place in the row is kept over a reload.
  */
 import { nextStop } from "../lib/carousel";
+import { type Box, type Spot, pickSpot } from "../lib/room";
 import { recall, remember, returned } from "./memory";
 import { animate, clamp, easeOut, lerp, reducedMotion } from "./motion";
 
 /** The place in the row is noted this long after the scrolling stops, not on every frame. */
 const NOTE_AFTER = 200; // ms
+/** px the buttons keep from the words and the photos when they look for room. */
+const NAV_NEED = 18;
+/** px kept free at the bottom of the screen, over the line that follows the scroll. */
+const NAV_FLOOR = 34;
+
+/**
+ * The round buttons live under the photos. When that place is off the screen (a short window, a
+ * big zoom) they go, like the smiley of the form, to free room in the part of the gallery that is
+ * on the screen: beside the title, between the words and the photos. With no free room at all they
+ * stand at the bottom of what is seen, over the row, so the gallery can always be turned.
+ */
+function floatNav(root: HTMLElement, reduce: boolean): void {
+  const nav = root.querySelector<HTMLElement>(".gallery-nav");
+  const foot = root.querySelector<HTMLElement>(".gallery-foot");
+  if (!nav || !foot) return;
+  const header = document.querySelector<HTMLElement>("[data-header]");
+  const words = [...root.querySelectorAll<HTMLElement>(".gallery-head :is(h2, p)")];
+  const frames = [...root.querySelectorAll<HTMLElement>("[data-gallery-open]")];
+  let dx = 0;
+  let dy = 0;
+  /** Where it floats, in page coordinates, while it floats. */
+  let spot: Spot | null = null;
+
+  const go = (x: number, y: number) => {
+    dx = x;
+    dy = y;
+    nav.style.transform = x || y ? `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` : "";
+    nav.classList.toggle("afloat", Boolean(x || y));
+  };
+
+  const taken = (): Box[] => {
+    const boxes: Box[] = [];
+    const add = (r: DOMRect) => {
+      if (r.width && r.height) boxes.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+    };
+    const range = document.createRange();
+    for (const el of words) {
+      range.selectNodeContents(el);
+      for (const r of range.getClientRects()) add(r);
+    }
+    for (const el of frames) add(el.getBoundingClientRect());
+    return boxes;
+  };
+
+  const place = () => {
+    const g = root.getBoundingClientRect();
+    const n = nav.getBoundingClientRect();
+    const home = { x: n.left - dx, y: n.top - dy };
+    const lane = foot.getBoundingClientRect();
+    const view = {
+      l: lane.left,
+      t: Math.max(g.top, (header?.getBoundingClientRect().bottom ?? 0) + 12),
+      r: lane.right,
+      b: Math.min(g.bottom, innerHeight - NAV_FLOOR),
+    };
+    // At home when home is seen, or when too little of the gallery is seen to matter.
+    const homeSeen = home.y >= view.t && home.y + n.height <= view.b;
+    if (homeSeen || view.b - view.t < n.height * 2) {
+      spot = null;
+      return go(0, 0);
+    }
+    const prefer = { x: home.x, y: view.b - n.height };
+    const current = spot ? { x: spot.x, y: spot.y - scrollY } : null;
+    const free = pickSpot(view, n.width, n.height, taken(), prefer, NAV_NEED, 12, current);
+    const to = free ?? prefer;
+    spot = { x: to.x, y: to.y + scrollY };
+    go(to.x - home.x, to.y - home.y);
+  };
+
+  let soon = 0;
+  const later = (ms = 90) => {
+    clearTimeout(soon);
+    soon = window.setTimeout(place, ms);
+  };
+  let near = false;
+  new IntersectionObserver(
+    ([entry]) => {
+      near = Boolean(entry?.isIntersecting);
+      if (near) later(0);
+    },
+    { rootMargin: "20% 0px" },
+  ).observe(root);
+  addEventListener("scroll", () => near && later(), { passive: true });
+  addEventListener("resize", () => near && later(150));
+  if (reduce) nav.style.transition = "none";
+}
 
 export function initGallery(root: HTMLElement): void {
   const row = root.querySelector<HTMLElement>("[data-gallery-row]");
@@ -96,6 +183,7 @@ export function initGallery(root: HTMLElement): void {
   };
   prev.addEventListener("click", () => step(-1));
   next.addEventListener("click", () => step(1));
+  floatNav(root, reduce);
 
   // ---- a mouse pulls the row ----
   let pull: { x: number; left: number; v: number; t: number; moved: boolean } | null = null;

@@ -39,7 +39,7 @@ const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, 
         <img class="mark-color" src={markColor.src} width="36" height="36" alt="" />
       </span>
       <span class="brand-name" translate="no">
-        Celeste
+        Celeste POS
       </span>
     </a>
 
@@ -85,7 +85,7 @@ const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, 
             <img class="mark-color" src={markColor.src} width="32" height="32" alt="" />
           </span>
           <span class="brand-name" translate="no">
-            Celeste
+            Celeste POS
           </span>
         </a>
         <button
@@ -347,6 +347,30 @@ const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, 
     margin-left: auto;
     align-items: center;
     gap: 1.125rem;
+  }
+
+  /* Over parts that look the same in both themes the toggle steps away (scripts/header.ts): its
+     place stays, so nothing else in the row moves. Before the script has looked, a page that opens
+     on such a part (the night of the home page, the 404) starts without it, with no fade. */
+  .site-header[data-one-look] .head-tools :global(.theme-toggle),
+  :global(html.js:is([data-page="home"][data-top="night"], [data-page="notFound"]))
+    .site-header:not([data-looked])
+    .head-tools
+    :global(.theme-toggle) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .site-header[data-looked] .head-tools :global(.theme-toggle) {
+    transition:
+      opacity 0.4s var(--ease-out),
+      visibility 0s;
+  }
+
+  .site-header[data-looked][data-one-look] .head-tools :global(.theme-toggle) {
+    transition:
+      opacity 0.4s var(--ease-out),
+      visibility 0s 0.4s;
   }
 
   .same {

@@ -288,6 +288,15 @@ const dict = {
       yes: "SIM",
       note: "NADA FOI COBRADO",
     },
+    card: {
+      title: "Pago com um sorriso",
+      call: "Agora tente com o seu",
+      alt: "Recibo com a linha do seu sorriso",
+      share: "Compartilhar",
+      save: "Salvar a imagem",
+      write: "Escreva para mim",
+      text: "Paguei com um sorriso. Agora é a sua vez.",
+    },
     try: {
       title: "Experimente",
       text: "Este terminal funciona como o de verdade, só que é desenhado. Digite um valor, olhe e sorria.",
@@ -623,6 +632,7 @@ const dict = {
       text: [
         "A câmera só liga no modo terminal, e só depois que você permitir. A imagem é analisada no próprio navegador para encontrar um rosto e um sorriso. Ela nunca sai do seu aparelho, não é guardada nem enviada a lugar nenhum, e ninguém é reconhecido.",
         "O modelo que encontra o rosto é carregado deste site, não de terceiros. Feche o modo terminal e a câmera desliga.",
+        "Depois de um pagamento com sorriso, o navegador desenha um recibo. Nele há só a linha do seu sorriso, nunca o seu rosto, e a imagem fica com você até que você mesmo a compartilhe.",
       ],
     },
     video: {

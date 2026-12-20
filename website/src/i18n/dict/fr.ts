@@ -293,6 +293,15 @@ const dict = {
       yes: "OUI",
       note: "AUCUN ARGENT DÉBITÉ",
     },
+    card: {
+      title: "Payé d’un sourire",
+      call: "Essayez avec le vôtre",
+      alt: "Un reçu avec la ligne de votre sourire",
+      share: "Partager",
+      save: "Enregistrer l’image",
+      write: "M’écrire",
+      text: "J’ai payé d’un sourire. À votre tour.",
+    },
     try: {
       title: "Essayez vous-même",
       text: "Ce terminal fonctionne comme le vrai, sauf qu’il est dessiné. Tapez un montant, regardez, souriez.",
@@ -633,6 +642,7 @@ const dict = {
       text: [
         "La caméra ne s’allume qu’en mode terminal, et seulement si vous l’autorisez. L’image est analysée directement dans votre navigateur pour trouver un visage et un sourire. Elle ne quitte jamais votre appareil, n’est ni enregistrée ni envoyée nulle part, et personne n’est reconnu.",
         "Le modèle qui repère le visage se charge depuis ce site, pas depuis un tiers. Fermez le mode terminal, et la caméra s’éteint.",
+        "Après un paiement d’un sourire, le navigateur dessine un reçu. On n’y voit que la ligne de votre sourire, jamais votre visage, et l’image reste chez vous tant que vous ne la partagez pas vous-même.",
       ],
     },
     video: {

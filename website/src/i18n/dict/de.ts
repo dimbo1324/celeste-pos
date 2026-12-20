@@ -288,6 +288,15 @@ const dict = {
       yes: "JA",
       note: "KEIN GELD GEFLOSSEN",
     },
+    card: {
+      title: "Mit einem Lächeln bezahlt",
+      call: "Jetzt du",
+      alt: "Ein Beleg mit der Linie deines Lächelns",
+      share: "Teilen",
+      save: "Bild speichern",
+      write: "Schreib mir",
+      text: "Ich habe mit einem Lächeln bezahlt. Jetzt bist du dran.",
+    },
     try: {
       title: "Probier es selbst",
       text: "Dieses Terminal funktioniert wie das echte, es ist nur gezeichnet. Betrag eingeben, hinschauen, lächeln.",
@@ -627,6 +636,7 @@ const dict = {
       text: [
         "Die Kamera geht nur im Terminalmodus an, und erst wenn du es erlaubst. Das Bild wird direkt in deinem Browser ausgewertet, um ein Gesicht und ein Lächeln zu finden. Es verlässt dein Gerät nie, wird weder gespeichert noch irgendwohin geschickt, und niemand wird erkannt.",
         "Das Modell, das das Gesicht findet, lädt von dieser Website, nicht von Dritten. Schließt du den Terminalmodus, geht die Kamera aus.",
+        "Nach dem Bezahlen mit einem Lächeln zeichnet der Browser einen Beleg. Darauf ist nur die Linie deines Lächelns, nie dein Gesicht, und das Bild bleibt bei dir, bis du es selbst teilst.",
       ],
     },
     video: {

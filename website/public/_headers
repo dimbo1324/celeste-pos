@@ -3,7 +3,8 @@
 #
 # The policy blocks since 2026-12-19, after the live site had shown no reports. To try a change first,
 # rename the header to Content-Security-Policy-Report-Only: the browser then names and blocks nothing.
-# The form service, Formspree, is already allowed in connect-src.
+# The form service, Formspree, is already allowed in connect-src; blob: there is the engine of the
+# terminal's camera, which the page loads by itself to show how much of it has come.
 # Pages keep the host's own short cache; only the hashed build files are cached for a year.
 
 /*
@@ -11,7 +12,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: mediastream:; connect-src 'self' https://formspree.io; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: mediastream:; connect-src 'self' blob: https://formspree.io; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

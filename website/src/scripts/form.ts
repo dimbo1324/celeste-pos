@@ -487,7 +487,8 @@ export function initForms(): void {
     link.closest<HTMLElement>("[popover]")?.hidePopover?.();
     if (sheet) {
       e.preventDefault();
-      opener = link;
+      // A link of the terminal mode has just closed it: the focus goes back to what had opened that.
+      opener = link.closest("dialog") ? (document.activeElement as HTMLElement) : link;
       open(topic);
       return;
     }

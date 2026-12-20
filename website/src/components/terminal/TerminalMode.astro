@@ -4,6 +4,7 @@
  * then the app on the whole screen; a real camera looks for a real smile, in this browser only.
  * It is an imitation and says so. Without a camera there is a button instead of the smile.
  */
+import { statSync } from "node:fs";
 import type { I18n } from "../../i18n";
 import Screen from "./Screen.astro";
 
@@ -13,9 +14,20 @@ interface Props {
 
 const { i18n } = Astro.props;
 const t = i18n.t.terminal;
+/** What scripts/smile.ts loads. An answer that comes compressed does not say how long it will be. */
+const bytes = [
+  "node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm",
+  "src/assets/models/face_landmarker.task",
+].reduce((sum, file) => sum + statSync(file).size, 0);
 ---
 
-<dialog class="tmode" data-tmode data-name={t.mode.name} aria-labelledby="tmode-title">
+<dialog
+  class="tmode"
+  data-tmode
+  data-name={t.mode.name}
+  data-bytes={bytes}
+  aria-labelledby="tmode-title"
+>
   <div class="tmode-in" data-tmode-in>
     <div class="about">
       <h2 id="tmode-title">{t.mode.title}</h2>

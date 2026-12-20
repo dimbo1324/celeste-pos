@@ -8,6 +8,7 @@
  * Nothing is paid and nothing is sent.
  */
 import { parseJson } from "../lib/json";
+import { type SmileLine, drawnLine } from "../lib/smile-line";
 import { buzz } from "./buzz";
 import { leadTo } from "./glide";
 import { animate, back, clamp, lerp, reducedMotion } from "./motion";
@@ -28,6 +29,8 @@ export class Terminal {
   /** Set by the terminal mode: opens the camera, or says there is none. */
   camera: (() => Promise<Camera | null>) | null = null;
   onState: ((state: State) => void) | null = null;
+  /** Set by the terminal mode: what goes on the receipt. */
+  onPaid: ((paid: { sum: string; when: string; line: SmileLine }) => void) | null = null;
 
   private readonly say: Say;
   private readonly money: Intl.NumberFormat;
@@ -37,6 +40,8 @@ export class Terminal {
   private fresh = true;
   private run = 0;
   private bent = 0;
+  /** The lines of the mouth while the smile held. */
+  private smiles: SmileLine[] = [];
   private answer: ((smiled: boolean) => void) | null = null;
   private halt: (() => void) | null = null;
 
@@ -112,6 +117,17 @@ export class Terminal {
     this.show();
   }
 
+  /** The camera is still on its way: the oval fills with the sun as it comes. `share` is 0..1. */
+  loading(share: number) {
+    const on = this.state === "look" && share < 1;
+    this.root.classList.toggle("loading", on);
+    if (this.state !== "look") return;
+    this.ring?.style.setProperty("stroke-dashoffset", (on ? 1 - share : 0).toFixed(3));
+    const hint = this.one("[data-hint-line]");
+    const part = new Intl.NumberFormat(this.root.dataset.locale, { style: "percent" });
+    if (hint && on) hint.textContent = `${this.say.loading ?? ""} · ${part.format(share)}`;
+  }
+
   private check(i: number, ok: boolean) {
     this.one(`[data-check="${i}"]`)?.classList.toggle("ok", ok);
   }
@@ -148,7 +164,7 @@ export class Terminal {
     this.run++;
     this.answer = null;
     this.halt?.();
-    this.root.classList.remove("good", "seen");
+    this.root.classList.remove("good", "seen", "loading");
     this.set(500);
     this.to("entry");
   }
@@ -172,7 +188,8 @@ export class Terminal {
     const run = ++this.run;
     const here = () => run === this.run;
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    this.root.classList.remove("good", "seen");
+    this.root.classList.remove("good", "seen", "loading");
+    this.smiles = [];
     for (let i = 0; i < 4; i++) this.check(i, false);
     this.bend(0);
     this.ring?.style.setProperty("stroke-dashoffset", "0");
@@ -228,6 +245,8 @@ export class Terminal {
     if (small) small.textContent = when;
     const slip = this.root.closest("[data-device]")?.querySelector("[data-slip-when]");
     if (slip) slip.textContent = when;
+    const sum = this.money.format(this.cents / 100);
+    this.onPaid?.({ sum, when, line: drawnLine(this.smiles) });
     this.to("paid");
   }
 
@@ -284,6 +303,7 @@ export class Terminal {
       shown = lerp(shown, rise, 0.5);
       this.bend(shown);
       held = rise > 0.85 ? held + 1 : 0;
+      if (held && seen?.mouth) this.smiles.push(seen.mouth);
       if (held >= 4) return this.reply(true);
       await new Promise((r) => setTimeout(r, 50));
     }

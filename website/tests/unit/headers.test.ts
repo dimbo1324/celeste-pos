@@ -24,7 +24,7 @@ describe("public/_headers", () => {
   });
 
   it("lets the page reach the form service and the video, and nobody else", () => {
-    expect(policy.get("connect-src")).toEqual(["'self'", new URL(FORM.endpoint).origin]);
+    expect(policy.get("connect-src")).toEqual(["'self'", "blob:", new URL(FORM.endpoint).origin]);
     expect(policy.get("frame-src")).toEqual([new URL(VIDEO.embedUrl).origin]);
     expect([...policy.values()].flat()).not.toContain("*");
     expect(policy.get("default-src")).toEqual(["'self'"]);

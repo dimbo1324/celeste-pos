@@ -8,6 +8,7 @@
  */
 import { Delete } from "@lucide/astro";
 import type { I18n } from "../../i18n";
+import { pathFor } from "../../i18n/routes";
 
 interface Props {
   i18n: I18n;
@@ -123,24 +124,56 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0"];
       </div>
     </div>
 
-    <div class="tm-view paid">
-      <span class="seal yes">
-        <svg viewBox="0 0 60 60" aria-hidden="true">
-          <path pathLength="1" d="M16 31 L26 41 L45 20"></path>
-        </svg>
-      </span>
-      <p class="verdict" data-verdict>
-        {t.say.paid}
-      </p>
-      <b class="sum" data-total translate="no">
-        {money(5)}
-      </b>
-      <p class="small" data-when translate="no"></p>
-      <p class="small demo-note">{t.say.paidNote}</p>
-      <button class="main" type="button" data-again>
-        {t.again}
-      </button>
-    </div>
+    {/* Paid with one's own smile: the receipt is the thing, a picture with its line (receipt.ts). */}
+    {mode === "camera" ? (
+      <div class="tm-view paid own">
+        <p class="verdict" data-verdict>
+          {t.say.paid}
+        </p>
+        <div class="print">
+          <canvas
+            data-card
+            width="1080"
+            height="1350"
+            role="img"
+            aria-label={t.card.alt}
+            data-words={JSON.stringify({ ...t.receipt, ...t.card })}
+            data-address={pathFor(i18n.locale, "home")}
+          />
+        </div>
+        <p class="small demo-note">{t.say.paidNote}</p>
+        <button class="main sun" type="button" data-card-share>
+          {t.card.share}
+        </button>
+        <div class="pair">
+          <a class="plain" href={pathFor(i18n.locale, "contact")} data-open-form>
+            {t.card.write}
+          </a>
+          <button class="plain" type="button" data-again>
+            {t.again}
+          </button>
+        </div>
+      </div>
+    ) : (
+      <div class="tm-view paid">
+        <span class="seal yes">
+          <svg viewBox="0 0 60 60" aria-hidden="true">
+            <path pathLength="1" d="M16 31 L26 41 L45 20" />
+          </svg>
+        </span>
+        <p class="verdict" data-verdict>
+          {t.say.paid}
+        </p>
+        <b class="sum" data-total translate="no">
+          {money(5)}
+        </b>
+        <p class="small" data-when translate="no" />
+        <p class="small demo-note">{t.say.paidNote}</p>
+        <button class="main" type="button" data-again>
+          {t.again}
+        </button>
+      </div>
+    )}
 
     <div class="tm-view refused">
       <span class="seal no">
@@ -278,7 +311,8 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0"];
     margin: 4cqw 0;
   }
 
-  button {
+  button,
+  a.plain {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -454,6 +488,12 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0"];
     filter: drop-shadow(0 0 3px #6cc3ff);
   }
 
+  /* The camera is on its way: the sun rises around the oval. */
+  .tm.loading .tm-ring .left {
+    stroke: var(--sun);
+    filter: none;
+  }
+
   .tm.good .tm-ring .left {
     stroke: #3ddc84;
     filter: drop-shadow(0 0 4px #3ddc84);
@@ -620,6 +660,71 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0"];
 
   .refused .plain {
     width: 100%;
+  }
+
+  /* The receipt comes out from above, line by line; what to do with it stands under it. */
+  .own {
+    gap: 2cqw;
+    padding-block: 0 5cqw;
+  }
+
+  .own .verdict {
+    font-size: 7cqw;
+  }
+
+  .print {
+    flex: 1 1 0;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .print canvas {
+    display: block;
+    min-height: 0;
+    height: 100%;
+    max-width: 100%;
+    border-radius: 3cqw;
+    object-fit: contain;
+  }
+
+  :global(html.motion) .tm[data-state="paid"] .print canvas {
+    animation: print 1.2s 0.15s steps(22) both;
+  }
+
+  @keyframes print {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  .own .main {
+    margin-top: 0;
+  }
+
+  .sun {
+    background: var(--sun);
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2cqw;
+    width: 100%;
+  }
+
+  .pair .plain {
+    min-height: 13cqw;
+    padding: 1cqw 2cqw;
+    font-size: 4.4cqw;
+    line-height: 1.1;
+    text-align: center;
+    text-decoration: none;
+    text-wrap: balance;
   }
 
   .under:empty {

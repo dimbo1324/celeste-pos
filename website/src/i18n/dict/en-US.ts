@@ -291,6 +291,15 @@ const en = {
       yes: "YES",
       note: "NO MONEY MOVED",
     },
+    card: {
+      title: "Paid with a smile",
+      call: "Now try yours",
+      alt: "A receipt with the line of your smile",
+      share: "Share",
+      save: "Save the picture",
+      write: "Write to me",
+      text: "I paid with a smile. Your turn.",
+    },
     try: {
       title: "Try it yourself",
       text: "This terminal works like the real one, it’s just drawn. Type an amount, look, smile.",
@@ -630,6 +639,7 @@ const en = {
       text: [
         "The camera turns on only in terminal mode, and only after you allow it. The picture is read right in your browser to find a face and a smile. It never leaves your device, it isn’t stored or sent anywhere, and nobody is recognized.",
         "The face model loads from this site, not from anyone else. Close terminal mode and the camera turns off.",
+        "After a payment with a smile the browser draws a receipt. Only the line of your smile is on it, never your face, and the picture stays with you until you share it yourself.",
       ],
     },
     video: {

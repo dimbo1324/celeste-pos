@@ -1,7 +1,16 @@
-/** The menu: the floating bar once the page scrolls, the language list, the full-screen menu. */
+/** The menu: the floating bar once the page scrolls, the language list, the full-screen menu. On a
+ * phone the bar leaves while the page is read downwards and comes back with the first move up. */
+
+import { clamp } from "./motion";
 
 /** px of a part that changes with the theme that must show before the theme toggle comes back. */
 const SLIVER = 24;
+/** Where the phone layout of the menu ends, as in Header.astro. */
+const NARROW = "(max-width: 74.99rem)";
+/** px of a move that count: a resting finger trembles. */
+const MOVE = 10;
+/** The menu is in use: by a keyboard, or with its list of languages open. */
+const IN_USE = ":focus-visible, details[open]";
 
 export function initHeader(): void {
   const header = document.querySelector<HTMLElement>("[data-header]");
@@ -40,9 +49,27 @@ export function initHeader(): void {
       return top < innerHeight - SLIVER && top + (heights[i] ?? 0) > SLIVER;
     });
 
+  // Reading on, nobody needs the menu: on a phone it would cover a tenth of the screen for nothing.
+  const narrow = matchMedia(NARROW);
+  let from = scrollY;
+  const hide = () => {
+    const y = clamp(scrollY, 0, html.scrollHeight - innerHeight);
+    const top = y < innerHeight * 0.3;
+    if (!narrow.matches || top || header.querySelector(IN_USE)) from = y;
+    const away = header.hasAttribute("data-hidden");
+    // The turning point: from there on a move of a few px decides.
+    if (away ? y > from : y < from) from = y;
+    if (!narrow.matches || top) header.removeAttribute("data-hidden");
+    else if (Math.abs(y - from) > MOVE) {
+      header.toggleAttribute("data-hidden", y > from);
+      from = y;
+    }
+  };
+
   let frame = 0;
   const update = () => {
     frame = 0;
+    hide();
     const bar = scrollY > 24;
     if (header.hasAttribute("data-bar") !== bar) header.toggleAttribute("data-bar", bar);
     const now = tone();
@@ -56,6 +83,8 @@ export function initHeader(): void {
   };
   const schedule = () => (frame ||= requestAnimationFrame(update));
   addEventListener("scroll", schedule, { passive: true });
+  // Whoever goes through the page with a keyboard sees where it is.
+  header.addEventListener("focusin", () => header.removeAttribute("data-hidden"));
   addEventListener("resize", schedule);
   new ResizeObserver(() => {
     measure();

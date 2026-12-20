@@ -404,10 +404,11 @@ html.motion.lang-in [data-lang-fade] {
   }
 }
 
-/* A phone would blur the page behind the bar again on every frame of a scroll: a denser tint. */
+/* A phone would blur the page behind the bar again on every frame of a scroll: a denser tint, so
+   dense that no heading shines through. */
 @media (hover: none) {
   .glass {
-    --glass-alpha: 88%;
+    --glass-alpha: 96%;
     backdrop-filter: none;
   }
 }

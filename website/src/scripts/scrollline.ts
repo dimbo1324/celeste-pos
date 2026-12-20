@@ -1,9 +1,10 @@
 /**
  * The line of the scroll (see ScrollLine.astro): where the page is, the line bends into a smile and
  * two dots ride above it. The sign follows with a little inertia and bends deeper the faster it
- * goes; at the end of the page it opens wide. It draws only while something moves.
+ * goes; at the end of the page it opens wide. It draws only while something moves. On a touch screen it
+ * lies at the very edge and is smaller, so it does not run through the words that are read.
  */
-import { clamp, lerp, reducedMotion } from "./motion";
+import { clamp, lerp, reducedMotion, touchScreen } from "./motion";
 
 export function initScrollLine(root: HTMLElement): void {
   const rail = root.querySelector<SVGPathElement>("[data-sline-rail]");
@@ -17,7 +18,9 @@ export function initScrollLine(root: HTMLElement): void {
   const html = document.documentElement;
   const reduce = reducedMotion();
 
-  const DEEP = 10; // the bend of the resting smile, px
+  const touch = touchScreen();
+  const DEEP = touch ? 7 : 10; // the bend of the resting smile, px
+  const LIFT = touch ? 10 : 22; // px from the edge of the window to the line; at the end of the page 22
   let W = 1;
   let H = 52;
   let max = 0;
@@ -30,9 +33,9 @@ export function initScrollLine(root: HTMLElement): void {
   const goal = () => PAD + (W - 2 * PAD) * clamp(max ? scrollY / max : 0);
 
   const draw = (gap: number) => {
-    const y = H - 22;
+    const y = H - lerp(LIFT, 22, wide);
     const f = (n: number) => n.toFixed(1);
-    const s = lerp(lerp(19, 27, wide), 40, iron);
+    const s = lerp(lerp(touch ? 15 : 19, 27, wide), 40, iron);
     const q = lerp(lerp(bend, 17, wide), 4, iron);
     // The same curve as in the menu: the line comes in flat, dips between two corners, goes on.
     const dip = (from: number, to: number) =>
@@ -45,9 +48,9 @@ export function initScrollLine(root: HTMLElement): void {
     const lag = clamp(gap * -0.08, -5, 5);
     dots.forEach((dot, i) => {
       const side = i ? 1 : -1;
-      dot.setAttribute("cx", f(x + side * lerp(7, 9.5, wide) + lag));
-      dot.setAttribute("cy", f(y - lerp(8, 11, wide)));
-      dot.setAttribute("r", f(lerp(2.5, 3.3, wide)));
+      dot.setAttribute("cx", f(x + side * lerp(touch ? 5.5 : 7, 9.5, wide) + lag));
+      dot.setAttribute("cy", f(y - lerp(touch ? 6 : 8, 11, wide)));
+      dot.setAttribute("r", f(lerp(touch ? 2 : 2.5, 3.3, wide)));
     });
     grip.style.transform = `translate(${f(x)}px, ${f(y - 9)}px)`;
     gear.style.transform = `rotate(${((x - PAD) / 14).toFixed(3)}rad)`;
@@ -59,7 +62,7 @@ export function initScrollLine(root: HTMLElement): void {
     const to = goal();
     const gap = to - x;
     x = reduce || x < 0 ? to : x + gap * 0.24;
-    const deep = DEEP + Math.min(8, Math.abs(gap) * 0.12);
+    const deep = DEEP + Math.min(touch ? 3 : 8, Math.abs(gap) * 0.12);
     const open = max > 0 && scrollY >= max - 2 ? 1 : 0;
     const gearing = html.dataset.rust === "pinned" ? 1 : 0;
     bend = reduce ? DEEP : lerp(bend, deep, 0.3);

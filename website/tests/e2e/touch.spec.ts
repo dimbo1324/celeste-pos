@@ -114,10 +114,14 @@ test("the bar of the browser takes the colour of the page under it", async ({ pa
     ["video", "#e3f3ff"],
     ["foot", "#0b1038"],
   ] as const) {
-    await page.locator(`#${id}`).evaluate((el) => {
-      scrollTo({ top: el.getBoundingClientRect().top + scrollY + 2, behavior: "instant" });
-    });
-    await expect.poll(bar, id).toBe(colour);
+    // Asked again after every look: what loads above may still move the part a little.
+    const there = async () => {
+      await page.locator(`#${id}`).evaluate((el) => {
+        scrollTo({ top: el.getBoundingClientRect().top + scrollY + 2, behavior: "instant" });
+      });
+      return bar();
+    };
+    await expect.poll(there, id).toBe(colour);
   }
   await page.locator("a.card").first().dispatchEvent("click");
   await expect.poll(bar).toBe("#ffffff");

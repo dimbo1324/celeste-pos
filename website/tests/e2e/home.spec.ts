@@ -52,3 +52,24 @@ test("the hero pays with a smile when the line is pulled", async ({ page }) => {
   await page.mouse.up();
   await expect(page.locator("html")).toHaveAttribute("data-hero", "day", { timeout: 6000 });
 });
+
+test("whoever pulls the line while the coin still falls gets the sun on the line", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const watch = new MutationObserver(() => {
+      const handle = document.querySelector<HTMLElement>("section[data-hero].live [data-handle]");
+      if (!handle) return;
+      watch.disconnect();
+      setTimeout(() => handle.click(), 80);
+    });
+    watch.observe(document, { subtree: true, childList: true, attributeFilter: ["class"] });
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-hero", "day", { timeout: 8000 });
+  const gap = await page.evaluate(() => {
+    const bottom = (s: string) => document.querySelector(s)?.getBoundingClientRect().bottom ?? NaN;
+    return bottom("section[data-hero] [data-coin]") - bottom("section[data-hero] [data-line]");
+  });
+  expect(Math.abs(gap)).toBeLessThan(12);
+});

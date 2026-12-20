@@ -258,6 +258,7 @@ export function initHero(root: HTMLElement): void {
     if (state !== "idle") return;
     if (reduce) return finishDay(fromKeyboard);
     state = "drag";
+    s.pluck = 0;
     const cx0 = s.cx;
     const a0 = s.angle;
     play((t) => {
@@ -416,17 +417,18 @@ export function initHero(root: HTMLElement): void {
   root.classList.add("live");
   render();
 
-  // The coin drops onto the line and the string trembles.
+  // The coin drops onto the line and the string trembles. Whoever pulls the line at once does not stop
+  // the fall: the coin lands all the same.
   if (state === "idle" && !reduce) {
-    play((t) => {
-      if (state !== "idle") return false;
+    animate((t) => {
+      const falls = t < 2.4;
       s.lift = t < 0.55 ? lerp(r * 7.2, 0, (t / 0.55) ** 2) : 0;
       s.lift += t >= 0.55 && t < 1 ? r * 0.6 * Math.sin(Math.PI * span(t, 0.55, 1)) : 0;
-      s.pluck = t > 0.55 ? r * 0.17 * Math.exp(-3.2 * (t - 0.55)) * Math.sin((t - 0.55) * 22) : 0;
-      if (t < 2.4) return true;
-      s.lift = 0;
-      s.pluck = 0;
-      return false;
+      if (state !== "idle") return falls;
+      s.pluck =
+        falls && t > 0.55 ? r * 0.17 * Math.exp(-3.2 * (t - 0.55)) * Math.sin((t - 0.55) * 22) : 0;
+      render();
+      return falls;
     });
   }
 

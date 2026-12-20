@@ -1,7 +1,8 @@
 ---
 /**
  * Who I'd like to meet. Three times of day over one bay; each card opens the form with its topic already chosen
- * (without JavaScript it leads to the contact page).
+ * (without JavaScript it leads to the contact page). On a phone the cards lie down one on another as
+ * the page goes by, the titles of all of them in sight (src/scripts/stack.ts).
  */
 import type { Topic } from "../../data/contact";
 import Edge from "../ui/Edge.astro";
@@ -57,7 +58,7 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
         <span>{t.people.title}</span>
       </span>
     </h2>
-    <ul class="cards">
+    <ul class="cards" data-stack>
       {t.people.cards.map((card, i) => {
         const look = LOOK[i] ?? LOOK[0];
         return (
@@ -69,7 +70,9 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
               data-topic={look?.topic}
               style={`--a:${look?.sky[0]};--b:${look?.sky[1]};--c:${look?.sky[2]};--d:${look?.sky[3]};--ground:${look?.ground};--ink:${look?.ink}`}
             >
-              <span class="card-title">{card.title}</span>
+              <span class="card-title" data-card-title>
+                {card.title}
+              </span>
               <span class="card-text">{card.text}</span>
               <span class="go-zone">
                 <PeopleScene kind={look?.kind ?? "noon"} />
@@ -289,6 +292,25 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
   @media (max-width: 63.99rem) {
     .card {
       min-height: clamp(17.5rem, 58vw, 23rem);
+    }
+
+    .card-title {
+      font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2rem);
+    }
+
+    /* A lower view on a narrow card, so its sky ends where the words do. */
+    .card-text {
+      margin-bottom: 9.5rem;
+    }
+
+    .card :global(.scene) {
+      height: 12rem;
+    }
+
+    .cards:global(.piles) li {
+      position: sticky;
+      transform-origin: 50% 0;
+      will-change: transform;
     }
   }
 </style>

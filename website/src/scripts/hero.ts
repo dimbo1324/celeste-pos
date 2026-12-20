@@ -4,9 +4,11 @@
  * States: idle (night, flat line) → drag (the line follows the pointer, the coin rolls towards the
  * lowest point) → yes (let go: the line springs into a smile, the coin rolls to the middle, pops
  * into the sun with a tick, the day comes) → day. A short pull springs back flat ("no"). In the
- * day, the coin is a button that brings the night back. The keyboard runs the same pull.
+ * day, the coin is a button that brings the night back. The keyboard runs the same pull. On a phone
+ * a button stands under the words of the day, and the line hangs high enough to leave it room.
  */
 import { SUN } from "../lib/palette";
+import { glide } from "./glide";
 import {
   animate,
   clamp,
@@ -24,6 +26,8 @@ import {
 const INK = "#12123F";
 const BLUE = "#2E8BFF";
 const KEY = "celeste-hero";
+const FOOT = 34; // px at the bottom of a phone that belong to the line of the scroll
+const LEAD = 450; // ms after the day has come before the page leads on to the button
 
 type State = "idle" | "drag" | "yes" | "no" | "day" | "reset";
 
@@ -39,6 +43,7 @@ export function initHero(root: HTMLElement): void {
   const glow = q<HTMLElement>("[data-glow]");
   const hint = q<HTMLElement>("[data-hint]");
   const paid = q<HTMLElement>("[data-paid]");
+  const own = q<HTMLButtonElement>("[data-hero-own]");
   const handle = q<HTMLButtonElement>("[data-handle]");
   const strip = q<HTMLElement>("[data-strip]");
   const announce = q<HTMLElement>("[data-announce]");
@@ -78,10 +83,18 @@ export function initHero(root: HTMLElement): void {
     y0 = Math.round(H * 0.28);
     dF = Math.min(H * 0.41, W * 0.19);
     r = coin.offsetWidth / 2 || 40;
+    const button = own.offsetHeight;
+    if (button) {
+      // The words, the button and the line of the scroll fit under the deepest point of the smile,
+      // and the coin on the straight line keeps off the text above the stage.
+      const below = r * 0.45 + paid.offsetHeight + 12 + button + FOOT;
+      y0 = Math.round(clamp(H - below - dF, 2 * r - 20, y0));
+    }
     x0 = W * 0.75;
     scene.setAttribute("viewBox", `0 0 ${W} ${H}`);
     hint.style.top = `${y0 + 28}px`;
-    paid.style.top = `${y0 + dF + r * 0.6}px`;
+    paid.style.top = `${y0 + dF + r * (button ? 0.45 : 0.6)}px`;
+    if (button) own.style.top = `${y0 + dF + r * 0.45 + paid.offsetHeight + 12}px`;
     if (state === "day") Object.assign(s, { d: dF, ax: W / 2, cx: W / 2 });
     if (state === "idle") Object.assign(s, { ax: W / 2, cx: x0 });
   };
@@ -180,6 +193,9 @@ export function initHero(root: HTMLElement): void {
     announce.textContent = paid.textContent ?? "";
     if (fromKeyboard) coin.focus({ preventScroll: true });
     render();
+    // On a low screen the button comes up under its edge: the page leads there, just far enough.
+    const hidden = own.offsetHeight ? own.getBoundingClientRect().bottom + 20 - innerHeight : 0;
+    if (hidden > 0 && hidden < innerHeight * 0.3) setTimeout(() => glide(hidden), LEAD);
   };
 
   const yes = (fromKeyboard = false) => {

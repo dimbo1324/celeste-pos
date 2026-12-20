@@ -1314,6 +1314,11 @@ const title = (() => {
    * The same query decides in scripts/rust.ts that the metal is never made here.
    */
   @media (hover: none), (max-width: 63.99rem), (max-height: 37.5rem) {
+    /* Nothing melts here, so the block ends when the camera has come to rest and the words are read. */
+    :global(html.js.motion) .rust {
+      height: 325svh;
+    }
+
     .hud,
     .melt,
     .mark-ferris {

@@ -16,10 +16,12 @@ import { initReveal } from "./reveal";
 import { initRust } from "./rust";
 import { initScrollLine } from "./scrollline";
 import { initSecurity } from "./security";
+import { initStack } from "./stack";
 import { initDemo } from "./terminal";
 import { initTerminalMode } from "./terminalMode";
 import { initTheme } from "./theme";
 import { initVideo } from "./video";
+import { initWalk } from "./walk";
 
 /** Runs one part of the page; if it fails, the others still run and the console says which. */
 function run(name: string, init: () => void): void {
@@ -43,8 +45,10 @@ run("calm", initCalm);
 const scenes: [string, (el: HTMLElement) => void][] = [
   // Not just [data-hero]: <html> carries data-hero="day" once the visitor has smiled.
   ["section[data-hero]", initHero],
+  ["[data-steps]", initWalk],
   ["[data-rust]", initRust],
   ["#video", initVideo],
+  ["[data-stack]", initStack],
   ["[data-me]", initMe],
   ["[data-gallery]", initGallery],
   ["[data-how]", initHow],

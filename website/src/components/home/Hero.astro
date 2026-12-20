@@ -2,6 +2,7 @@
 /**
  * The first screen. Night, the horizon, a coin on it. Pull the line down and let go: it springs
  * into a smile, the coin rolls to the middle and becomes the sun with a tick, and the day comes.
+ * A phone then offers to do the same with the visitor's own smile: it is a terminal itself.
  * The markup is the night; without JavaScript the page shows the finished day instead.
  */
 import { longest, type I18n } from "../../i18n";
@@ -94,6 +95,14 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
     <p class="paid" data-paid data-lang-fade>
       {t.hero.paid}
     </p>
+    <button class="btn btn-chip own" type="button" data-hero-own data-open-terminal>
+      {t.hero.own}
+      <svg viewBox="-30 -22 60 38" aria-hidden="true">
+        <circle cx="-9" cy="-13" r="3.4"></circle>
+        <circle cx="9" cy="-13" r="3.4"></circle>
+        <path d="M-22 0 Q0 24 22 0"></path>
+      </svg>
+    </button>
     <p class="sr-only" data-announce aria-live="polite"></p>
   </div>
 </section>
@@ -460,6 +469,67 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
     letter-spacing: -0.02em;
     color: var(--tx);
     opacity: 0;
+  }
+
+  /* A phone: after the smile, the way to one's own. It stands under the words (the place comes from
+     scripts/hero.ts) and the stage keeps room for it. */
+  .own {
+    display: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    .stage {
+      min-height: max(37svh, 18.25rem);
+    }
+
+    .hero-copy {
+      padding-top: clamp(6.25rem, 16svh, 9rem);
+    }
+
+    .paid {
+      font-size: 1.25rem;
+    }
+
+    :global(html.js) .own {
+      position: absolute;
+      left: 50%;
+      top: calc(69% + 4.5rem);
+      z-index: 3;
+      display: inline-flex;
+      width: max-content;
+      max-width: calc(100% - 2 * var(--gutter));
+      min-height: 3.25rem;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, 1.25rem) scale(0.86);
+      transition:
+        opacity 0.25s,
+        transform 0.55s cubic-bezier(0.34, 1.6, 0.6, 1),
+        visibility 0s 0.25s;
+    }
+
+    :global(html[data-hero="day"]) .own {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+      transition-delay: 0s;
+    }
+
+    :global(html[data-hero="day"]) .own:active {
+      transform: translate(-50%, 0) scale(0.96);
+    }
+
+    .own svg {
+      width: 2.125rem;
+      fill: var(--sun);
+    }
+
+    .own path {
+      fill: none;
+      stroke: var(--sun);
+      stroke-width: 5;
+      stroke-linecap: round;
+    }
   }
 
   :global(html:not(.js)) .hero .hint,

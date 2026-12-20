@@ -57,6 +57,14 @@ const statement = i18n.rich(t.facts.statement);
     white-space: nowrap;
   }
 
+  /* On a narrow screen it may end the line. Then it is a part of the line, not a block of its own, so
+     the full stop after it never falls to the next line alone. */
+  @media (max-width: 63.99rem) {
+    .statement :global(b) {
+      display: inline;
+    }
+  }
+
   /* The smile under the bold word, drawn from left to right when the section arrives. */
   .statement :global(b)::after {
     content: "";

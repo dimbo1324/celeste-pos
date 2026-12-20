@@ -1,7 +1,8 @@
 ---
 /**
- * Look. Smile. Paid. One line follows the scroll under the three words: flat, a smile, a tick.
- * On a phone every step has its own piece of the line.
+ * Look. Smile. Paid. One line follows the scroll under the three words: flat, a smile, a tick. On a
+ * phone the words take turns in one place and the line under them bends from one shape into the next
+ * (src/scripts/walk.ts); without motion every step there has its own piece of the line.
  */
 import { longest, type I18n } from "../../i18n";
 import { pathFor } from "../../i18n/routes";
@@ -34,21 +35,30 @@ const PIECES = [
       d="M-10 400 L440 400 C520 400 545 500 685 500 S850 400 930 400 L1014 400 L1104 486 L1276 306"
     ></path>
   </svg>
-  <ol class="wrap steps-grid" style={`--longest: ${size}`}>
-    {t.steps.items.map((item, i) => (
-      <li class="step" data-step={i}>
-        <h2 class="step-title fit">
-          <span class="hl">
-            <span>{item.title}</span>
-          </span>
-        </h2>
-        <svg class="piece" viewBox={PIECES[i]?.viewBox} aria-hidden="true">
-          <path d={PIECES[i]?.d} pathLength="1" data-draw />
-        </svg>
-        <p data-lang-fade>{item.text}</p>
-      </li>
-    ))}
-  </ol>
+  <div class="walk" data-walk>
+    <div class="stand" data-walk-stand>
+      <ol class="wrap steps-grid" style={`--longest: ${size}`}>
+        {t.steps.items.map((item, i) => (
+          <li class:list={["step", { on: i === 0 }]} data-step={i}>
+            <h2 class="step-title fit">
+              <span class="hl">
+                <span>{item.title}</span>
+              </span>
+            </h2>
+            <svg class="piece" viewBox={PIECES[i]?.viewBox} aria-hidden="true">
+              <path d={PIECES[i]?.d} pathLength="1" data-draw />
+            </svg>
+            <p data-lang-fade>{item.text}</p>
+          </li>
+        ))}
+      </ol>
+      <svg class="wire" data-wire aria-hidden="true">
+        <path></path>
+        <circle></circle>
+        <circle></circle>
+      </svg>
+    </div>
+  </div>
   <div class="wrap steps-try">
     <button class="btn btn-chip" type="button" data-open-terminal>
       {t.steps.camera}
@@ -115,6 +125,85 @@ const PIECES = [
     height: 100%;
     overflow: visible;
     pointer-events: none;
+  }
+
+  .walk,
+  .stand {
+    display: contents;
+  }
+
+  .wire {
+    display: none;
+  }
+
+  /* A phone: one place in the middle of the screen, three words in it in turn, one line. */
+  @media (max-width: 63.99rem) {
+    :global(html.js.motion) .walk {
+      display: block;
+      height: calc(var(--stand) + 92svh);
+      --stand: 22.5rem;
+      --wire: 7.5rem;
+    }
+
+    :global(html.js.motion) .stand {
+      position: sticky;
+      top: calc(50svh - var(--stand) / 2);
+      display: block;
+      height: var(--stand);
+    }
+
+    :global(html.js.motion) .step {
+      display: grid;
+      grid-area: 1 / 1;
+      grid-template-rows: auto var(--wire) auto;
+    }
+
+    :global(html.js.motion) .step p {
+      grid-row: 3;
+      margin-top: 1.25rem;
+      transition: opacity 0.3s;
+    }
+
+    :global(html.js.motion) .step:not(:global(.on)) p {
+      opacity: 0;
+    }
+
+    :global(html.js.motion) .step .hl > span {
+      transition: transform 0.5s var(--ease-out);
+    }
+
+    :global(html.js.motion) .step:not(:global(.on)) .hl > span {
+      transform: translateY(120%);
+    }
+
+    :global(html.js.motion) .step:global(.was) .hl > span {
+      transform: translateY(-120%);
+    }
+
+    :global(html.js.motion) .piece {
+      display: none;
+    }
+
+    :global(html.js.motion) .wire {
+      position: absolute;
+      left: var(--gutter);
+      display: block;
+      width: var(--inner);
+      height: var(--wire);
+      overflow: visible;
+    }
+
+    .wire path {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 8px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .wire circle {
+      fill: var(--line);
+    }
   }
 
   .steps-try {

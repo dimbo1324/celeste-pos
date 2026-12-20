@@ -1,21 +1,25 @@
 /**
- * The form: the sheet that slides in from the right, the checks, and the honest outcome.
- * In "stub" mode nothing is sent and the visitor gets their own email app with the message
+ * The form: the sheet that slides in from the right (on a phone from below), the checks, and the
+ * honest outcome. A phone gets one question at a time (steps.ts) and can pull the sheet away
+ * (pull.ts). In "stub" mode nothing is sent and the visitor gets their own email app with the message
  * written; "Sent" appears only after a real answer of the service. A failed send keeps the text.
  */
 import { FORM } from "../config/form";
 import { parseJson } from "../lib/json";
+import { throughEdge } from "../lib/leaving";
 import { composeLetter, fillThanks, mailLink, mailSubject, validField } from "../lib/form-rules";
 import { initEdge } from "./edge";
-import { type Mate, makeMate } from "./mate";
+import { type Mate, PHONE, makeMate } from "./mate";
 import { recall, remember, returned } from "./memory";
 import { animate, clamp, reducedMotion, spring, touchScreen } from "./motion";
+import { makePull } from "./pull";
+import { type Steps, makeSteps } from "./steps";
 
 /** How long the copy button says "Copied" before it is itself again. */
 const COPIED_FOR = 2200; // ms
 
-/** A finger gives no warning before it presses the cross: the smiley gets this long to cry out. */
-const CRY_FOR = 750; // ms
+/** Fields that change within this time were filled by the browser, not by hand. */
+const AT_ONCE = 45; // ms
 
 type Panel = "stub" | "failed" | "sent";
 
@@ -24,6 +28,7 @@ interface FormHandle {
   /** The sheet closed: go back from the outcome to the form. The text stays unless it was sent. */
   settle: () => void;
   mate: Mate | null;
+  steps: Steps;
 }
 
 function check(field: HTMLElement): boolean {
@@ -111,11 +116,36 @@ function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle |
     for (const field of fields) mark(field, false);
   }
   const mate = makeMate(root, scroller);
+  const steps = makeSteps({
+    root,
+    form,
+    scroller,
+    fields,
+    check,
+    mark: (field) => {
+      touched.add(field);
+      return mark(field, true);
+    },
+    mate,
+  });
+
+  /** A field is filled once the visitor goes on to the next one. */
+  const told = new Set<HTMLElement>();
+  let telling = 0;
+  const tell = () => {
+    telling = 0;
+    const filled = [...told];
+    told.clear();
+    // Several at once: the browser knew them all. One glad word for that, not a word for each.
+    if (filled.length > 1) return mate?.heard("quick", true);
+    const field = filled[0];
+    if (field) mate?.heard(field.dataset.field ?? "", check(field));
+  };
   for (const event of ["input", "change"])
     form.addEventListener(event, (e) => {
       keepDraft();
+      steps.refresh();
       mate?.wrote(fields.every(check));
-      // A field is filled once the visitor goes on to the next one.
       const input = e.target;
       if (event !== "change") return;
       if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) return;
@@ -123,7 +153,9 @@ function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle |
       const field = input.closest<HTMLElement>("[data-field]");
       const filled =
         input.type === "checkbox" ? (input as HTMLInputElement).checked : input.value.trim();
-      if (field && filled) mate?.heard(field.dataset.field ?? "", check(field));
+      if (!field || !filled) return;
+      told.add(field);
+      telling ||= window.setTimeout(tell, AT_ONCE);
     });
 
   const value = (name: string) =>
@@ -172,6 +204,7 @@ function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle |
 
   const show = (panel: Panel | null) => {
     form.hidden = panel !== null;
+    root.toggleAttribute("data-outcome", panel !== null);
     if (head) head.hidden = panel === "sent";
     for (const [name, el] of Object.entries(panels)) if (el) el.hidden = name !== panel;
     mate?.turn(panel === null ? "form" : panel === "sent" ? "sent" : "other");
@@ -210,8 +243,9 @@ function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle |
     tried = true;
     const bad = fields.filter((field) => !mark(field, true));
     summary.hidden = bad.length === 0;
-    if (bad.length) {
-      bad[0]?.querySelector<HTMLElement>("input, textarea")?.focus();
+    if (bad[0]) {
+      steps.reveal(bad[0]);
+      bad[0].querySelector<HTMLElement>("input, textarea")?.focus();
       mate?.missed();
       return;
     }
@@ -266,7 +300,9 @@ function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle |
   });
   root.querySelector("[data-cf-back]")?.addEventListener("click", () => {
     show(null);
-    fields[0]?.querySelector<HTMLElement>("input")?.focus();
+    const first = fields[0];
+    if (first) steps.reveal(first);
+    first?.querySelector<HTMLElement>("input")?.focus();
   });
   root.querySelector("[data-cf-retry]")?.addEventListener("click", () => {
     show(null);
@@ -290,6 +326,7 @@ function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle |
 
   return {
     mate,
+    steps,
     settle: () => {
       if (!form.hidden) return;
       const wasSent = panels.sent?.hidden === false;
@@ -302,6 +339,7 @@ function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle |
       touched.clear();
       summary.hidden = true;
       for (const field of fields) mark(field, false);
+      steps.reset();
     },
   };
 }
@@ -315,19 +353,38 @@ function chooseTopic(root: ParentNode, topic: string | undefined) {
   if (radio) radio.checked = true;
 }
 
+const windowBox = () => ({ l: 0, t: 0, r: innerWidth, b: innerHeight });
+
 /**
  * On the contact page the form is a card on the page, and a pointer is often beside it. Only once
- * something is written does leaving the card mean leaving.
+ * something is written does leaving the card mean leaving. From then on the smiley follows the
+ * pointer over the page until it comes back.
  */
 function watchCard(root: HTMLElement, handle: FormHandle | null): void {
   let begun = false;
+  let outside = false;
   root.addEventListener("input", () => (begun = true));
-  const tell = (on: boolean) => (e: PointerEvent) => {
-    if (begun && e.pointerType !== "touch")
-      handle?.mate?.leaving(on, { x: e.clientX, y: e.clientY });
-  };
-  root.addEventListener("pointerleave", tell(true));
-  root.addEventListener("pointerenter", tell(false));
+  root.addEventListener("pointerleave", (e) => {
+    const r = root.getBoundingClientRect();
+    const card = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+    const at = { x: e.clientX, y: e.clientY };
+    if (!begun || e.pointerType === "touch" || !throughEdge(at, card)) return;
+    outside = true;
+    handle?.mate?.leaving(true, at);
+  });
+  root.addEventListener("pointerenter", (e) => {
+    outside = false;
+    if (e.pointerType !== "touch") handle?.mate?.leaving(false);
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (outside && e.pointerType !== "touch")
+      handle?.mate?.leaving(true, { x: e.clientX, y: e.clientY });
+  });
+  document.documentElement.addEventListener("pointerleave", (e) => {
+    const at = { x: e.clientX, y: e.clientY };
+    if (outside && e.pointerType !== "touch" && throughEdge(at, windowBox()))
+      handle?.mate?.leaving(true, at, true);
+  });
 }
 
 export function initForms(): void {
@@ -345,8 +402,29 @@ export function initForms(): void {
   if (sheet) initEdge(sheet);
 
   const reduce = reducedMotion();
+  const phone = matchMedia(PHONE);
   const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
   let opener: HTMLElement | null = null;
+
+  /** The sheet is off the screen: close it, and leave everything as it should be next time. */
+  const closed = () => {
+    if (sheet?.open) sheet.close();
+    inSheet?.mate?.sleep();
+    remember("sheet", null);
+    inSheet?.settle();
+    opener?.focus({ preventScroll: true });
+  };
+  const scroll = sheet?.querySelector<HTMLElement>("[data-edge-scroll]");
+  const pull =
+    sheet && scroll
+      ? makePull(
+          sheet,
+          scroll,
+          () => phone.matches,
+          () => inSheet?.mate ?? null,
+          closed,
+        )
+      : null;
 
   const open = (topic?: string, quietly = false) => {
     if (!sheet) return;
@@ -355,17 +433,21 @@ export function initForms(): void {
     sheet.showModal();
     remember("sheet", location.pathname);
     // On a phone the keyboard would cover half of the form, and the smiley's hello with it.
+    const calmStart = touchScreen() || phone.matches;
     sheet
       .querySelector<HTMLElement>(
-        touchScreen() ? "[data-edge-scroll]" : ".cf-form:not([hidden]) .fields input",
+        calmStart ? "[data-edge-scroll]" : ".cf-form:not([hidden]) .fields input",
       )
       ?.focus();
+    inSheet?.steps.refresh();
     inSheet?.mate?.wake();
     if (!reduce && !quietly) {
-      sheet.animate([{ transform: "translateX(100%)" }, { transform: "none" }], {
-        duration: 800,
-        easing,
-      });
+      if (phone.matches) pull?.open();
+      else
+        sheet.animate([{ transform: "translateX(100%)" }, { transform: "none" }], {
+          duration: 800,
+          easing,
+        });
       sheet.animate([{ opacity: 0 }, { opacity: 0.5 }], {
         duration: 600,
         pseudoElement: "::backdrop",
@@ -375,14 +457,8 @@ export function initForms(): void {
 
   const close = () => {
     if (!sheet?.open) return;
-    const done = () => {
-      sheet.close();
-      inSheet?.mate?.sleep();
-      remember("sheet", null);
-      inSheet?.settle();
-      opener?.focus({ preventScroll: true });
-    };
-    if (reduce) return done();
+    if (reduce) return closed();
+    if (phone.matches) return pull?.fall();
     sheet.animate([{ transform: "none" }, { transform: "translateX(100%)" }], {
       duration: 450,
       easing: "cubic-bezier(0.55, 0, 0.75, 0.2)",
@@ -391,7 +467,7 @@ export function initForms(): void {
       duration: 450,
       pseudoElement: "::backdrop",
     });
-    fade.finished.then(done, done);
+    fade.finished.then(closed, closed);
   };
 
   // Links to the contact page open the sheet instead; on the contact page they lead to its form.
@@ -425,23 +501,10 @@ export function initForms(): void {
   });
 
   const cross = sheet?.querySelector<HTMLElement>("[data-sheet-close]");
-  let crying = 0;
-  cross?.addEventListener("click", (e) => {
-    const finger = (e as PointerEvent).pointerType === "touch";
-    // The sheet closes by itself a moment later; a second tap closes it at once.
-    if (!finger || crying || !inSheet?.mate?.leaving(true)) {
-      clearTimeout(crying);
-      crying = 0;
-      return close();
-    }
-    crying = window.setTimeout(() => {
-      crying = 0;
-      close();
-    }, CRY_FOR);
-  });
-  // A hand on the cross, or one that leaves the sheet or the window, frightens the smiley: it runs up to
-  // the pointer. The sheet opens under a resting pointer, often with the cross right below it: that is
-  // no wish to leave, so the pointer must have been in the form first.
+  cross?.addEventListener("click", close);
+  // A hand on the cross, or one that leaves the sheet or the window, frightens the smiley: it runs
+  // after the pointer. The sheet opens under a resting pointer, often with the cross right below it:
+  // that is no wish to leave, so the pointer must have been in the form first.
   let elsewhere = false;
   document.addEventListener("pointermove", (e) => {
     if (!sheet?.open || e.pointerType === "touch") return;
@@ -452,18 +515,24 @@ export function initForms(): void {
     if (inside && !onCross) elsewhere = true;
     if (elsewhere) inSheet?.mate?.leaving(!inside || onCross, { x: e.clientX, y: e.clientY });
   });
+  // Gone from the page is not yet gone: over a list of the browser's own (saved names, spelling) the
+  // page loses the pointer as well. Only one that went through the edge of the window has left.
   document.documentElement.addEventListener("pointerleave", (e) => {
-    if (sheet?.open && elsewhere && e.pointerType !== "touch")
-      inSheet?.mate?.leaving(true, { x: e.clientX, y: e.clientY });
+    const at = { x: e.clientX, y: e.clientY };
+    if (sheet?.open && elsewhere && e.pointerType !== "touch" && throughEdge(at, windowBox()))
+      inSheet?.mate?.leaving(true, at, true);
   });
   cross?.addEventListener("focus", () => {
     if (cross.matches(":focus-visible")) inSheet?.mate?.leaving(true);
   });
   cross?.addEventListener("blur", () => inSheet?.mate?.leaving(false));
+  // Escape, or the "back" of a phone: there it goes one question back first.
   sheet?.addEventListener("cancel", (e) => {
     e.preventDefault();
-    close();
+    if (!inSheet?.steps.back()) close();
   });
+  // A browser may insist and close the sheet by itself.
+  sheet?.addEventListener("close", () => recall("sheet") !== null && closed());
   // A click on the dimmed page beside the sheet closes it.
   sheet?.addEventListener("click", (e) => {
     if (e.target === sheet) {

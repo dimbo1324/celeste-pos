@@ -1,17 +1,6 @@
+/** The form on the contact page. How a phone asks its questions: steps.spec.ts. */
 import { type Page, expect } from "@playwright/test";
-import { LANGS, ready, test } from "./helpers";
-
-const LETTER = "I would like to talk about investing in Celeste POS.";
-
-/** Fills the form the way a visitor does, consent included. */
-async function fillLetter(page: Page): Promise<void> {
-  await page.locator('label:has(input[name="topic"][value="invest"])').click();
-  await page.fill('input[name="given"]', "Anna");
-  await page.fill('input[name="family"]', "Silva");
-  await page.fill('input[name="email"]', "anna@example.com");
-  await page.fill('textarea[name="message"]', LETTER);
-  await page.locator('[data-field][data-kind="consent"] label').click();
-}
+import { LANGS, LETTER, ready, test, writeLetter } from "./helpers";
 
 test.describe("the contact form", () => {
   test.beforeEach(async ({ page }) => {
@@ -19,7 +8,8 @@ test.describe("the contact form", () => {
     await ready(page);
   });
 
-  test("names what is wrong and sends nothing", async ({ page, sentToFormspree }) => {
+  test("names what is wrong and sends nothing", async ({ page, sentToFormspree }, info) => {
+    test.skip(info.project.name !== "desktop", "a phone asks before it lets anybody send");
     await page.locator("[data-cf-send]").click();
     await expect(page.locator("[data-cf-summary]")).toBeVisible();
     await expect(page.locator('[data-field="given"] .error')).toBeVisible();
@@ -31,7 +21,7 @@ test.describe("the contact form", () => {
     page,
     sentToFormspree,
   }) => {
-    await fillLetter(page);
+    await writeLetter(page, { ...LETTER, topic: "invest" });
     await page.locator("[data-cf-send]").click();
     await expect(page.locator('[data-cf-panel="sent"]')).toBeVisible();
     await expect(page.locator("[data-cf-sent-title]")).toContainText("Anna");
@@ -48,7 +38,7 @@ test.describe("the contact form", () => {
       given: "Anna",
       family: "Silva",
       email: "anna@example.com",
-      message: LETTER,
+      message: LETTER.message,
       consent: true,
     });
   });
@@ -67,13 +57,13 @@ test.describe("the contact form", () => {
           ? route.fulfill({ ...answer, contentType: "application/json" })
           : route.abort("connectionfailed");
       });
-      await fillLetter(page);
+      await writeLetter(page);
       await page.locator("[data-cf-send]").click();
       const failed = page.locator('[data-cf-panel="failed"]');
       await expect(failed).toBeVisible();
       await expect(page.locator('[data-cf-panel="sent"]')).toBeHidden();
       // Nothing typed is lost: the fields still hold it, and the mail link carries it.
-      await expect(page.locator('textarea[name="message"]')).toHaveValue(LETTER);
+      await expect(page.locator('textarea[name="message"]')).toHaveValue(LETTER.message);
       await expect(page.locator('input[name="given"]')).toHaveValue("Anna");
       const mail = (await failed.locator("[data-cf-mail]").first().getAttribute("href")) ?? "";
       expect(mail).toMatch(/^mailto:/);
@@ -99,18 +89,19 @@ test.describe("the Telegram chat beside the form", () => {
     expect(tab.url()).toBe("https://t.me/dimbo1324");
   });
 
-  test("stands straight in its column on narrow phones, in every language and both themes", async ({
-    page,
-  }, info) => {
-    test.skip(info.project.name !== "desktop", "one run sets each width itself");
-    for (const width of [320, 390])
-      for (const theme of ["light", "dark"])
-        for (const lang of LANGS) {
+  for (const lang of LANGS)
+    test(`stands straight in its column on narrow phones, in ${lang.code}`, async ({
+      page,
+    }, info) => {
+      test.skip(info.project.name !== "desktop", "one run sets each width itself");
+      for (const theme of ["light", "dark"]) {
+        await page.addInitScript((t) => localStorage.setItem("celeste-theme", t), theme);
+        await page.goto(`/${lang.prefix}contact/`);
+        await ready(page);
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        for (const width of [320, 390]) {
           await page.setViewportSize({ width, height: 800 });
-          await page.addInitScript((t) => localStorage.setItem("celeste-theme", t), theme);
-          await page.goto(`/${lang.prefix}contact/`);
-          await ready(page);
-          const where = `${lang.code} ${width}px ${theme}`;
+          const where = `${width}px ${theme}`;
           const box = await page.evaluate(() => {
             const r = (el: Element | null) => el?.getBoundingClientRect() ?? null;
             const chat = r(document.querySelector(".chat-row a.chat"));
@@ -153,7 +144,8 @@ test.describe("the Telegram chat beside the form", () => {
           expect(chat.height, where).toBeLessThan(box.line * 2 + 16);
           expect(chat.top, where).toBeGreaterThan(label.bottom);
         }
-  });
+      }
+    });
 });
 
 /** Writes a letter, waits for the smiley to settle and checks its size and the air around it. */
@@ -201,6 +193,10 @@ async function checkSmiley(page: Page): Promise<void> {
 }
 
 test.describe("the smiley of the contact form", () => {
+  test.beforeEach(({}, info) => {
+    test.skip(info.project.name !== "desktop", "on a phone it has a seat of its own");
+  });
+
   test("stays visible, big, and clear of words and fields", async ({ page }) => {
     await page.goto("/contact/");
     await ready(page);

@@ -63,13 +63,16 @@ describe("a place on the page when nothing is free", () => {
     expect(cheapestPair(view, who, bubble, 10, [wall(0, 0, 600, 400, Infinity)], null)).toBeNull();
   });
 
-  it("runs to a place whatever stands there, when the way is dear enough", () => {
-    const page = [wall(0, 200, 600, 400, 3)];
-    const goal = { x: 12, y: 300 };
-    const lazy = cheapestPair(view, who, bubble, 10, page, goal, 12, 1);
-    const keen = cheapestPair(view, who, bubble, 10, page, goal, 12, 900);
-    expect(lazy?.who.y).toBeLessThan(200);
-    expect(Math.abs((keen?.who.y ?? 0) - goal.y)).toBeLessThan(13);
+  it("stands where it would rather be when nothing is in the way", () => {
+    const pair = cheapestPair(view, who, bubble, 10, [], { x: 300, y: 200 });
+    expect(pair?.toll).toBe(0);
+    expect(Math.hypot((pair?.who.x ?? 0) - 300, (pair?.who.y ?? 0) - 200)).toBeLessThan(13);
+  });
+
+  it("does not go far for a little less cover", () => {
+    const page = [wall(0, 0, 300, 400, 1), wall(300, 0, 600, 400, 0.99)];
+    const near = cheapestPair(view, who, bubble, 10, page, { x: 12, y: 300 });
+    expect(near?.who.x).toBeLessThan(200);
   });
 
   it("places a speaker alone when it has nothing to say", () => {

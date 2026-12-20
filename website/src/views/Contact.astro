@@ -29,8 +29,9 @@ const { i18n } = Astro.props;
     background: var(--bg);
   }
 
+  /* Clipped, not hidden: on a phone the dock of the form sticks to the edge of the screen. */
   .frame {
-    overflow: hidden;
+    overflow: clip;
     border: 1px solid var(--hair);
     border-radius: clamp(1.5rem, 3vw, 2.5rem);
   }

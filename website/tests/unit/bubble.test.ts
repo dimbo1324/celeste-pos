@@ -50,6 +50,21 @@ describe("the ink of a bubble", () => {
         expect(far[side]).toBeLessThanOrEqual(tail + 3.5);
       });
 
+  it("moves its tail along the side to a speaker at one end of it", () => {
+    for (const voice of VOICES)
+      for (const along of [-60, 60]) {
+        const tip = (side: Side, axis: 0 | 1) => {
+          const { outline, apart } = ink(voice, w, h, side, tail, 5, side === "above" ? along : 18);
+          const all = points(`${outline} ${apart}`);
+          const far = side === "above" ? 1 : 0;
+          return all.reduce((a, b) => (b[far] > a[far] ? b : a))[axis];
+        };
+        expect(Math.abs(tip("above", 0) - (w / 2 + along))).toBeLessThan(10);
+        expect(Math.abs(tip("left", 1) - (h / 2 + 18))).toBeLessThan(10);
+        expect(ink(voice, w, h, "above", tail, 5, along).outline).not.toMatch(/NaN/);
+      }
+  });
+
   it("stays within its reach on the other sides", () => {
     for (const voice of VOICES)
       for (const [x, y] of points(ink(voice, w, h, "above", tail, 11).outline)) {

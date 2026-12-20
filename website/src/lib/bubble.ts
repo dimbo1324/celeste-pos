@@ -41,12 +41,20 @@ const WAY: Readonly<Record<Side, Point>> = {
   right: [-1, 0],
 };
 
-/** A soft box around the text (a superellipse), walked clockwise from the place of the tail. */
-function around(w: number, h: number, side: Side, out: number, power: number) {
+/**
+ * A soft box around the text (a superellipse), walked clockwise from the place of the tail: the
+ * middle of its side, or `along` px from there.
+ */
+function around(w: number, h: number, side: Side, out: number, power: number, along = 0) {
   const a = w / 2 + out;
   const b = h / 2 + out;
-  const start = Math.atan2(WAY[side][1], WAY[side][0]);
+  const [dx, dy] = WAY[side];
   const bow = (v: number) => Math.sign(v) * Math.abs(v) ** (2 / power);
+  // Where on the curve the tail is: the same curve, asked the other way round.
+  const bent = (v: number) => Math.sign(v) * Math.abs(v) ** (power / 2);
+  const start = dy
+    ? Math.atan2(dy * Math.sqrt(1 - bent(along / a) ** 2), bent(along / a))
+    : Math.atan2(bent(along / b), dx * Math.sqrt(1 - bent(along / b) ** 2));
   const points: Point[] = [];
   const N = 360;
   for (let i = 0; i <= N; i++) {
@@ -111,7 +119,8 @@ function sparks(w: number, h: number, side: Side): string {
 
 /**
  * Draws the bubble around a `w` × `h` box. `tail` is how far from the box its tip reaches towards the
- * speaker on that `side`.
+ * speaker on that `side`; `along` moves the tail from the middle of the side, to a speaker who stands
+ * nearer to one end of a long bubble.
  */
 export function ink(
   voice: Voice,
@@ -120,15 +129,19 @@ export function ink(
   side: Side,
   tail: number,
   seed: number,
+  along = 0,
 ): Ink {
   const next = hand(seed);
   const shake = (by: number) => (next() - 0.5) * 2 * by;
   const [dx, dy] = WAY[side];
-  const root: Point = [w / 2 + (dx * w) / 2, h / 2 + (dy * h) / 2];
+  const root: Point = [
+    w / 2 + (dx * w) / 2 + (dy ? along : 0),
+    h / 2 + (dy * h) / 2 + (dx ? along : 0),
+  ];
   const tip: Point = [root[0] + dx * tail, root[1] + dy * tail];
 
   if (voice === "shout") {
-    const { length, walk } = around(w, h, side, 4, 3.2);
+    const { length, walk } = around(w, h, side, 4, 3.2, along);
     const spikes = Math.max(11, Math.round(length / 44));
     const points: Point[] = [];
     for (let i = 0; i < spikes; i++) {
@@ -146,7 +159,7 @@ export function ink(
   }
 
   if (voice === "thought") {
-    const { length, walk } = around(w, h, side, 5, 3);
+    const { length, walk } = around(w, h, side, 5, 3, along);
     const puffs = Math.max(7, Math.round(length / 40));
     let d = `M${at(walk(0))}`;
     let before = walk(0);
@@ -160,7 +173,7 @@ export function ink(
     return { outline: `${d}Z`, apart: `${dot(step(0.66), 4.6)} ${dot(step(1), 2.6)}` };
   }
 
-  const { length, walk } = around(w, h, side, 5, 3.1);
+  const { length, walk } = around(w, h, side, 5, 3.1, along);
   const gap = 11; // half of the foot of the tail
   const count = 20;
   const line = Array.from({ length: count }, (_, i): Point => {

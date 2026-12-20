@@ -22,6 +22,34 @@ async function settle(page: Page): Promise<void> {
   await page.mouse.move(720, 420);
 }
 
+/** How far it is from a point of the screen, edge to point, and how well it looks at it. */
+const beside = (page: Page, where: string, x: number, y: number) =>
+  page.locator(`${where} [data-mate]`).evaluate(
+    (el, [x, y]) => {
+      const r = el.getBoundingClientRect();
+      const eyes = new DOMMatrix(
+        getComputedStyle(el.querySelector("[data-mate-look]") ?? el).transform,
+      );
+      const to = Math.atan2(y - r.top - r.height / 2, x - r.left - r.width / 2);
+      const look = Math.atan2(eyes.f / 3.1, eyes.e / 2.5);
+      return {
+        gap: Math.max(r.left - x, x - r.right, r.top - y, y - r.bottom),
+        astray: Math.abs(Math.atan2(Math.sin(to - look), Math.cos(to - look))),
+      };
+    },
+    [x, y] as const,
+  );
+
+/** The browser's own word that the pointer is gone, as it comes at a place on the screen. */
+const lose = (page: Page, x: number, y: number) =>
+  page.evaluate(
+    ([clientX, clientY]) =>
+      document.documentElement.dispatchEvent(
+        new PointerEvent("pointerleave", { pointerType: "mouse", clientX, clientY }),
+      ),
+    [x, y] as const,
+  );
+
 for (const lang of LANGS)
   test(`says hello and asks to fill the form in, in ${lang.code}`, async ({ page }) => {
     await open(page, lang.prefix);
@@ -31,7 +59,7 @@ for (const lang of LANGS)
       string
     >;
     await expect(page.locator("[data-sheet] [data-mate-words]")).toHaveText(lines.hello ?? "?");
-    expect(Object.keys(lines)).toHaveLength(19);
+    expect(Object.keys(lines)).toHaveLength(20);
     // The words fit their bubble, and the ink is drawn around them.
     const fits = await say(page).evaluate((el) => ({
       over: el.scrollWidth - el.clientWidth,
@@ -40,7 +68,8 @@ for (const lang of LANGS)
     expect(fits).toEqual({ over: 0, ink: true });
   });
 
-test("has a word for a field that is filled, and doubts a wrong one", async ({ page }) => {
+test("has a word for a field that is filled, and doubts a wrong one", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "a phone asks in turn: steps.spec.ts");
   await open(page);
   // Its words last a few seconds: they are written down, so a slow computer misses none.
   await page.evaluate(() => {
@@ -101,20 +130,87 @@ test.describe("with a pointer", () => {
     await expect(mate(page)).not.toHaveClass(/scared/);
   });
 
-  test("runs after a pointer that leaves the form, along its edge", async ({ page }) => {
+  test("runs after a pointer that leaves the form, wherever on the page it goes", async ({
+    page,
+  }) => {
     await open(page);
     await settle(page);
-    const middle = async () => {
-      const box = await mate(page).boundingBox();
-      return (box?.y ?? 0) + (box?.height ?? 0) / 2;
-    };
-    for (const y of [300, 700]) {
-      await page.mouse.move(120, y, { steps: 5 });
+    // Over the dimmed page, far from the form, in a corner: places where the form ends long before.
+    for (const [x, y] of [
+      [120, 300],
+      [60, 700],
+      [10, 12],
+    ] as const) {
+      await page.mouse.move(x, y, { steps: 5 });
       await expect(mate(page)).toHaveClass(/scared/);
-      await expect.poll(async () => Math.abs((await middle()) - y)).toBeLessThan(70);
+      await expect
+        .poll(async () => (await beside(page, "[data-sheet]", x, y)).gap, { timeout: 4000 })
+        .toBeLessThan(60);
+      const at = await beside(page, "[data-sheet]", x, y);
+      expect(at.gap, "it never stands on the pointer").toBeGreaterThan(0);
+      expect(at.astray, "it looks at the pointer").toBeLessThan(0.25);
+      await expect(say(page)).toHaveClass(/here/);
     }
+    // Whatever lies under it can be pressed all the same.
+    expect(
+      await mate(page).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      }),
+    ).toBe(false);
     await settle(page);
     await expect(mate(page)).not.toHaveClass(/scared/);
+    await expect(page.locator("[data-sheet] [data-mate-layer]")).not.toHaveClass(/loose/);
+  });
+
+  test("a list of the browser's own is no wish to leave, the edge of the window is", async ({
+    page,
+  }) => {
+    await open(page);
+    await settle(page);
+    const field = page.locator("[data-sheet] input[name=given]");
+    await field.click();
+    const box = await field.boundingBox();
+    if (!box) throw new Error("no field");
+    // Saved names open under the field: the page loses the pointer there.
+    await lose(page, box.x + 70, box.y + box.height + 8);
+    await page.waitForTimeout(400);
+    await expect(mate(page)).not.toHaveClass(/scared/);
+    await lose(page, 600, -4);
+    await expect(mate(page)).toHaveClass(/scared/);
+  });
+
+  test("gives up when nobody comes back, and is glad when somebody does", async ({ page }) => {
+    await open(page);
+    await settle(page);
+    await page.mouse.move(120, 500, { steps: 4 });
+    await expect(mate(page)).toHaveClass(/scared/);
+    await expect(mate(page)).toHaveClass(/crying/, { timeout: 12_000 });
+    await expect(mate(page)).not.toHaveClass(/scared/);
+    // A pointer that goes on wandering outside does not start it all again.
+    await page.mouse.move(140, 520, { steps: 4 });
+    await page.waitForTimeout(300);
+    await expect(mate(page)).not.toHaveClass(/scared/);
+    await settle(page);
+    await expect(page.locator("[data-sheet] [data-mate-words]")).toHaveText(/Thanks for staying/);
+  });
+
+  test("is glad once when the browser fills several fields at a time", async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => {
+      for (const [name, value] of Object.entries({ given: "Anna", phone: "8 916 123-45-67" })) {
+        const el = document.querySelector<HTMLInputElement>(`[data-sheet] input[name=${name}]`);
+        if (!el) continue;
+        el.value = value;
+        el.dispatchEvent(new InputEvent("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+    await expect(page.locator("[data-sheet] [data-mate-words]")).toHaveText(/that was quick/);
+    // A number without a plus is a number.
+    await page.locator("[data-sheet] input[name=phone]").focus();
+    await page.locator("[data-sheet] input[name=phone]").blur();
+    await expect(page.locator('[data-sheet] [data-field="phone"]')).not.toHaveClass(/invalid/);
   });
 
   test("on the contact page it cries only once something is written", async ({ page }) => {
@@ -129,13 +225,16 @@ test.describe("with a pointer", () => {
     await page.mouse.move(700, 500);
     await page.mouse.move(20, 500, { steps: 4 });
     await expect(here).toHaveClass(/scared/);
+    // And from then on it follows over the whole page.
+    await page.mouse.move(400, 40, { steps: 6 });
+    await expect.poll(async () => (await beside(page, "main", 400, 40)).gap).toBeLessThan(60);
   });
 
   test("a big zoom: it stands on the page, paints over it, steps aside and gives it back", async ({
     page,
   }) => {
-    // 1440 × 900 at 300%.
-    await page.setViewportSize({ width: 480, height: 300 });
+    // 1440 × 900 at 185%. A bigger zoom brings the layout of a phone, where it has a seat.
+    await page.setViewportSize({ width: 778, height: 400 });
     await open(page, "ru/");
     await expect(mate(page)).toHaveClass(/over/);
     await page.waitForTimeout(900);
@@ -162,8 +261,8 @@ test.describe("with a pointer", () => {
 
   test("never stands on the field in use, whatever the zoom", async ({ page }) => {
     for (const [width, height] of [
-      [720, 450],
-      [480, 300],
+      [900, 560],
+      [778, 420],
     ] as const) {
       await page.setViewportSize({ width, height });
       await open(page);

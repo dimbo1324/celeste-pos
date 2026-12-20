@@ -1,4 +1,4 @@
-import { test as base, type Page, type Request } from "@playwright/test";
+import { test as base, expect, type Page, type Request } from "@playwright/test";
 
 /** The form's service. Its free plan takes 50 messages a month: no test may ever reach it. */
 export const FORMSPREE = /^https:\/\/formspree\.io\//;
@@ -51,6 +51,46 @@ export function watchErrors(page: Page): string[] {
     if (m.type() === "error") errors.push(m.text());
   });
   return errors;
+}
+
+/** What a visitor writes in the form. */
+export interface Letter {
+  given: string;
+  family: string;
+  email: string;
+  message: string;
+  topic?: string;
+}
+
+export const LETTER: Letter = {
+  given: "Anna",
+  family: "Silva",
+  email: "anna@example.com",
+  message: "I would like to talk about investing in Celeste POS.",
+};
+
+/**
+ * Fills the form the way a visitor does, consent included. A computer shows all of it at once; a
+ * phone asks one thing at a time and is led on by the coin (a topic leads on by itself).
+ */
+export async function writeLetter(page: Page, letter: Letter = LETTER): Promise<void> {
+  const coin = page.locator("[data-cf-next]");
+  const phone = await coin.isVisible();
+  const onward = async (to: string) => {
+    if (!phone) return;
+    await coin.click();
+    await expect(page.locator(to)).toBeVisible();
+  };
+  const topic = page.locator(`label:has(input[name="topic"][value="${letter.topic}"])`);
+  if (letter.topic) await topic.click();
+  else await onward('input[name="given"]');
+  await page.fill('input[name="given"]', letter.given);
+  await page.fill('input[name="family"]', letter.family);
+  await onward('input[name="email"]');
+  await page.fill('input[name="email"]', letter.email);
+  await onward('textarea[name="message"]');
+  await page.fill('textarea[name="message"]', letter.message);
+  await page.locator('[data-field][data-kind="consent"] label').click();
 }
 
 /** Waits until the page's scripts have run (the theme toggle gets its label from them). */

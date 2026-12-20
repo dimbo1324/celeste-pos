@@ -7,7 +7,8 @@ import { phoneDigits, plausibleDigits } from "./phone";
 /** Letters of any alphabet with hyphens, apostrophes, dots, spaces and the joiners some scripts need. */
 const NAME = /^[\p{L}\p{M}][\p{L}\p{M}\s'’‘ʼ.·‐‑\u200c\u200d-]*$/u;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const PHONE = /^\+[\d\s().-]+$/;
+/** A plus is welcome but not required: a browser fills in the number as its owner once saved it. */
+const PHONE = /^\+?[\d\s().-]+$/;
 
 /** The longest name a field takes, in characters. */
 export const NAME_MAX = 100;

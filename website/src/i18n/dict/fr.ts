@@ -68,6 +68,7 @@ const dict = {
     hint: "Tirez la ligne vers le bas",
     handle: "Tirez la ligne vers le bas pour payer d’un sourire",
     paid: "Payé. C’est toute l’idée.",
+    own: "Maintenant, avec votre sourire",
     replay: "Revenir à la nuit et rejouer",
   },
   rust: {
@@ -523,12 +524,23 @@ const dict = {
     org: "Entreprise ou organisation (facultatif)",
     email: "E-mail",
     phone: "Téléphone (facultatif)",
-    phoneHint: "Format international, en commençant par + et l’indicatif du pays",
+    phoneHint: "De préférence avec + et l’indicatif du pays",
     message: "De quoi aimeriez-vous parler\u00a0?",
     consent: "Vous pouvez utiliser ces informations pour me répondre.",
     privacy: "Ce que je fais de vos données",
     send: "Envoyer",
     sending: "Envoi…",
+    steps: {
+      name: "Comment vous appelez-vous\u00a0?",
+      reply: "Où puis-je vous répondre\u00a0?",
+      add: "Ajouter\u00a0:",
+      middle: "Deuxième prénom",
+      org: "Entreprise",
+      phone: "Téléphone",
+      next: "Suivant",
+      back: "Retour",
+      at: "Étape {n} sur {all}",
+    },
     errors: {
       given:
         "Indiquez votre prénom. Tous les alphabets sont acceptés, avec traits d’union, apostrophes ou espaces.",
@@ -537,8 +549,7 @@ const dict = {
       middle: "Uniquement des lettres ici, avec traits d’union, apostrophes ou espaces si besoin.",
       email:
         "Indiquez une adresse e-mail à laquelle je peux répondre, par exemple nom@exemple.com.",
-      phone:
-        "Commencez par + et l’indicatif du pays, puis le numéro\u00a0: 8 à 15 chiffres en tout.",
+      phone: "Vérifiez le numéro\u00a0: il doit compter de 8 à 15 chiffres.",
       message: "Dites-m’en un peu plus. Une phrase ou deux suffisent.",
       consent: "Cochez cette case pour que je puisse vous répondre.",
       summary: "Quelques champs sont à revoir. Regardez les indications en dessous.",
@@ -552,6 +563,7 @@ const dict = {
       phone: "Ça reste entre nous. Aucun spam.",
       message: "Voilà qui est intéressant\u00a0!",
       consent: "Merci de votre confiance\u00a0!",
+      quick: "Oh, quelle rapidité\u00a0!",
       invest: "Quelle bonne nouvelle\u00a0!",
       integrate: "Construisons ça ensemble\u00a0!",
       work: "Je suis tout ouïe\u00a0!",

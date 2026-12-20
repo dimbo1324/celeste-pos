@@ -3,6 +3,12 @@
  * The form and the side panel. Used in the sheet that slides in over any page and on /contact/.
  * Fields follow the language's name order. A filled field bends its underline into a smile; an
  * error says in words what to fix. Without JavaScript the form steps aside and shows the address.
+ *
+ * A phone asks for one thing at a time (src/scripts/steps.ts): the topic, the name, where to write
+ * back, the message. The same fields stand in the same form; `data-part` says which question each
+ * belongs to, and what is optional waits behind a small button. A line at the top grows into a smile
+ * with every answer, and at the bottom, on the edge of the keyboard, sits the smiley with the coin
+ * that leads on.
  */
 import qr from "../../assets/brand/qr-telegram-channel.svg";
 import { FORM } from "../../config/form";
@@ -36,6 +42,8 @@ type FieldDef = {
   error: string;
   hint?: string;
   kind: "name" | "text" | "email" | "phone";
+  /** On a phone it waits behind a button with this short name. */
+  extra?: string;
 };
 const given: FieldDef = {
   name: "given",
@@ -63,6 +71,7 @@ const middle: FieldDef = {
   required: false,
   error: f.errors.middle,
   kind: "name",
+  extra: f.steps.middle,
 };
 const org: FieldDef = {
   name: "org",
@@ -72,6 +81,7 @@ const org: FieldDef = {
   required: false,
   error: "",
   kind: "text",
+  extra: f.steps.org,
 };
 const email: FieldDef = {
   name: "email",
@@ -91,9 +101,14 @@ const phone: FieldDef = {
   error: f.errors.phone,
   hint: f.phoneHint,
   kind: "phone",
+  extra: f.steps.phone,
 };
 const names = locale.nameOrder === "family-first" ? [family, given] : [given, family];
-const fields = [...names, middle, org, email, phone];
+/** The questions a phone asks in turn; a computer shows all the fields together. */
+const questions = [
+  { part: 2, ask: f.steps.name, fields: [...names, middle] },
+  { part: 3, ask: f.steps.reply, fields: [org, email, phone] },
+];
 
 const telegram = resolveChannel(TELEGRAM_CHAT.mode, telegramLink(TELEGRAM_CHAT.username));
 const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.state.kind !== "off");
@@ -113,9 +128,22 @@ const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.stat
   data-sent-title={f.sent.title}
   data-sent-text={f.sent.text}
   data-locale={locale.code}
+  data-step="1"
 >
   <div class="cf-main">
-    <div class="cf-head" data-cf-head>
+    <div class="cf-bar" data-cf-bar>
+      <button class="cf-prev" type="button" data-cf-prev aria-label={f.steps.back}>
+        <svg class="fwd" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 12H5M11 6l-6 6 6 6"></path>
+        </svg>
+      </button>
+      <svg class="cf-way" viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true">
+        <path class="rail" d="M4 7 H196" vector-effect="non-scaling-stroke"></path>
+        <path class="done" data-cf-way d="M4 7 H4" vector-effect="non-scaling-stroke"></path>
+      </svg>
+      <span class="sr-only" data-cf-at data-text={f.steps.at} aria-live="polite"></span>
+    </div>
+    <div class="cf-head" data-cf-head data-part="1">
       <Heading id={id("title")} class="cf-title fit" style={`--longest: ${longest(f.title)}`}>
         {f.title}
       </Heading>
@@ -129,9 +157,7 @@ const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.stat
     </noscript>
 
     <form class="cf-form" data-cf-form novalidate aria-labelledby={id("title")}>
-      {/* A phone has no free room beside the words: there the smiley gets a seat of its own. */}
-      <div class="cf-seat" aria-hidden="true"></div>
-      <fieldset class="topics">
+      <fieldset class="topics" data-part="1">
         <legend>{f.topic}</legend>
         <div class="chips">
           {TOPICS.map((topic) => (
@@ -144,48 +170,79 @@ const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.stat
       </fieldset>
 
       <div class="fields">
-        {fields.map((field) => (
-          <div
-            class="field"
-            data-field={field.name}
-            data-kind={field.kind}
-            data-required={field.required ? "true" : "false"}
-          >
-            <label for={id(field.name)}>{field.label}</label>
-            <input
-              id={id(field.name)}
-              name={field.name}
-              type={field.type}
-              autocomplete={field.autocomplete}
-              inputmode={
-                field.kind === "phone" ? "tel" : field.kind === "email" ? "email" : undefined
-              }
-              maxlength={field.kind === "text" ? 120 : 100}
-              required={field.required}
-              aria-describedby={[
-                field.hint ? id(`${field.name}-hint`) : "",
-                id(`${field.name}-error`),
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              spellcheck={field.kind === "name" || field.kind === "email" ? "false" : undefined}
-            />
-            <svg class="under" viewBox="0 0 340 24" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M2 5 Q170 5 338 5" vector-effect="non-scaling-stroke" />
-            </svg>
-            {field.hint && (
-              <p class="hint" id={id(`${field.name}-hint`)}>
-                {field.hint}
-              </p>
-            )}
-            <p class="error" id={id(`${field.name}-error`)} hidden>
-              {field.error}
-            </p>
+        {questions.map(({ part, ask, fields }) => (
+          <div class="part" data-part={part}>
+            <p class="ask">{ask}</p>
+            {fields.map((field) => (
+              <div
+                class="field"
+                data-field={field.name}
+                data-kind={field.kind}
+                data-required={field.required ? "true" : "false"}
+                data-extra={field.extra ? "" : undefined}
+              >
+                <label for={id(field.name)}>{field.label}</label>
+                <input
+                  id={id(field.name)}
+                  name={field.name}
+                  type={field.type}
+                  autocomplete={field.autocomplete}
+                  inputmode={
+                    field.kind === "phone" ? "tel" : field.kind === "email" ? "email" : undefined
+                  }
+                  enterkeyhint="next"
+                  maxlength={field.kind === "text" ? 120 : 100}
+                  required={field.required}
+                  aria-describedby={[
+                    field.hint ? id(`${field.name}-hint`) : "",
+                    id(`${field.name}-error`),
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  spellcheck={field.kind === "name" || field.kind === "email" ? "false" : undefined}
+                />
+                <svg
+                  class="under"
+                  viewBox="0 0 340 24"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path d="M2 5 Q170 5 338 5" vector-effect="non-scaling-stroke" />
+                </svg>
+                {field.hint && (
+                  <p class="hint" id={id(`${field.name}-hint`)}>
+                    {field.hint}
+                  </p>
+                )}
+                <p class="error" id={id(`${field.name}-error`)} hidden>
+                  {field.error}
+                </p>
+              </div>
+            ))}
+            <div class="add" data-cf-add>
+              <span>{f.steps.add}</span>
+              {fields
+                .filter((field) => field.extra)
+                .map((field) => (
+                  <button type="button" data-cf-extra={field.name}>
+                    {field.extra}
+                  </button>
+                ))}
+            </div>
           </div>
         ))}
       </div>
 
-      <div class="field ta" data-field="message" data-kind="message" data-required="true">
+      <p class="ask" data-part="4" aria-hidden="true">
+        {f.message}
+      </p>
+      <div
+        class="field ta"
+        data-part="4"
+        data-field="message"
+        data-kind="message"
+        data-required="true"
+      >
         <label for={id("message")}>{f.message}</label>
         <textarea
           id={id("message")}
@@ -200,7 +257,13 @@ const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.stat
         </p>
       </div>
 
-      <div class="field consent" data-field="consent" data-kind="consent" data-required="true">
+      <div
+        class="field consent"
+        data-part="4"
+        data-field="consent"
+        data-kind="consent"
+        data-required="true"
+      >
         <label class="check">
           <input type="checkbox" name="consent" required aria-describedby={id("consent-error")} />
           <span class="box" aria-hidden="true">
@@ -223,12 +286,13 @@ const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.stat
         <input type="text" name="nickname_2" tabindex="-1" autocomplete="off" />
       </div>
 
-      <p class="summary" data-cf-summary role="alert" hidden>
+      <p class="summary" data-part="4" data-cf-summary role="alert" hidden>
         {f.errors.summary}
       </p>
       <button
         class="btn btn-sun send"
         type="submit"
+        data-part="4"
         data-cf-send
         data-label={f.send}
         data-busy={f.sending}
@@ -281,9 +345,18 @@ const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.stat
       <h3 tabindex="-1" data-cf-sent-title></h3>
       <p data-cf-sent-text></p>
     </div>
-  </div>
 
-  <Mate lines={f.mate} uid={`${prefix}-mate`} />
+    {/* On a computer the smiley lies over the whole form and looks for room there by itself; on a
+         phone this is its place, with the coin beside it. */}
+    <div class="cf-dock" data-cf-dock>
+      <Mate lines={f.mate} uid={`${prefix}-mate`} />
+      <button class="cf-coin" type="button" data-cf-next aria-label={f.steps.next}>
+        <svg class="fwd" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
 
   <aside class="cf-side" aria-label={t.footer.contacts}>
     <dl>
@@ -372,16 +445,18 @@ const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.stat
     --fit: clamp(2.75rem, 2.2rem + 2.4vw, 4.125rem);
   }
 
-  .cf-seat {
+  /* What only a phone has: the way at the top, the questions, the buttons of what is optional, the
+     place of the smiley. A computer shows the whole form at once; the styles for a phone are below. */
+  .cf-bar,
+  .ask,
+  .add,
+  .cf-coin {
     display: none;
   }
 
-  @media (max-width: 47.99rem) {
-    :global(html.js) .cf-seat {
-      display: block;
-      height: 6.5rem;
-      margin-bottom: -0.5rem;
-    }
+  .cf-dock,
+  .part {
+    display: contents;
   }
 
   .cf-intro {
@@ -666,12 +741,13 @@ const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.stat
     border-color: var(--err);
   }
 
+  /* Not far off to the left: in a right-to-left page that is where the sheet could be scrolled to. */
   .hp {
     position: absolute;
-    left: -10000px;
     width: 1px;
     height: 1px;
     overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .summary {
@@ -846,9 +922,370 @@ const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.stat
     cursor: default;
   }
 
-  @media (min-width: 40rem) {
+  @media (min-width: 48rem) {
     .fields {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /*
+   * A phone: one question on a screen. The same query decides in scripts/steps.ts. `--kb` is how much
+   * of the screen the keyboard covers; the dock stands on its edge.
+   */
+  @media (max-width: 47.99rem) {
+    .cf-main {
+      display: flex;
+      flex-direction: column;
+      padding: 0.75rem 1.25rem var(--kb, 0px);
+    }
+
+    .cf[data-step="1"] [data-part]:not([data-part="1"]),
+    .cf[data-step="2"] [data-part]:not([data-part="2"]),
+    .cf[data-step="3"] [data-part]:not([data-part="3"]),
+    .cf[data-step="4"] [data-part]:not([data-part="4"]) {
+      display: none;
+    }
+
+    .cf-form {
+      width: 100%;
+      margin-top: 0;
+    }
+
+    /* The way: a straight line that becomes a wider smile with every answer. */
+    .cf-bar {
+      display: flex;
+      align-items: center;
+      flex: none;
+      min-height: 3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    :global(html:not(.js)) .cf-bar,
+    .cf[data-outcome] :is(.cf-bar, .cf-coin) {
+      display: none;
+    }
+
+    /* Without JavaScript there is neither the way at the top nor the dock at the bottom. */
+    :global(html:not(.js)) .cf-main {
+      padding-block: 1.75rem 2rem;
+    }
+
+    .cf-prev {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-inline: -0.75rem 0.25rem;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .cf[data-step="1"] .cf-prev {
+      display: none;
+    }
+
+    .cf-prev svg {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+
+    .cf-prev path,
+    .cf-coin path {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .cf-way {
+      flex: 1;
+      min-width: 0;
+      height: 1.5rem;
+      overflow: visible;
+    }
+
+    :global([dir="rtl"]) .cf-way {
+      scale: -1 1;
+    }
+
+    .cf-way path {
+      fill: none;
+      stroke-width: 5px;
+      stroke-linecap: round;
+    }
+
+    .cf-way .rail {
+      stroke: var(--hair);
+    }
+
+    .cf-way .done {
+      stroke: var(--sun);
+    }
+
+    .ask {
+      display: block;
+      margin-bottom: 1.125rem;
+      font-size: clamp(1.625rem, 1.2rem + 2vw, 2rem);
+      font-weight: 620;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+      text-wrap: balance;
+    }
+
+    :global(:lang(ar)) .ask {
+      line-height: 1.35;
+    }
+
+    .topics {
+      margin: 1.5rem 0 0.5rem;
+    }
+
+    .part {
+      display: grid;
+      align-content: start;
+      gap: 0.875rem;
+    }
+
+    .part .ask {
+      margin-bottom: 0.25rem;
+    }
+
+    /* What is optional waits behind its button; once asked for, or filled, it is a field as any other. */
+    .field[data-extra]:not(:global(.shown)) {
+      display: none;
+    }
+
+    .field[data-extra] {
+      order: 1;
+    }
+
+    .add {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      order: 2;
+      margin-top: 0.125rem;
+      color: var(--tx2);
+      font-size: var(--fs-small);
+    }
+
+    .add:not(:has(button:not([hidden]))) {
+      display: none;
+    }
+
+    .add button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      min-height: 2.75rem;
+      padding: 0 0.9375rem;
+      border: 1.5px solid var(--hair);
+      border-radius: 999px;
+      background: none;
+      color: var(--tx);
+      font: inherit;
+      font-size: 0.9375rem;
+      cursor: pointer;
+    }
+
+    .add button::before {
+      content: "+";
+      color: var(--line);
+      font-size: 1.25em;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .add button[hidden] {
+      display: none;
+    }
+
+    /* The question above says it: the small label is left for a screen reader. */
+    .ta {
+      margin-top: 0;
+      padding: 0.875rem 1.125rem;
+    }
+
+    .ta label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .ta textarea {
+      min-height: 5.5rem;
+      margin-top: 0;
+      resize: none;
+    }
+
+    .consent {
+      margin-top: 0.75rem;
+    }
+
+    .send {
+      width: 100%;
+      margin-top: 0.75rem;
+    }
+
+    /* The smiley sits on an edge: of the keyboard, of the contacts below, of the screen. What runs
+       under it fades into the ground. */
+    .cf-dock {
+      position: sticky;
+      bottom: var(--kb, 0px);
+      z-index: 3;
+      display: block;
+      flex: none;
+      height: var(--dock, 6.25rem);
+      margin: auto -1.25rem 0;
+      background: linear-gradient(transparent, var(--bg) 42%);
+      pointer-events: none;
+    }
+
+    :global(html:not(.js)) .cf-dock {
+      display: none;
+    }
+
+    /* The coin is the button, as everywhere here: pale until the question is answered, then a sun. */
+    .cf-coin {
+      position: absolute;
+      inset-inline-end: 1.25rem;
+      bottom: 0.875rem;
+      display: grid;
+      place-items: center;
+      width: 3.75rem;
+      height: 3.75rem;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--soft);
+      color: var(--tx2);
+      cursor: pointer;
+      pointer-events: auto;
+      transition:
+        background-color 0.25s,
+        color 0.25s,
+        transform 0.35s cubic-bezier(0.34, 1.7, 0.6, 1);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .cf-coin:active {
+      transform: scale(0.94);
+    }
+
+    /* The narrowest phones: more of the line for the words of the smiley. */
+    @media (max-width: 22rem) {
+      .cf-coin {
+        inset-inline-end: 0.875rem;
+        width: 3.25rem;
+        height: 3.25rem;
+      }
+    }
+
+    .cf[data-answered] .cf-coin {
+      background: var(--sun);
+      color: var(--ink);
+    }
+
+    .cf-coin svg {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+
+    .cf-coin::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--sun);
+      opacity: 0;
+      z-index: -1;
+    }
+
+    :global(html.motion) .cf[data-answered] .cf-coin {
+      animation: coin-up 0.5s cubic-bezier(0.34, 1.7, 0.6, 1);
+    }
+
+    :global(html.motion) .cf[data-answered] .cf-coin::after {
+      animation: coin-ring 1.8s 0.5s var(--ease-out) infinite;
+    }
+
+    .cf[data-step="4"] .cf-coin {
+      display: none;
+    }
+
+    .cf-panel,
+    .cf-sent {
+      margin-top: 1rem;
+    }
+
+    /* With the first question there is room for a longer word over its head, and no keyboard yet:
+       it simply stands under the topics. */
+    .cf[data-step="1"]:not([data-outcome]) {
+      --dock: 10.5rem;
+    }
+
+    .cf[data-step="1"] .cf-dock {
+      position: relative;
+    }
+
+    /* A question has the sheet to itself, so the dock stands at the bottom of it; the contacts are
+       there with the first question and after the last. */
+    :global([data-sheet]) .cf:not([data-step="1"], [data-outcome]) .cf-side {
+      display: none;
+    }
+
+    /* Little of the screen is left above the keyboard: the question steps back. */
+    .cf[data-tight] {
+      --dock: 4.875rem;
+    }
+
+    .cf[data-tight] .ask {
+      font-size: 1.375rem;
+    }
+
+    .cf[data-tight] .cf-bar {
+      min-height: 2.5rem;
+      margin-bottom: 0.375rem;
+    }
+
+    .cf[data-tight] .part {
+      gap: 0.25rem;
+    }
+
+    .cf[data-tight] .field input {
+      min-height: 2.375rem;
+    }
+
+    .cf[data-tight] .cf-coin {
+      bottom: 0.625rem;
+      width: 3.375rem;
+      height: 3.375rem;
+    }
+  }
+
+  @keyframes coin-up {
+    from {
+      transform: scale(0.8);
+    }
+  }
+
+  @keyframes coin-ring {
+    from {
+      opacity: 0.5;
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.6);
     }
   }
 

@@ -3,12 +3,17 @@
  * Company for whoever fills the form in: two eyes and a line, in ink and colour as in a comic, with
  * brows, a blush and, when they are needed, hands. It says hello and asks to fill the
  * form in, smiles while something is being written, goes flat when the writing stops, then grows sad
- * and cries a little. A hand on the cross frightens it: it grows and begs not to go. What it says
- * stands in a bubble, as in a comic. It looks for empty room in the visible part of the form, well
- * away from the words and fields. Where a big zoom leaves no room it steps onto the page all the same:
- * a patch in the colour of the ground travels with it and paints over what it stands on, and all of it
- * is back when it moves on. See src/scripts/mate.ts; the ink: src/lib/bubble.ts. A screen reader hears none of it: the
- * form says everything itself.
+ * and cries a little. What it says stands in a bubble, as in a comic. A screen reader hears none of
+ * it: the form says everything itself.
+ *
+ * On a computer it looks for empty room in the visible part of the form, well away from the words
+ * and fields. Where a big zoom leaves no room it steps onto the page all the same: a patch in the
+ * colour of the ground travels with it and paints over what it stands on, and all of it is back when
+ * it moves on. On a phone it has a place of its own and holds on to the edge it sits on.
+ *
+ * A wish to leave frightens it. Then its layer rises over the whole page, and it is free to go
+ * anywhere: after a pointer, or down with the sheet that a finger pulls away. See
+ * src/scripts/mate.ts and mate-loose.ts; the ink: src/lib/bubble.ts.
  */
 import type { Dictionary } from "../../i18n/types";
 
@@ -21,133 +26,155 @@ interface Props {
 const { lines, uid } = Astro.props;
 ---
 
-<div class="say" data-mate-say data-lines={JSON.stringify(lines)} aria-hidden="true">
-  <svg class="comic" data-mate-comic>
-    <defs>
-      <pattern
-        id={`${uid}-dots`}
-        width="6"
-        height="6"
-        patternUnits="userSpaceOnUse"
-        patternTransform="rotate(38)"
-      >
-        <circle cx="3" cy="3" r="1.35"></circle>
-      </pattern>
-      <linearGradient id={`${uid}-fade`} x1="0.35" y1="0.2" x2="0.95" y2="1">
-        <stop offset="0.35" stop-color="#000"></stop>
-        <stop offset="1" stop-color="#fff"></stop>
-      </linearGradient>
-      <mask id={`${uid}-corner`} maskContentUnits="objectBoundingBox">
-        <rect width="1" height="1" fill={`url(#${uid}-fade)`}></rect>
-      </mask>
-    </defs>
-    <path class="shade" data-ink="outline"></path>
-    <path class="paper" data-ink="outline"></path>
-    <path data-ink="outline" fill={`url(#${uid}-dots)`} mask={`url(#${uid}-corner)`}></path>
-    <path class="line" data-ink="outline"></path>
-    <path class="line boil" data-ink="again"></path>
-    <path class="apart" data-ink="apart"></path>
-  </svg>
-  <span class="words" data-mate-words></span>
-</div>
-<div class="mate" data-mate aria-hidden="true">
-  <svg class="patch" viewBox="0 0 120 95">
-    <path data-mate-patch></path>
-  </svg>
-  <svg class="face" data-mate-face viewBox="-38 -27 76 60">
-    <defs>
-      <pattern
-        id={`${uid}-blush`}
-        width="3"
-        height="3"
-        patternUnits="userSpaceOnUse"
-        patternTransform="rotate(35)"
-      >
-        <circle class="blush-dot" cx="1.5" cy="1.5" r="0.95"></circle>
-      </pattern>
-      <clipPath id={`${uid}-grin`}>
-        <path d="M-17.500 4.500 Q0 9.500 17.500 4.500 C17 16.500 10 24.500 0 24.500 C-10 24.500 -17 16.500 -17.500 4.500Z"></path>
-      </clipPath>
-    </defs>
-    <g class="cheeks" data-mate-cheeks>
-      <ellipse cx="-25.500" cy="3.500" rx="6" ry="4.400" fill={`url(#${uid}-blush)`}></ellipse>
-      <ellipse cx="25.500" cy="3.500" rx="6" ry="4.400" fill={`url(#${uid}-blush)`}></ellipse>
-    </g>
-    <g class="eyes">
-      <g class="eye" data-mate-eye="left">
-        <ellipse class="white" cx="-12" cy="-9" rx="6.6" ry="7.6"></ellipse>
-        <g class="look" data-mate-look>
-          <circle class="pupil" cx="-12" cy="-8.4" r="3.9"></circle>
-          <circle class="spark" cx="-10.6" cy="-10.1" r="1.35"></circle>
-          <circle class="spark" cx="-13.5" cy="-6.9" r="0.7"></circle>
+<div class="mate-layer" data-mate-layer aria-hidden="true">
+  <div class="say" data-mate-say data-lines={JSON.stringify(lines)}>
+    <svg class="comic" data-mate-comic>
+      <defs>
+        <pattern
+          id={`${uid}-dots`}
+          width="6"
+          height="6"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(38)"
+        >
+          <circle cx="3" cy="3" r="1.35"></circle>
+        </pattern>
+        <linearGradient id={`${uid}-fade`} x1="0.35" y1="0.2" x2="0.95" y2="1">
+          <stop offset="0.35" stop-color="#000"></stop>
+          <stop offset="1" stop-color="#fff"></stop>
+        </linearGradient>
+        <mask id={`${uid}-corner`} maskContentUnits="objectBoundingBox">
+          <rect width="1" height="1" fill={`url(#${uid}-fade)`}></rect>
+        </mask>
+      </defs>
+      <path class="shade" data-ink="outline"></path>
+      <path class="paper" data-ink="outline"></path>
+      <path data-ink="outline" fill={`url(#${uid}-dots)`} mask={`url(#${uid}-corner)`}></path>
+      <path class="line" data-ink="outline"></path>
+      <path class="line boil" data-ink="again"></path>
+      <path class="apart" data-ink="apart"></path>
+    </svg>
+    <span class="words" data-mate-words></span>
+  </div>
+  <div class="mate" data-mate>
+    <svg class="patch" viewBox="0 0 120 95">
+      <path data-mate-patch></path>
+    </svg>
+    <svg class="face" data-mate-face viewBox="-38 -27 76 60">
+      <defs>
+        <pattern
+          id={`${uid}-blush`}
+          width="3"
+          height="3"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(35)"
+        >
+          <circle class="blush-dot" cx="1.5" cy="1.5" r="0.95"></circle>
+        </pattern>
+        <clipPath id={`${uid}-grin`}>
+          <path d="M-17.500 4.500 Q0 9.500 17.500 4.500 C17 16.500 10 24.500 0 24.500 C-10 24.500 -17 16.500 -17.500 4.500Z"></path>
+        </clipPath>
+      </defs>
+      <g class="cheeks" data-mate-cheeks>
+        <ellipse cx="-25.500" cy="3.500" rx="6" ry="4.400" fill={`url(#${uid}-blush)`}></ellipse>
+        <ellipse cx="25.500" cy="3.500" rx="6" ry="4.400" fill={`url(#${uid}-blush)`}></ellipse>
+      </g>
+      <g class="eyes">
+        <g class="eye" data-mate-eye="left">
+          <ellipse class="white" cx="-12" cy="-9" rx="6.6" ry="7.6"></ellipse>
+          <g class="look" data-mate-look>
+            <circle class="pupil" cx="-12" cy="-8.4" r="3.9"></circle>
+            <circle class="spark" cx="-10.6" cy="-10.1" r="1.35"></circle>
+            <circle class="spark" cx="-13.5" cy="-6.9" r="0.7"></circle>
+          </g>
+        </g>
+        <g class="eye" data-mate-eye="right">
+          <ellipse class="white" cx="12" cy="-9" rx="6.6" ry="7.6"></ellipse>
+          <g class="look" data-mate-look>
+            <circle class="pupil" cx="12" cy="-8.4" r="3.9"></circle>
+            <circle class="spark" cx="13.4" cy="-10.1" r="1.35"></circle>
+            <circle class="spark" cx="10.5" cy="-6.9" r="0.7"></circle>
+          </g>
         </g>
       </g>
-      <g class="eye" data-mate-eye="right">
-        <ellipse class="white" cx="12" cy="-9" rx="6.6" ry="7.6"></ellipse>
-        <g class="look" data-mate-look>
-          <circle class="pupil" cx="12" cy="-8.4" r="3.9"></circle>
-          <circle class="spark" cx="13.4" cy="-10.1" r="1.35"></circle>
-          <circle class="spark" cx="10.5" cy="-6.9" r="0.7"></circle>
+      <path class="brow" data-mate-brow="left"></path>
+      <path class="brow" data-mate-brow="right"></path>
+      <g class="tear">
+        <path d="M-15 0 q5.500 7.500 0 10.800 q-5.500 -3.300 0 -10.800Z"></path>
+        <path class="gleam" d="M-16.800 7.200 q0.500 1.500 1.700 1.800"></path>
+      </g>
+      <g class="tear late">
+        <path d="M15 0 q5.500 7.500 0 10.800 q-5.500 -3.300 0 -10.800Z"></path>
+        <path class="gleam" d="M13.200 7.200 q0.500 1.500 1.700 1.800"></path>
+      </g>
+      <g class="mouth">
+        <path class="edge" data-mate-mouth></path>
+        <path class="lip" data-mate-mouth></path>
+        <path class="dimple" data-mate-dimples></path>
+      </g>
+      <g class="grin">
+        <path
+          class="hole"
+          d="M-17.500 4.500 Q0 9.500 17.500 4.500 C17 16.500 10 24.500 0 24.500 C-10 24.500 -17 16.500 -17.500 4.500Z"
+        ></path>
+        <g clip-path={`url(#${uid}-grin)`}>
+          <ellipse class="tongue" cx="1" cy="24" rx="9.500" ry="7"></ellipse>
+          <path class="teeth" d="M-18 3 Q0 8.500 18 3 L17 8.600 Q0 13.400 -17 8.600Z"></path>
         </g>
+        <path
+          class="rim"
+          d="M-17.500 4.500 Q0 9.500 17.500 4.500 C17 16.500 10 24.500 0 24.500 C-10 24.500 -17 16.500 -17.500 4.500Z"
+        ></path>
       </g>
-    </g>
-    <path class="brow" data-mate-brow="left"></path>
-    <path class="brow" data-mate-brow="right"></path>
-    <g class="tear">
-      <path d="M-15 0 q5.500 7.500 0 10.800 q-5.500 -3.300 0 -10.800Z"></path>
-      <path class="gleam" d="M-16.800 7.200 q0.500 1.500 1.700 1.800"></path>
-    </g>
-    <g class="tear late">
-      <path d="M15 0 q5.500 7.500 0 10.800 q-5.500 -3.300 0 -10.800Z"></path>
-      <path class="gleam" d="M13.200 7.200 q0.500 1.500 1.700 1.800"></path>
-    </g>
-    <g class="mouth">
-      <path class="edge" data-mate-mouth></path>
-      <path class="lip" data-mate-mouth></path>
-      <path class="dimple" data-mate-dimples></path>
-    </g>
-    <g class="grin">
-      <path
-        class="hole"
-        d="M-17.500 4.500 Q0 9.500 17.500 4.500 C17 16.500 10 24.500 0 24.500 C-10 24.500 -17 16.500 -17.500 4.500Z"
-      ></path>
-      <g clip-path={`url(#${uid}-grin)`}>
-        <ellipse class="tongue" cx="1" cy="24" rx="9.500" ry="7"></ellipse>
-        <path class="teeth" d="M-18 3 Q0 8.500 18 3 L17 8.600 Q0 13.400 -17 8.600Z"></path>
+      <g class="gasp">
+        <path
+          class="hole"
+          d="M0 3.500 C6.500 3.200 9 8.500 8.600 14 C8.200 20 5 24.200 0 24.200 C-5 24.200 -8.200 20 -8.600 14 C-9 8.500 -6.500 3.200 0 3.500Z"
+        ></path>
+        <ellipse class="tongue" cx="0" cy="20.500" rx="4.800" ry="2.600"></ellipse>
+        <path
+          class="rim"
+          d="M0 3.500 C6.500 3.200 9 8.500 8.600 14 C8.200 20 5 24.200 0 24.200 C-5 24.200 -8.200 20 -8.600 14 C-9 8.500 -6.500 3.200 0 3.500Z"
+        ></path>
       </g>
-      <path
-        class="rim"
-        d="M-17.500 4.500 Q0 9.500 17.500 4.500 C17 16.500 10 24.500 0 24.500 C-10 24.500 -17 16.500 -17.500 4.500Z"
-      ></path>
-    </g>
-    <g class="gasp">
-      <path
-        class="hole"
-        d="M0 3.500 C6.500 3.200 9 8.500 8.600 14 C8.200 20 5 24.200 0 24.200 C-5 24.200 -8.200 20 -8.600 14 C-9 8.500 -6.500 3.200 0 3.500Z"
-      ></path>
-      <ellipse class="tongue" cx="0" cy="20.500" rx="4.800" ry="2.600"></ellipse>
-      <path
-        class="rim"
-        d="M0 3.500 C6.500 3.200 9 8.500 8.600 14 C8.200 20 5 24.200 0 24.200 C-5 24.200 -8.200 20 -8.600 14 C-9 8.500 -6.500 3.200 0 3.500Z"
-      ></path>
-    </g>
-    <g class="sweat">
-      <path d="M28 -23 q4.600 6.200 0 9 q-4.600 -2.800 0 -9Z"></path>
-      <path d="M33.500 -14 q3 4.200 0 6.200 q-3 -2 0 -6.200Z"></path>
-    </g>
-    <g class="hand left">
-      <path
-        d="M-6.200 5.500 C-9.500 2 -9 -3.500 -6.500 -4.500 C-5.200 -5 -4.400 -4 -4.200 -2.500 C-4.600 -6.500 -3.400 -9.600 -1.300 -9.500 C0.300 -9.400 0.700 -7.600 0.600 -5.600 C1.100 -8.600 2.700 -10 4.200 -9.300 C5.700 -8.600 5.600 -6.500 5 -4.400 C6 -6 7.700 -6.200 8.500 -5 C9.600 -3.300 8 0.200 6.300 3.200 C4.800 6 2.600 7.600 -0.500 7.600 C-3.200 7.600 -5 7 -6.200 5.500Z"
-        transform="scale(-1 1)"
-      ></path>
-    </g>
-    <g class="hand right">
-      <path d="M-6.200 5.500 C-9.500 2 -9 -3.500 -6.500 -4.500 C-5.200 -5 -4.400 -4 -4.200 -2.500 C-4.600 -6.500 -3.400 -9.600 -1.300 -9.500 C0.300 -9.400 0.700 -7.600 0.600 -5.600 C1.100 -8.600 2.700 -10 4.200 -9.300 C5.700 -8.600 5.600 -6.500 5 -4.400 C6 -6 7.700 -6.200 8.500 -5 C9.600 -3.300 8 0.200 6.300 3.200 C4.800 6 2.600 7.600 -0.500 7.600 C-3.200 7.600 -5 7 -6.200 5.500Z"></path>
-    </g>
-  </svg>
+      <g class="sweat">
+        <path d="M28 -23 q4.600 6.200 0 9 q-4.600 -2.800 0 -9Z"></path>
+        <path d="M33.500 -14 q3 4.200 0 6.200 q-3 -2 0 -6.200Z"></path>
+      </g>
+      <g class="hand left">
+        <path
+          d="M-6.200 5.500 C-9.500 2 -9 -3.500 -6.500 -4.500 C-5.200 -5 -4.400 -4 -4.200 -2.500 C-4.600 -6.500 -3.400 -9.600 -1.300 -9.500 C0.300 -9.400 0.700 -7.600 0.600 -5.600 C1.100 -8.600 2.700 -10 4.200 -9.300 C5.700 -8.600 5.600 -6.500 5 -4.400 C6 -6 7.700 -6.200 8.500 -5 C9.600 -3.300 8 0.200 6.300 3.200 C4.800 6 2.600 7.600 -0.500 7.600 C-3.200 7.600 -5 7 -6.200 5.500Z"
+          transform="scale(-1 1)"
+        ></path>
+      </g>
+      <g class="hand right">
+        <path d="M-6.200 5.500 C-9.500 2 -9 -3.500 -6.500 -4.500 C-5.200 -5 -4.400 -4 -4.200 -2.500 C-4.600 -6.500 -3.400 -9.600 -1.300 -9.500 C0.300 -9.400 0.700 -7.600 0.600 -5.600 C1.100 -8.600 2.700 -10 4.200 -9.300 C5.700 -8.600 5.600 -6.500 5 -4.400 C6 -6 7.700 -6.200 8.500 -5 C9.600 -3.300 8 0.200 6.300 3.200 C4.800 6 2.600 7.600 -0.500 7.600 C-3.200 7.600 -5 7 -6.200 5.500Z"></path>
+      </g>
+    </svg>
+  </div>
 </div>
 
 <style>
+  /* It lies over the form (on a phone: over its place in the dock) and lets everything through. */
+  .mate-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Frightened, it rises over the whole page: nothing of the form clips it any more. */
+  .mate-layer:global(.loose) {
+    position: fixed;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: none;
+    color: inherit;
+  }
+
   .mate {
     position: absolute;
     left: 0;
@@ -393,11 +420,17 @@ const { lines, uid } = Astro.props;
     }
   }
 
+  /* On a phone it speaks beside itself, between its seat and the coin: as wide as there is room. */
   @media (max-width: 47.99rem) {
+    .say:global([data-voice="shout"]) {
+      padding: 0.75rem 1rem;
+    }
+
     .say:not(:global([data-voice="shout"])) {
-      max-width: min(14.5rem, 100vw - 9.25rem);
-      padding: 0.625rem 0.9375rem;
+      max-width: var(--room, 12rem);
+      padding: 0.5rem 0.6875rem;
       font-size: calc(0.9375rem * var(--m, 1));
+      line-height: 1.2;
     }
   }
 
@@ -599,6 +632,48 @@ const { lines, uid } = Astro.props;
 
   .mate:global(.scared) .hand.right {
     transform: translate(25px, 9px) rotate(-12deg) scale(1.05);
+  }
+
+  /* Out on the page: no scrap of paper, but a rim in the colour of the ground around the ink, like a
+     sticker, so it reads on anything. The script moves it, and the hand on the pointer's side
+     reaches out for the pointer (--rx, --ry point to it). */
+  .mate-layer:global(.loose) .mate {
+    transition: opacity 0.2s;
+    will-change: transform;
+  }
+
+  .mate-layer:global(.loose) .face {
+    --rim: var(--bg);
+    filter: drop-shadow(2px 0 0 var(--rim)) drop-shadow(-2px 0 0 var(--rim))
+      drop-shadow(0 2px 0 var(--rim)) drop-shadow(0 -2px 0 var(--rim));
+  }
+
+  .mate-layer:global(.loose) .patch {
+    display: none;
+  }
+
+  .mate-layer:global(.loose) .mate:global(.reach-right) .hand.right {
+    transform: translate(calc(29px + var(--rx, 0) * 13px), calc(5px + var(--ry, 0) * 17px))
+      rotate(calc(var(--ry, 0) * 34deg + 12deg)) scale(1.12);
+  }
+
+  .mate-layer:global(.loose) .mate:global(.reach-left) .hand.left {
+    transform: translate(calc(-29px + var(--rx, 0) * 13px), calc(5px + var(--ry, 0) * 17px))
+      rotate(calc(var(--ry, 0) * -34deg - 12deg)) scale(1.12);
+  }
+
+  /* Both hands on an edge, the fingers over it. */
+  .mate:global(.grips):not(:global(.waves)) .hand.right,
+  .mate:global(.grips) .hand.left {
+    opacity: 1;
+  }
+
+  .mate:global(.grips) .hand.left {
+    transform: translate(-27px, 30px) rotate(184deg) scale(0.92);
+  }
+
+  .mate:global(.grips):not(:global(.waves)) .hand.right {
+    transform: translate(27px, 30px) rotate(176deg) scale(0.92);
   }
 
   /* ---- frightened: wide eyes, small pupils, brows up, a cry and cold sweat ---- */

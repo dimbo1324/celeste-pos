@@ -32,9 +32,11 @@ describe("fields", () => {
     expect(validField("email", `${"a".repeat(EMAIL_MAX)}@example.com`, true)).toBe(false);
   });
 
-  it("takes a phone in the international form with 8 to 15 digits", () => {
+  it("takes a phone with 8 to 15 digits, with a plus or without it", () => {
     expect(validField("phone", "+598 99 123 456", false)).toBe(true);
-    expect(validField("phone", "598 99 123 456", false)).toBe(false);
+    expect(validField("phone", "8 (916) 123-45-67", false)).toBe(true);
+    expect(validField("phone", "call me", false)).toBe(false);
+    expect(validField("phone", "598+99123456", false)).toBe(false);
     expect(validField("phone", "+1 234", false)).toBe(false);
     expect(validField("phone", "+1234567890123456", false)).toBe(false);
   });

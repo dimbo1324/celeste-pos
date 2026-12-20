@@ -1,8 +1,9 @@
 ---
 /**
- * The form as a sheet that slides in from the right over any page (full screen on a phone). A
- * native modal <dialog>: focus stays inside, Escape closes it. Instead of a scrollbar the left
- * edge shows the place: a yellow line grows along it (src/scripts/edge.ts).
+ * The form as a sheet that slides in from the right over any page. On a phone it fills the screen,
+ * comes from below and can be pulled down again (src/scripts/pull.ts). A native modal <dialog>:
+ * focus stays inside, Escape closes it. Instead of a scrollbar the left edge shows the place: a
+ * yellow line grows along it (src/scripts/edge.ts).
  */
 import ContactForm from "./ContactForm.astro";
 import type { I18n } from "../../i18n";
@@ -47,7 +48,7 @@ const { i18n } = Astro.props;
 
   .sheet-scroll {
     height: 100%;
-    overflow-y: auto;
+    overflow: hidden auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
     outline: none;
@@ -111,6 +112,31 @@ const { i18n } = Astro.props;
     stroke: currentColor;
     stroke-width: 2;
     stroke-linecap: round;
+  }
+
+  /* A phone: the cross stands in the row of the way back and the line (ContactForm.astro). Pulled
+     down, the sheet shows that it is one: its upper corners are round. */
+  @media (max-width: 47.99rem) {
+    .sheet-close {
+      top: 0.75rem;
+      right: auto;
+      inset-inline-end: 0.625rem;
+      background: none;
+    }
+
+    .sheet :global(.cf-head) {
+      padding-right: 0;
+    }
+
+    .sheet :global(.cf-bar) {
+      padding-inline-end: 2.75rem;
+    }
+
+    .sheet:global(.pulled) {
+      border-radius: 1.75rem 1.75rem 0 0;
+      box-shadow: 0 -1px 0 var(--hair);
+      will-change: transform;
+    }
   }
 
   @media (min-width: 64rem) {

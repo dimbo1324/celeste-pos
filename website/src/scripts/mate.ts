@@ -6,14 +6,18 @@
  * reads gets more time. A form with nothing left to fill keeps it smiling.
  *
  * Its words: a bubble, as in a comic. It asks to fill the form in, has a word and a gesture for every
- * field that is filled, says when all is ready and where something is missing. When the pointer (or the keyboard)
- * comes to the cross, it takes fright, grows and begs not to go, and sighs with relief when the hand
- * turns away. The cross works at once all the same, and nothing ever lies on it.
+ * field that is filled, says when all is ready and where something is missing.
  *
- * Its place: the emptiest spot in the part of the form that is on the screen. The text, the fields
- * and the buttons are measured, every spot of a grid is tried, and the one with the most air
- * around it wins; a spot near by and near the field in use wins over an equal one far away. It
- * keeps well away from words and fields, and it is as big as the free room allows.
+ * Its fright: a pointer goes to the cross, out of the form or out of the window. It jumps out onto the
+ * page and runs after it wherever it goes (mate-loose.ts), and sighs with relief when the hand comes
+ * back. After a while without hope it gives up and goes home in tears. The cross works at once all the
+ * same, and nothing it does is in the way. On a phone it is frightened when the sheet is pulled down.
+ *
+ * Its place on a phone is the dock of the form. On a computer it is the emptiest spot in the part of
+ * the form that is on the screen. The text, the fields and the buttons are measured, every spot of a
+ * grid is tried, and the one with the most air around it wins; a spot near by and near the field in
+ * use wins over an equal one far away. It keeps well away from words and fields, and it is as big as
+ * the free room allows.
  *
  * Where a big zoom or a small screen leaves no room it does not hide: it steps onto the page where that
  * matters least, the contacts before the words, the words before the fields, and a patch in the colour
@@ -32,7 +36,12 @@ import {
   clearance,
   pickPair,
 } from "../lib/room";
+import { type Loose, canRun, makeLoose } from "./mate-loose";
 import { clamp, reducedMotion } from "./motion";
+
+/** A phone: the form asks one thing at a time there, and the smiley has a seat. The same query as in
+ * the styles of ContactForm.astro. */
+export const PHONE = "(max-width: 47.99rem)";
 
 const FLAT = 1500; // ms without writing until the line goes flat
 const SAD = 4500; // and until it turns down
@@ -54,7 +63,7 @@ const BIG = [1.75, 1.5, 1.3, 1.1]; // how big it gets when it is frightened
 const ROOMY = [1, 0.84, 0.68]; // with a bubble it would rather cover something than be smaller
 const ON_PAGE = 0.84; // its size when it stands on the page, and when it is frightened there
 const ON_PAGE_BIG = 1.45;
-const RUN_PRICE = 900; // and then a px nearer to the pointer is worth this many px² of the page
+const HOPE = 7000; // ms it begs while nobody moves; then it gives up
 const ENOUGH = 260_000; // px² of visible form where nothing has to be made smaller
 const ASIDE = 3500; // ms it keeps away from the place a pointer came for
 
@@ -109,6 +118,7 @@ const GESTURES: Partial<Record<Line, Keyframe[]>> = {
   invest: HOP,
   integrate: HOP,
   message: HOP,
+  quick: HOP,
   ready: HOP,
   work: SWAY,
   tickle: SWAY,
@@ -119,6 +129,7 @@ const GRINS: ReadonlySet<Line> = new Set([
   "invest",
   "integrate",
   "message",
+  "quick",
   "ready",
   "phew",
   "tickle",
@@ -131,15 +142,19 @@ const WORD = 2800; // ms
 export interface Mate {
   /** Something was written; `whole` when nothing is left to fill in. */
   wrote: (whole: boolean) => void;
-  /** A field was filled (or a topic chosen), and whether what stands in it can be right. */
+  /** A field was filled (or a topic chosen, or "quick": the browser filled several at once), and
+   * whether what stands in it can be right. */
   heard: (field: string, right: boolean) => void;
   /** Something is missing or wrong in the form. */
   missed: () => void;
   /**
    * A hand is on the cross or leaves the form, or has come back. `at` is where the pointer is, on the
-   * screen: it runs up to it. True when it cried out.
+   * screen: it runs after it; `gone`: there it left the window.
    */
-  leaving: (on: boolean, at?: Spot) => boolean;
+  leaving: (on: boolean, at?: Spot, gone?: boolean) => void;
+  /** A phone: the sheet of the form has been pulled down by `y` px, `strain` 0..1 of what it takes to
+   * lose it; null: it is back where it was. */
+  held: (pull: { y: number; strain: number; finger: Spot } | null) => void;
   /** The form gave way to an outcome, or came back. */
   turn: (state: "form" | "sent" | "other") => void;
   /** The panel opened: find a place and start afresh. */
@@ -154,9 +169,10 @@ const THINGS =
 const TEXTS = "h1, h2, h3, p, legend, .field > label:not(.check), dt, dd, a";
 
 export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate | null {
+  const layer = root.querySelector<HTMLElement>("[data-mate-layer]");
   const el = root.querySelector<HTMLElement>("[data-mate]");
   const mouth = el?.querySelectorAll<SVGPathElement>("[data-mate-mouth]") ?? [];
-  const look = el?.querySelectorAll<SVGGElement>("[data-mate-look]") ?? [];
+  const look = [...(el?.querySelectorAll<SVGGElement>("[data-mate-look]") ?? [])];
   const cheeks = el?.querySelector<SVGGElement>("[data-mate-cheeks]");
   const dimples = el?.querySelector<SVGPathElement>("[data-mate-dimples]");
   const patch = el?.querySelector<SVGPathElement>("[data-mate-patch]");
@@ -165,7 +181,9 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
   const words = say?.querySelector<HTMLElement>("[data-mate-words]");
   const comic = say?.querySelector<SVGSVGElement>("[data-mate-comic]");
   const body = el?.querySelector<SVGSVGElement>("[data-mate-face]");
-  if (!el || !cheeks || !dimples || !patch || !say || !words || !comic || !body) return null;
+  if (!layer || !el || !cheeks || !dimples || !patch || !say || !words || !comic || !body)
+    return null;
+  const phone = matchMedia(PHONE);
   const reduce = reducedMotion();
   const lines = parseJson<Partial<Record<Line, string>>>(say.dataset.lines, {});
 
@@ -247,7 +265,7 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     if (!speaking) return;
     speaking = null;
     say.classList.remove("here");
-    later();
+    if (!loose.on()) later();
   };
   /** Says a line for `ms`, or until it is told to stop. */
   const tell = (line: Line, ms = 0, again = false) => {
@@ -280,7 +298,16 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     el.classList.toggle("grins", GRINS.has(line));
     el.classList.toggle("waves", line === "hello" || line === "bye");
     el.classList.toggle("puzzled", line === "typo" || line === "missed");
-    place();
+    if (frightened && loose.on()) {
+      // Out on the page: the window is its room, and the script that moves it finds the place.
+      const m = clamp(Math.sqrt((innerWidth * innerHeight) / ENOUGH), 0.62, 1);
+      say.style.setProperty("--m", phone.matches ? "0.9" : m.toFixed(3));
+      const room = phone.matches ? loose.beside() : Math.min(320, innerWidth * 0.5);
+      say.style.setProperty("--room", `${Math.round(room)}px`);
+      loose.reword();
+      void say.offsetWidth;
+      say.classList.toggle("here", !phone.matches);
+    } else place();
     if (ms) quiet = window.setTimeout(hush, ms);
     if (reduce) return;
     const move = GESTURES[line];
@@ -302,9 +329,10 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
   let spot: { x: number; y: number; k: number } | null = null;
   let awake = false;
   let frightened = false;
+  /** Nobody came back for a long time: it begs no more until somebody does. */
+  let gaveUp = false;
+  let hope = 0;
 
-  /** Where the hand is that wants to leave, on the screen. */
-  let runsTo: Spot | null = null;
   /** A place a pointer came for: it keeps off it for a while. */
   let aside: { x: number; y: number; until: number } | null = null;
 
@@ -398,6 +426,11 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     clearance(x, y, W * k, H * k, boxes, AIR, need);
 
   const stand = (next: { x: number; y: number; k: number }) => {
+    // Still out on the page: it runs home first (see `settle`).
+    if (loose.on()) {
+      spot = next;
+      return;
+    }
     // The first time it simply appears where it belongs.
     if (!spot) el.style.transition = "opacity 0.3s";
     el.style.transform = `translate(${next.x}px, ${next.y}px) scale(${next.k})`;
@@ -408,31 +441,34 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     spot = next;
     el.classList.add("here");
   };
-  /** Draws the bubble for where it stands now. */
-  const draw = (side: Side) => {
+  /** Draws the bubble for where it stands now; `along`: how far from the middle of its side the tail is. */
+  const draw = (side: Side, along = 0) => {
     const voice = (say.dataset.voice ?? "speech") as Voice;
     const [w, h] = [say.offsetWidth, say.offsetHeight];
     const tail = REACH[voice] + BETWEEN - 3;
-    const shape = [w, h, side, voice, ticket].join();
+    const shape = [w, h, side, voice, ticket, Math.round(along)].join();
     if (comic.dataset.shape === shape) return;
     comic.dataset.shape = shape;
     comic.setAttribute("viewBox", `0 0 ${w} ${h}`);
     // Inside the border box, whatever the padding is.
     comic.style.cssText = `left:0;top:0;width:${w}px;height:${h}px`;
-    const drawn = ink(voice, w, h, side, tail, ticket);
-    const again = ink(voice, w, h, side, tail, ticket + 1);
+    const drawn = ink(voice, w, h, side, tail, ticket, along);
+    const again = ink(voice, w, h, side, tail, ticket + 1, along);
     const lines = { outline: drawn.outline, again: again.outline, apart: drawn.apart };
     for (const path of comic.querySelectorAll<SVGPathElement>("[data-ink]"))
       path.setAttribute("d", lines[path.dataset.ink as keyof typeof lines]);
   };
   /** `at` is the corner of the bubble with the reach of its ink. */
-  const speak = (at: Spot, side: Side) => {
+  const speak = (at: Spot, side: Side, along = 0) => {
     const out = REACH[(say.dataset.voice ?? "speech") as Voice];
     say.dataset.side = side;
-    draw(side);
-    say.style.translate = `${(at.x + out).toFixed(1)}px ${(at.y + out).toFixed(1)}px`;
+    draw(side, along);
+    says = { x: at.x + out, y: at.y + out };
+    if (!loose.on()) say.style.translate = `${says.x.toFixed(1)}px ${says.y.toFixed(1)}px`;
     say.classList.add("here");
   };
+  /** The corner of the words in the form, once they have a place there. */
+  let says: Spot | null = null;
 
   /** On the page, over something: the patch takes the colour of the ground there. */
   const cover = (base: DOMRect, at: Spot, k: number, price: number) => {
@@ -456,7 +492,7 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     const bubble = { w: say.offsetWidth + out, h: say.offsetHeight + out };
     const need = narrow ? PAIR_NEED_NARROW : PAIR_NEED;
     const step = narrow ? STEP / 2 : STEP;
-    for (const k of frightened ? (runsTo ? [] : BIG) : ROOMY) {
+    for (const k of frightened ? BIG : ROOMY) {
       const who = { w: W * k, h: H * k };
       const pair = pickPair(seen, who, bubble, BETWEEN, boxes, spot, need, step);
       if (!pair) continue;
@@ -465,14 +501,6 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
       speak(pair.bubble, pair.side);
       return true;
     }
-    // A fright on a phone is short and has to be seen at once: in the middle. With a pointer it runs up
-    // to it, whatever stands there.
-    const goal = (w: number, h: number): Spot | null => {
-      if (!frightened) return spot;
-      if (runsTo) return { x: runsTo.x - base.left - w / 2, y: runsTo.y - base.top - h / 2 };
-      return narrow ? { x: (all.l + all.r - w) / 2, y: (all.t + all.b - h) / 2 } : spot;
-    };
-    const price = frightened && runsTo ? RUN_PRICE : undefined;
     for (const less of [1, 0.8, 0.62]) {
       const k = (frightened ? ON_PAGE_BIG : ON_PAGE) * m * less;
       const who = { w: W * k, h: H * k };
@@ -482,8 +510,7 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
         bubble.w = say.offsetWidth + out;
         bubble.h = say.offsetHeight + out;
       }
-      const near = goal(who.w, who.h);
-      const pair = cheapestPair(all, who, bubble, BETWEEN, boxes, near, STEP, price);
+      const pair = cheapestPair(all, who, bubble, BETWEEN, boxes, spot, STEP);
       if (!pair) continue;
       cover(base, pair.who, k, pair.toll);
       stand({ ...pair.who, k });
@@ -493,17 +520,98 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     return false;
   };
 
+  /** On a phone: in the dock, at the end of the line where reading starts, the words beside it. */
+  const sit = () => {
+    loose.home();
+    const base = layer.getBoundingClientRect();
+    if (!base.width || !base.height) return;
+    const rtl = document.documentElement.dir === "rtl";
+    const k = Math.min(0.86, base.width / 440, (base.height + 4) / H);
+    const x = rtl ? base.width - 12 - W * k : 12;
+    stand({ x, y: base.height - H * k, k });
+    el.classList.add("grips");
+    el.classList.remove("over");
+    if (speaking) {
+      const coin = root.querySelector("[data-cf-next]")?.getBoundingClientRect();
+      const end = coin?.width ? (rtl ? base.right - coin.right : coin.left - base.left) : 0;
+      const out = REACH[(say.dataset.voice ?? "speech") as Voice];
+      // With the whole screen to itself it talks over its head, across the dock; above a keyboard
+      // there is only the place beside it, up to the coin.
+      const tall = base.height > 120;
+      const free = tall ? base.width - 36 : (end || base.width - 6) - W * k - 12 - 10;
+      const room = free - 2 * out;
+      say.style.setProperty("--m", "1");
+      say.style.setProperty("--room", `${Math.round(room)}px`);
+      // The longest word has to fit, whatever the language.
+      say.style.width = "min-content";
+      const word = say.offsetWidth;
+      say.style.width = "";
+      if (word > room) say.style.setProperty("--m", clamp(room / word, 0.72, 1).toFixed(3));
+      const bubble = { w: say.offsetWidth + 2 * out, h: say.offsetHeight + 2 * out };
+      if (tall) {
+        const left = rtl ? base.width - 18 - bubble.w : 18;
+        const face = x + (W * k) / 2;
+        const end = bubble.w / 2 - out - 34;
+        speak(
+          { x: left, y: base.height - H * k - bubble.h - 6 },
+          "above",
+          clamp(face - left - bubble.w / 2, -end, end),
+        );
+      } else {
+        // A word or two beside the eyes; more lines grow upwards, over what is above the dock.
+        const low = base.height - bubble.h + out - 6;
+        speak(
+          {
+            x: rtl ? x - bubble.w - 2 : x + W * k + 2,
+            y: Math.min(low, base.height - (H * k) / 2 - bubble.h / 2 - 8),
+          },
+          rtl ? "left" : "right",
+        );
+      }
+    } else say.classList.remove("here");
+    watch(base);
+  };
+
   const place = () => {
-    if (!awake || !root.offsetWidth) return;
+    if (!awake || !root.offsetWidth || (frightened && loose.on())) return;
+    if (phone.matches) return sit();
+    el.classList.remove("grips");
+    find();
+    settle();
+  };
+
+  /** Back from the page to the place it has just found in the form: it runs there, then the form has it
+   * again. */
+  const settle = () => {
+    if (!loose.on() || !spot) return;
+    const base = root.getBoundingClientRect();
+    const here = spot;
+    const middle = {
+      x: base.left + here.x + (W * here.k) / 2,
+      y: base.top + here.y + (H * here.k) / 2,
+    };
+    const word = speaking && says;
+    const bubble = word
+      ? {
+          x: base.left + word.x + say.offsetWidth / 2,
+          y: base.top + word.y + say.offsetHeight / 2,
+        }
+      : null;
+    loose.bring(middle, here.k, bubble, () => {
+      loose.home();
+      el.style.transition = "none";
+      stand(here);
+      if (word) say.style.translate = `${word.x.toFixed(1)}px ${word.y.toFixed(1)}px`;
+      void el.offsetWidth;
+      el.style.transition = "";
+    });
+  };
+
+  const find = () => {
     const base = root.getBoundingClientRect();
     const seen = view(base);
     const boxes = taken(base);
     const need = base.width > NARROW ? NEED : NEED_NARROW;
-    if (runsTo && frightened) {
-      // Up to the pointer, but not onto it.
-      const [x, y] = [runsTo.x - base.left, runsTo.y - base.top];
-      boxes.push({ l: x - 16, t: y - 16, r: x + 16, b: y + 22, cost: Infinity });
-    }
     if (aside && aside.until > performance.now())
       boxes.push({
         l: aside.x - 60,
@@ -597,12 +705,31 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     look.forEach((l) => (l.style.transform = turn));
   };
 
+  const loose: Loose = makeLoose({
+    layer,
+    el,
+    say,
+    look,
+    size: { w: W, h: H },
+    between: BETWEEN,
+    bubble: () => {
+      const out = 2 * REACH[(say.dataset.voice ?? "speech") as Voice];
+      return { w: say.offsetWidth + out, h: say.offsetHeight + out };
+    },
+    draw: (side) => {
+      say.dataset.side = side;
+      draw(side);
+    },
+  });
+
   let soon = 0;
   const later = (ms = 110) => {
     clearTimeout(soon);
     soon = window.setTimeout(place, ms);
   };
-  (scroller ?? window).addEventListener("scroll", () => awake && later(), { passive: true });
+  (scroller ?? window).addEventListener("scroll", () => awake && !phone.matches && later(), {
+    passive: true,
+  });
   window.visualViewport?.addEventListener("resize", () => awake && later(180));
   root.addEventListener("focusin", () => later(60));
   new ResizeObserver(() => awake && later(60)).observe(root);
@@ -642,7 +769,12 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     miss();
   });
 
-  let running = 0;
+  /** Is the pointer on the cross? It must stay in sight under all that begging. */
+  const onCross = (at: Spot) => {
+    const r = scroller?.parentElement?.querySelector("[data-sheet-close]")?.getBoundingClientRect();
+    return Boolean(r && at.x >= r.left && at.x <= r.right && at.y >= r.top && at.y <= r.bottom);
+  };
+
   let outcome: "form" | "sent" | "other" = "form";
   let finished = false;
   let wrote = false;
@@ -688,34 +820,67 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
       feel(-0.45);
       tell("missed", 4000, true);
     },
-    leaving(on, at) {
-      if (!awake) return false;
-      if (on && frightened && at) {
-        // The hand moves on: after it.
-        runsTo = at;
-        if (!running) running = window.setTimeout(() => ((running = 0), place()), 90);
-        return true;
-      }
-      if (on === frightened) return false;
-      runsTo = on ? (at ?? null) : null;
-      if (on && outcome === "sent") {
-        tell("bye");
-        return false;
-      }
+    leaving(on, at, gone = false) {
+      if (!awake) return;
       if (on) {
-        calm();
-        frightened = true;
-        el.classList.remove("crying");
-        el.classList.add("scared");
-        tell("stay", 0, true);
-        return true;
+        if (gaveUp) return;
+        if (outcome === "sent") return tell("bye");
+        const runs = Boolean(at) && !reduce && !phone.matches && canRun();
+        const run = () => at && loose.chase(at, gone, onCross(at) ? 56 : 0);
+        if (!frightened) {
+          calm();
+          frightened = true;
+          el.classList.remove("crying");
+          el.classList.add("scared");
+          if (runs) run();
+          tell("stay", 0, true);
+        } else if (runs) run();
+        clearTimeout(hope);
+        hope = window.setTimeout(() => {
+          gaveUp = true;
+          frightened = false;
+          el.classList.remove("scared");
+          feel(-1, true);
+          hush();
+          later(0);
+        }, HOPE);
+        return;
       }
-      frightened = false;
+      if (!frightened && !gaveUp) return;
+      clearTimeout(hope);
+      frightened = gaveUp = false;
       el.classList.remove("scared");
       feel(1);
       tell("phew", 2400, true);
       miss(wrote ? undefined : READING);
-      return false;
+    },
+    held(pull) {
+      if (!awake || outcome === "sent") return;
+      if (pull) {
+        if (!frightened) {
+          calm();
+          frightened = true;
+          el.classList.remove("crying");
+          el.classList.add("scared", "grips");
+          loose.hold(pull.y, pull.strain, pull.finger);
+          tell("stay", 0, true);
+        }
+        loose.hold(pull.y, pull.strain, pull.finger);
+        return;
+      }
+      if (!frightened) return;
+      frightened = false;
+      el.classList.remove("scared");
+      loose.home();
+      // From the edge of the sheet back onto its seat: it comes up there.
+      spot = null;
+      feel(1);
+      tell("phew", 2400, true);
+      body.animate([{ transform: "translateY(34px)" }, { transform: "none" }], {
+        duration: 380,
+        easing: "cubic-bezier(0.34, 1.6, 0.6, 1)",
+      });
+      miss(wrote ? undefined : READING);
     },
     turn(state) {
       outcome = state;
@@ -733,15 +898,18 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
       feel(1);
       requestAnimationFrame(place);
       miss(READING);
-      timers.push(window.setTimeout(() => tell("hello", READING.flat - HELLO_AFTER), HELLO_AFTER));
+      // On a phone its place for words stays open, so the hello stays too, until the next word.
+      const hello = phone.matches ? 0 : READING.flat - HELLO_AFTER;
+      timers.push(window.setTimeout(() => tell("hello", hello), HELLO_AFTER));
     },
     sleep() {
+      clearTimeout(hope);
+      loose.home();
       hush();
       awake = false;
-      frightened = false;
+      frightened = gaveUp = false;
       calm();
-      spot = null;
-      aside = runsTo = null;
+      spot = aside = null;
       el.classList.remove("here", "scared", "over");
     },
   };

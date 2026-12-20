@@ -69,9 +69,10 @@ test("the receipt is shared as a picture, with the address of the site", async (
     const column = Array.from({ length: 60 }, (_, i) => [
       ...(pen?.getImageData(el.width / 2, 440 + i * 5, 1, 1).data ?? []),
     ]);
-    return new Set(column.map(([r, g, b]) => [r, g, b].join()));
+    return column.map(([r, g, b]) => [r, g, b].join());
   });
-  expect(colours.has("46,139,255") && colours.has("255,255,255")).toBe(true);
+  expect(colours).toContain("46,139,255");
+  expect(colours).toContain("255,255,255");
 });
 
 test("where nothing can be shared the picture is saved", async ({ page }) => {

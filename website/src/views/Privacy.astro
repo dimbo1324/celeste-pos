@@ -7,6 +7,7 @@
  */
 import Closing from "../components/chrome/Closing.astro";
 import { FORM } from "../config/form";
+import { STATS } from "../config/stats";
 import { PRIMARY_EMAIL } from "../data/contact";
 import Base from "../layouts/Base.astro";
 import { longest, type I18n } from "../i18n";
@@ -29,7 +30,11 @@ const sections = [
   { title: p.form.title, text: [p.form.text[0], live ? p.form.live : p.form.stub, p.form.text[1]] },
   { title: p.camera.title, text: p.camera.text },
   { title: p.video.title, text: p.video.text },
-  { title: p.browser.title, text: p.browser.text },
+  // The last of them is about who counts the visits: nobody, until config/stats.ts has a token.
+  {
+    title: p.browser.title,
+    text: STATS.token ? [...p.browser.text.slice(0, -1), p.stats] : p.browser.text,
+  },
   { title: p.others.title, text: p.others.text },
   { title: p.ask.title, text: [p.ask.text] },
 ];

@@ -7,6 +7,7 @@ import TerminalMode from "../components/terminal/TerminalMode.astro";
 import Sheet from "../components/form/Sheet.astro";
 import { EXTRA_FONT_VARIABLE, GEOLOGICA_SUBSETS } from "../config/font-vars";
 import { INDEXABLE, SITE_URL, absoluteUrl } from "../config/site";
+import { STATS } from "../config/stats";
 import { LINKS } from "../data/contact";
 import { jsonLd, organization } from "../lib/structured";
 import type { I18n } from "../i18n";
@@ -120,5 +121,13 @@ const extraFonts = locale.fonts.map((f) => EXTRA_FONT_VARIABLE[f]);
     <script>
       import "../scripts/site.ts";
     </script>
+    {STATS.token && (
+      <script
+        is:inline
+        defer
+        src={STATS.script}
+        data-cf-beacon={JSON.stringify({ token: STATS.token })}
+      />
+    )}
   </body>
 </html>

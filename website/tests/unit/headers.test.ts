@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FORM } from "../../src/config/form";
+import { STATS } from "../../src/config/stats";
 import { VIDEO } from "../../src/config/video";
 
 const text = readFileSync("public/_headers", "utf8");
@@ -24,7 +25,16 @@ describe("public/_headers", () => {
   });
 
   it("lets the page reach the form service and the video, and nobody else", () => {
-    expect(policy.get("connect-src")).toEqual(["'self'", "blob:", new URL(FORM.endpoint).origin]);
+    expect(policy.get("connect-src")).toEqual([
+      "'self'",
+      "blob:",
+      new URL(FORM.endpoint).origin,
+      ...(STATS.token ? [STATS.report] : []),
+    ]);
+    // The counter of the visits is let in together with its token, and not before.
+    expect(policy.get("script-src")?.includes(new URL(STATS.script).origin)).toBe(
+      STATS.token !== "",
+    );
     expect(policy.get("frame-src")).toEqual([new URL(VIDEO.embedUrl).origin]);
     expect([...policy.values()].flat()).not.toContain("*");
     expect(policy.get("default-src")).toEqual(["'self'"]);

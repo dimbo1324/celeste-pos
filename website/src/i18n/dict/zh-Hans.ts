@@ -643,6 +643,8 @@ const dict = {
         "没有 Cookie，没有统计分析，没有广告。字体也由本站提供。",
       ],
     },
+    stats:
+      "没有 Cookie，也没有广告。Cloudflare Web Analytics 只统计页面被打开的次数、屏幕类型和加载速度，不使用 Cookie，也不会跨网站跟踪任何人。字体同样来自本站。",
     others: {
       title: "其他网站",
       text: [

@@ -659,6 +659,8 @@ const dict = {
         "Pas de cookies, pas de mesure d’audience, pas de publicité. Les polices viennent elles aussi de ce site.",
       ],
     },
+    stats:
+      "Ni cookies ni publicité. Cloudflare Web Analytics compte combien de fois une page est ouverte, sur quel type d’écran et en combien de temps elle se charge, sans cookies et sans suivre personne d’un site à l’autre. Les polices viennent aussi de ce site.",
     others: {
       title: "Autres sites",
       text: [

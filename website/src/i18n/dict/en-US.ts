@@ -656,6 +656,8 @@ const en = {
         "No cookies, no analytics, no ads. The fonts come from this site too.",
       ],
     },
+    stats:
+      "No cookies and no ads. Cloudflare Web Analytics counts how often a page is opened, on what kind of screen and how fast it loads, without cookies and without following anyone from site to site. The fonts come from this site too.",
     others: {
       title: "Other sites",
       text: [

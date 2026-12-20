@@ -653,6 +653,8 @@ const dict = {
         "Keine Cookies, keine Analyse-Tools, keine Werbung. Auch die Schriften kommen von dieser Website.",
       ],
     },
+    stats:
+      "Keine Cookies und keine Werbung. Cloudflare Web Analytics zählt, wie oft eine Seite geöffnet wird, auf was für einem Bildschirm und wie schnell sie lädt, ohne Cookies und ohne jemanden von Website zu Website zu verfolgen. Auch die Schriften kommen von dieser Website.",
     others: {
       title: "Andere Websites",
       text: [

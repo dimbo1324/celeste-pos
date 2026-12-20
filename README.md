@@ -105,10 +105,10 @@ template.
 
 ## Made by code
 
-Not only the product. The film about Celeste POS is a program too: 6 minutes 20 seconds of picture, 3D,
-an orchestral score and sound design, with no timeline and no video editor. Run the code again and you
-get the same film. The banner above and the emblem are drawn the same way, and all of that code is open
-to read in [`studio/`](studio/).
+Not only the product. [The film about Celeste POS][film] is a program too: 6 minutes 20 seconds of
+picture, 3D, an orchestral score, sound design and two synthetic hosts, with no timeline and no video
+editor. Run the code again and you get the same film. The banner above and the emblem are drawn the same
+way, and all of that code is open to read in [`studio/`](studio/).
 
 ## What is in this repository
 
@@ -117,8 +117,9 @@ This is the public side of the project. The source code of the product itself is
 | Folder                     | What you find there                                                                         |
 | -------------------------- | ------------------------------------------------------------------------------------------- |
 | [`website/`](website/)     | The code of [the website][website]: Astro, nine languages, a terminal for your own camera   |
-| [`studio/`](studio/)       | Films, music, sound design, 3D and the emblem, all made by code                             |
-| [`brand/`](brand/)         | The emblem, fonts and icons                                                                 |
+| [`studio/`](studio/)       | Films, music, sound design, voices, 3D and the emblem, all made by code                     |
+| [`brand/`](brand/)         | The emblem, the mascot, fonts and icons                                                     |
+| [`channels/`](channels/)   | Where the project speaks: YouTube, Telegram, LinkedIn, and how a post looks there           |
 | [`downloads/`](downloads/) | Where ready-made builds will appear                                                         |
 | `assets/`                  | The pictures of this page                                                                   |
 
@@ -175,5 +176,6 @@ licences. See [LICENSE.md](LICENSE.md).
 
 [website]: https://celeste-pos.pages.dev
 [youtube]: https://www.youtube.com/@celeste-pos
+[film]: https://www.youtube.com/watch?v=rZYQWTLAwzA
 [telegram]: https://t.me/celeste_pos
 [linkedin]: https://www.linkedin.com/in/dimbo1324/

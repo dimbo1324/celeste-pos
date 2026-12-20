@@ -15,7 +15,7 @@ description: Use before a commit that adds, copies or moves files here and befor
 
    No output is the good answer. If the list is missing, say so and read the diff with extra care.
 3. Look at every new picture yourself: no customer logos, no real faces, no addresses, no keys on a
-   screen.
+   screen, no place of shooting in the file. No draft of a post that is not out yet.
 4. Anything copied from the private repository: is it a finished public material, not source code, a
    contract, a configuration or an internal document?
 5. Anything from outside: its licence allows publishing it and is named.

@@ -9,8 +9,11 @@ node_modules/
 # Media never enters git: finished films go to YouTube, downloads to GitHub Releases
 *.blend
 *.blend1
+*.psd
+*.aep
 *.wav
 *.flac
+*.mp3
 *.mov
 *.mp4
 !/website/public/media/*.mp4
@@ -18,6 +21,8 @@ node_modules/
 *.exe
 *.tar
 *.zip
+*.rar
+*.7z
 
 # Secrets
 .env

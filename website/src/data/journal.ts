@@ -22,9 +22,4 @@ export const JOURNAL: readonly JournalDay[] = [
   { date: "2026-12-06", source: "Commit: stand size small for a 2 vCPU / 4 GB server (M11)" },
   { date: "2026-11-20", source: "Commit: the payment simulator has demo accounts with balances" },
   { date: "2026-11-16", source: "Commit: take customer consent on terminal enrollment" },
-  {
-    date: "2026-11-05",
-    source: "Commits: Rust workspace; gateway, biometric-worker, audit-service",
-  },
-  { date: "2026-11-04", source: "Initial commit; the Android app" },
 ];

@@ -371,14 +371,6 @@ const dict = {
         title: "Consentimento no terminal",
         text: "O cliente ativa o Celeste POS no próprio caixa, e antes dá o seu consentimento.",
       },
-      {
-        title: "O servidor em Rust",
-        text: "Chegaram os três primeiros serviços: o gateway, o serviço de rostos e o log de auditoria.",
-      },
-      {
-        title: "O primeiro commit",
-        text: "O app Android do terminal. Foi aqui que tudo começou.",
-      },
     ],
   },
   motion: {

@@ -371,14 +371,6 @@ const dict = {
         title: "Einwilligung am Terminal",
         text: "Kunden schalten Celeste POS direkt an der Kasse ein und stimmen vorher zu.",
       },
-      {
-        title: "Der Server in Rust",
-        text: "Die ersten drei Dienste sind da: das Gateway, der Gesichtsdienst und das Audit-Log.",
-      },
-      {
-        title: "Der erste Commit",
-        text: "Die Android-App des Terminals. Hier hat alles angefangen.",
-      },
     ],
   },
   motion: {

@@ -374,14 +374,6 @@ const en = {
         title: "Consent at the terminal",
         text: "Customers turn Celeste POS on right at the counter, and they agree to it first.",
       },
-      {
-        title: "The server in Rust",
-        text: "The first three services went in: the gateway, the face service and the audit log.",
-      },
-      {
-        title: "The first commit",
-        text: "The terminal’s Android app. This is where it all started.",
-      },
     ],
   },
   motion: {

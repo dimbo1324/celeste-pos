@@ -368,14 +368,6 @@ const dict = {
         title: "在终端上征得同意",
         text: "顾客在收银台开通 Celeste POS，开通前先表示同意。",
       },
-      {
-        title: "Rust 服务器",
-        text: "最早的三个服务上线了：网关、人脸服务和审计日志。",
-      },
-      {
-        title: "第一次提交",
-        text: "终端的 Android 应用。一切从这里开始。",
-      },
     ],
   },
   motion: {

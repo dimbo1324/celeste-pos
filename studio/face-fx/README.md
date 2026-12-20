@@ -14,7 +14,7 @@ face comes back with the Celeste mark and "Pay with a smile."
 - `facefx/sound.py`: sounds on the events of the picture, about −16 LUFS.
 - `facefx/cli.py`: analysis, frames, sound, H.264.
 
-Needs Python 3.12 with MediaPipe 1.4.0 and OpenCV, and two MediaPipe models in
+Needs Python 3.12 with the packages of [`requirements.txt`](requirements.txt), and two MediaPipe models in
 `media/07-video-tools/models/` of the working folder: `face_landmarker.task` and
 `selfie_multiclass_256x256.tflite`.
 

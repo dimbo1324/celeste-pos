@@ -1,0 +1,7 @@
+# An environment of its own, Python 3.12
+mediapipe==1.4.0
+opencv-python==5.1.0.95
+numpy==2.5.5
+pillow==13.0.0
+pedalboard==0.9.26
+soundfile==0.14.0

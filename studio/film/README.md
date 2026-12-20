@@ -4,6 +4,8 @@ Six minutes and twenty seconds about paying with a smile, written entirely in co
 vector graphics, 3D elements from Blender, an original orchestral score, sound design that hits the
 picture to the frame, and two hosts who tell the story. [Watch it on YouTube](https://www.youtube.com/watch?v=rZYQWTLAwzA).
 
+<img src="frames.jpg" alt="Six frames of the film: the line No card, no phone, just a smile; the emblem; the terminal asking for a smile; the path of one payment; a wireframe head whose smile is measured; enrollment on a laptop" width="100%">
+
 | Folder                 | Part                                                                  |
 | ---------------------- | --------------------------------------------------------------------- |
 | [`cfilm/`](cfilm/)     | The picture: chapters, camera, transitions, the final grade           |

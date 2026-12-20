@@ -18,9 +18,9 @@ This is the public side of the project. The source code of the product itself is
 | -------------------------- | ---------------------------------------------------------------- |
 | [`channels/`](channels/)   | Where the project speaks, and how a post looks there             |
 | [`downloads/`](downloads/) | Where ready-made builds will appear                              |
-| `brand/`                   | The emblem, fonts and icons, once there are any                  |
-| `studio/`                  | Code that makes films, music and pictures, once there is any     |
-| `website/`                 | The site, once there is something to show                        |
+| [`brand/`](brand/)         | The emblem, fonts and icons                                      |
+| [`studio/`](studio/)       | Code that makes films, music and pictures                        |
+| [`website/`](website/)     | The site                                                         |
 
 ## Contact
 

@@ -12,8 +12,8 @@ description: Use when the public text may have fallen behind the product, when t
    decisions in `internal/docs/open-questions.md` there. Read only; never `.env*`, `out/`, `dist/` or
    keys.
 3. Compare with the statements here:
-   - `README.md`: the status note, "One payment", "Try to fool it", "Turning it on", "In numbers", "Under
-     the hood", the short answers;
+   - `README.md`: the status note and every section that says what the product does, how it is built, its
+     figures and the short answers;
    - `website/src/data/facts.ts`: every figure, its source and date; count again, do not estimate;
    - `website/src/data/journal.ts` and the dictionaries, when a fact in them changed;
    - the pictures in `assets/`: name the ones that no longer match;

@@ -21,9 +21,9 @@ The newest film appears on the website by itself: its player shows the latest up
   "AI-generated voices" when the voices are synthetic. Up to 5,000 bytes.
 - **Tags**: up to 500 characters in all.
 - **Subtitles**: the `.srt` file that the code of the film writes.
-- **Cover**: [`../../studio/thumbnail/`](../../studio/thumbnail/) draws it, 1280 × 720.
+- **Cover**: 1280 × 720, readable when it is as small as a stamp.
 
-The code of the films, their music and voices is in [`../../studio/film/`](../../studio/film/).
+The films, their music, voices and covers are made by code in [`../../studio/`](../../studio/).
 
 ## Sizes and limits
 

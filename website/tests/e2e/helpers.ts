@@ -41,7 +41,15 @@ export const LANGS = [
   { code: "ar", prefix: "ar/", dir: "rtl" },
 ] as const;
 
-export const PAGES = ["", "how-it-works/", "security/", "inside/", "contact/", "privacy/"] as const;
+export const PAGES = [
+  "",
+  "how-it-works/",
+  "security/",
+  "inside/",
+  "contact/",
+  "pay/",
+  "privacy/",
+] as const;
 
 /** Collects errors the page throws or logs while a test runs. */
 export function watchErrors(page: Page): string[] {
@@ -52,6 +60,15 @@ export function watchErrors(page: Page): string[] {
   });
   return errors;
 }
+
+/**
+ * A visitor who saves traffic: the page of the terminal then loads nothing in advance. Without it every
+ * look at that page would cost 18 MB, and the camera's engine writes its notes as errors.
+ */
+export const savesTraffic = (page: Page) =>
+  page.addInitScript(() =>
+    Object.defineProperty(navigator, "connection", { value: { saveData: true } }),
+  );
 
 /** What a visitor writes in the form. */
 export interface Letter {

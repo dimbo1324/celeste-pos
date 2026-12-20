@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { type Page, expect } from "@playwright/test";
-import { LANGS, PAGES, ready, test, writeLetter } from "./helpers";
+import { LANGS, PAGES, ready, savesTraffic, test, writeLetter } from "./helpers";
 
 /** What Cloudflare Pages takes by drag and drop on the free plan (checked 2026-12-19). */
 const MAX_FILES = 1000;
@@ -25,8 +25,9 @@ test.describe("the folder that goes to the host", () => {
     expect(all.filter((f) => /\.(map|ts|astro|md|env|pem|key)$|\/\.|Thumbs\.db/i.test(f))).toEqual(
       [],
     );
-    for (const f of ["/_headers", "/404.html", "/robots.txt", "/site.webmanifest", "/favicon.ico"])
+    for (const f of ["/_headers", "/404.html", "/robots.txt", "/sw.js", "/favicon.ico"])
       expect(all).toContain(f);
+    for (const lang of LANGS) expect(all).toContain(`/${lang.prefix}site.webmanifest`);
     for (const lang of LANGS)
       for (const page of PAGES) expect(all).toContain(`/${lang.prefix}${page}index.html`);
   });
@@ -114,6 +115,7 @@ test.describe("under the headers of the host", () => {
   for (const slug of [...PAGES, "ar/", "ja/", "no-such-page/"])
     test(`the policy has nothing to block on /${slug}`, async ({ page }) => {
       const blocked = await watchPolicy(page);
+      if (slug === "pay/") await savesTraffic(page);
       await page.goto(`/${slug}`);
       await ready(page);
       await page.evaluate(() => scrollTo(0, document.body.scrollHeight));

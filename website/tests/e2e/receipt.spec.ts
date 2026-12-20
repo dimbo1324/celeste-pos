@@ -49,7 +49,7 @@ for (const { code, prefix } of LANGS)
     }
   });
 
-test("the receipt is shared as a picture, with the address of the site", async ({ page }) => {
+test("the receipt is shared as a picture, with the address of the terminal", async ({ page }) => {
   await pay(page, "/ru/");
   const share = page.locator("[data-card-share]");
   await expect(share).toHaveText("Поделиться");
@@ -62,7 +62,7 @@ test("the receipt is shared as a picture, with the address of the site", async (
   expect(first?.name).toBe("celeste-pos-smile.png");
   expect(first?.type).toBe("image/png");
   expect(first?.size).toBeGreaterThan(50_000);
-  expect(first?.url).toMatch(/^http.*\/ru\//);
+  expect(first?.url).toMatch(/^http.*\/ru\/pay\/$/);
   // In the middle of the paper lies the line, blue, and there is paper around it.
   const colours = await page.locator("[data-card]").evaluate((el: HTMLCanvasElement) => {
     const pen = el.getContext("2d");

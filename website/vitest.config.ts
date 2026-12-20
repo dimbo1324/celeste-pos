@@ -5,6 +5,8 @@ import { defineConfig } from "vitest/config";
  * behaviour is covered end to end by Playwright (playwright.config.ts, tests/e2e).
  */
 export default defineConfig({
+  // public/sw.js is tested like any other module, not served as a finished file.
+  publicDir: false,
   test: {
     include: ["tests/unit/**/*.test.ts"],
     environment: "node",
@@ -21,6 +23,7 @@ export default defineConfig({
         "src/scripts/motion.ts",
         "src/scripts/memory.ts",
         "src/pages/**/*.ts",
+        "public/sw.js",
       ],
       reporter: ["text", "html"],
       thresholds: { lines: 100, functions: 100, branches: 100, statements: 100 },

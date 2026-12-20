@@ -1,10 +1,11 @@
 import { expect } from "@playwright/test";
-import { LANGS, PAGES, ready, watchErrors, test } from "./helpers";
+import { LANGS, PAGES, ready, savesTraffic, watchErrors, test } from "./helpers";
 
 for (const lang of LANGS) {
   for (const slug of PAGES) {
     test(`/${lang.prefix}${slug} opens clean in ${lang.code}`, async ({ page }) => {
       const errors = watchErrors(page);
+      if (slug === "pay/") await savesTraffic(page);
       const response = await page.goto(`/${lang.prefix}${slug}`);
       expect(response?.status()).toBe(200);
       await ready(page);

@@ -1,0 +1,12 @@
+# The voice environment, Python 3.12, apart from the film's one: PyTorch has no processor wheels for 3.14.
+# torch and torchaudio come from https://download.pytorch.org/whl/cpu
+torch==2.15.0
+torchaudio==2.11.1
+voxcpm==2.0.3
+transformers==5.27.0
+huggingface-hub==2.6.0
+faster-whisper==1.2.1
+ctranslate2==4.9.2
+onnxruntime==1.32.0
+soundfile==0.14.0
+numpy==2.5.5

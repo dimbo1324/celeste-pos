@@ -1,0 +1,78 @@
+{
+ "about": "English voice-over of the Celeste YouTube film v2 (6:20) for two hosts: he (m) and she (f) tell it as a conversation, one asks, the other answers. `at` is the film second the line is anchored to: the moment its step, check or beat appears on screen (cfilm STEP_AT and csound cues). Neighbours with the same `group` are spoken in one breath and cut apart at the pauses: a lone word sounds unnatural. Facts: work/script/script-en-v2.md of the video folder.",
+ "voices": {
+  "m": {
+   "pick": "m0_s11",
+   "designs": [
+    "A natural, relaxed male voice in his late thirties, a native American English speaker with a General American accent. Warm, friendly and conversational, like explaining something to a colleague, not an announcer. Unhurried pace with natural pauses.",
+    "A calm, natural male voice in his thirties, General American English, like a thoughtful documentary narrator talking to a friend: warm, quietly confident, a light smile in the voice, never salesy. Relaxed pace with natural pauses."
+   ],
+   "reference": "Thanks for stopping by. Today I want to show you a simple idea: paying at a shop counter with nothing but your face, and a quick smile to say yes."
+  },
+  "f": {
+   "pick": "f1_s77",
+   "designs": [
+    "A natural, relaxed female voice in her early thirties, a native American English speaker with a General American accent. Warm, friendly and conversational, like explaining something to a colleague, not an announcer. Unhurried pace with natural pauses.",
+    "A bright but calm female voice in her thirties, General American English, like a podcast co-host who is genuinely curious: warm, clear, a light smile in the voice, never salesy. Relaxed pace with natural pauses.",
+    "A warm, clear female voice in her early thirties, medium pitch, General American English. She speaks slowly and naturally, like telling a friend about something she likes, with real pauses between phrases and a gentle smile. Not an announcer, not a commercial."
+   ],
+   "reference": "I really like how simple this is. You walk up to the counter, you look at the camera for a moment, you smile, and then you just go on with your day."
+  }
+ },
+ "lines": [
+  {"at": 1.6, "chapter": 1, "voice": "m", "text": "No card. No phone. Just a smile."},
+  {"at": 7.6, "chapter": 1, "voice": "f", "text": "And that's it. You've paid."},
+  {"at": 14.2, "chapter": 2, "voice": "f", "text": "This is Celeste. It lets you pay with your face, at an Android checkout terminal."},
+  {"at": 23.7, "chapter": 2, "voice": "m", "group": "beats", "text": "Look at the camera."},
+  {"at": 26.0, "chapter": 2, "voice": "m", "group": "beats", "text": "Smile."},
+  {"at": 28.2, "chapter": 2, "voice": "m", "group": "beats", "text": "Paid."},
+  {"at": 35.8, "chapter": 3, "voice": "m", "text": "Card. Wallet. Phone."},
+  {"at": 38.1, "chapter": 3, "voice": "f", "text": "You don't need them to pay."},
+  {"at": 41.4, "chapter": 3, "voice": "f", "text": "Your face is always with you."},
+  {"at": 46.0, "chapter": 3, "voice": "m", "text": "And your smile says yes."},
+  {"at": 49.4, "chapter": 3, "voice": "f", "text": "There's nothing to carry. And without a smile, there's no payment."},
+  {"at": 55.9, "chapter": 4, "voice": "m", "text": "At the checkout, the cashier enters the amount and taps Charge with face."},
+  {"at": 62.6, "chapter": 4, "voice": "f", "text": "The shopper looks at the camera. The terminal finds the face, and takes a few calm frames."},
+  {"at": 72.2, "chapter": 4, "voice": "m", "text": "Then, a smile. And the whole series goes to the server."},
+  {"at": 81.7, "chapter": 4, "voice": "f", "text": "Now it's up to the server. A live person, a known customer, a real smile: it's paid."},
+  {"at": 87.9, "chapter": 4, "voice": "m", "text": "On a real terminal, the fastest approval we've measured came three tenths of a second after the smile."},
+  {"at": 95.3, "chapter": 5, "voice": "f", "text": "So what happens in that moment?"},
+  {"at": 97.8, "chapter": 5, "voice": "m", "text": "The terminal sends the frames over mutual TLS, with its own certificate."},
+  {"at": 102.7, "chapter": 5, "voice": "m", "text": "The gateway checks the terminal. Every request is single use, so a copy can't be replayed."},
+  {"at": 108.2, "chapter": 5, "voice": "f", "text": "Then the server checks the face. Is this a live person? Is it a known customer? Is the smile real?"},
+  {"at": 116.6, "chapter": 5, "voice": "m", "text": "Recognition, customer search, payments and the audit log each run as a separate service."},
+  {"at": 126.3, "chapter": 5, "voice": "f", "text": "The payment bridge charges the account. For now, it talks to a bank simulator. A real bank plugs in through the same bridge."},
+  {"at": 136.4, "chapter": 5, "voice": "m", "text": "And every decision is logged. No photos. No names."},
+  {"at": 146.2, "chapter": 6, "voice": "f", "text": "But why a smile?"},
+  {"at": 148.0, "chapter": 6, "voice": "m", "text": "Because looking is not paying. The terminal can recognize your face, but nothing happens until you smile."},
+  {"at": 155.4, "chapter": 6, "voice": "f", "text": "The server compares the smile with your calm face, frame by frame."},
+  {"at": 164.6, "chapter": 6, "voice": "m", "text": "No smile, no charge. You can try again, or just walk away."},
+  {"at": 177.3, "chapter": 7, "voice": "f", "text": "There are four checks on every payment. If even one fails, nothing is charged."},
+  {"at": 182.4, "chapter": 7, "voice": "m", "text": "A live person. A known customer. A smile. Enough money. And it's paid."},
+  {"at": 189.6, "chapter": 7, "voice": "f", "text": "A photo or a video on a screen fails the liveness check, and the payment stops right there."},
+  {"at": 197.0, "chapter": 7, "voice": "m", "text": "No smile, or not enough money? Then it's declined."},
+  {"at": 201.4, "chapter": 7, "voice": "f", "text": "In our tests, ten out of ten screen attacks were stopped."},
+  {"at": 205.7, "chapter": 7, "voice": "m", "text": "The checks back each other up. The protection comes from the whole chain, not from any single one."},
+  {"at": 216.2, "chapter": 8, "voice": "f", "text": "And what about privacy?"},
+  {"at": 218.1, "chapter": 8, "voice": "m", "text": "The server doesn't store photos. Each frame lives in memory for one request, and then it's gone."},
+  {"at": 225.2, "chapter": 8, "voice": "f", "text": "Your face becomes a digital template, linked to a pseudonymous ID, not to your name."},
+  {"at": 234.6, "chapter": 8, "voice": "m", "text": "And the audit log is tamper evident. Each record is chained to the one before it, and the chain is signed every hour."},
+  {"at": 246.8, "chapter": 9, "voice": "f", "text": "To get started, all you need is a camera. You open online banking, and take a photo."},
+  {"at": 254.3, "chapter": 9, "voice": "m", "text": "The server checks that there's a live person, just like at the checkout, and you give your consent."},
+  {"at": 262.7, "chapter": 9, "voice": "f", "text": "And that's it. You can also enroll right at the terminal."},
+  {"at": 270.2, "chapter": 9, "voice": "m", "text": "Changed your mind? Delete the enrollment, and the face template is deleted with it. The terminal won't recognize you anymore."},
+  {"at": 281.6, "chapter": 10, "voice": "f", "text": "Celeste runs in Docker on a Linux server. A small one is enough: two CPU cores and four gigabytes of memory."},
+  {"at": 288.5, "chapter": 10, "voice": "m", "text": "No GPU required. Standard hardware keeps it affordable."},
+  {"at": 295.2, "chapter": 10, "voice": "f", "text": "It's built from open source components, with permissive licenses."},
+  {"at": 302.2, "chapter": 10, "voice": "m", "text": "And it wears the bank's own look. Light or dark, in Spanish, English or Russian."},
+  {"at": 311.5, "chapter": 11, "voice": "f", "text": "So, where is the project today?"},
+  {"at": 313.7, "chapter": 11, "voice": "m", "text": "Everything you've just seen works, with payments going through a bank simulator."},
+  {"at": 319.7, "chapter": 11, "voice": "f", "text": "It's in trial operation on our test server, and we're fine tuning the smile and liveness thresholds on real terminals."},
+  {"at": 328.2, "chapter": 11, "voice": "m", "text": "Next, connecting a real bank."},
+  {"at": 340.9, "chapter": 12, "voice": "f", "text": "The world is moving to biometrics. By twenty thirty, three and a half billion people are expected to pay this way."},
+  {"at": 348.3, "chapter": 12, "voice": "m", "text": "In Latin America, eighty five percent of online shoppers prefer biometrics to passwords."},
+  {"at": 364.2, "chapter": 12, "voice": "f", "group": "sign-off", "text": "Celeste."},
+  {"at": 365.7, "chapter": 12, "voice": "f", "group": "sign-off", "text": "Pay with your face. No card. Just a smile."},
+  {"at": 371.0, "chapter": 12, "voice": "m", "text": "Celeste. Pay with a smile."}
+ ]
+}

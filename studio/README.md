@@ -5,10 +5,11 @@ from a video editor: a film here is a program, and running it again gives the sa
 
 | Folder                 | What it makes                                                                   | Runs on                    |
 | ---------------------- | ------------------------------------------------------------------------------- | -------------------------- |
-| [`film/`](film/)       | The 6:20 film about Celeste: picture, 3D elements, score, sound design, mix     | Python, Blender, MuseScore |
+| [`film/`](film/)       | The 6:20 film about Celeste: picture, 3D elements, score, sound design, voices  | Python, Blender, MuseScore |
 | [`emblem/`](emblem/)   | The whole emblem catalogue: SVG, PNG, ICO, logos, the Android launcher icon     | Python                     |
 | [`mascot/`](mascot/)   | The 3D capybara: model, exports, renders, a turntable                           | Blender, Python            |
 | [`banner/`](banner/)   | The looping banner at the top of the main README                                | Python, ffmpeg             |
+| [`thumbnail/`](thumbnail/) | The cover of a film on YouTube                                              | Python, Chrome             |
 | [`face-fx/`](face-fx/) | A five-second effect: a live face turns into a glowing landmark mesh and back   | Python, MediaPipe          |
 
 Fonts, icons and the emblem come from [`../brand/`](../brand/). Media never enters git: every
@@ -26,7 +27,8 @@ script writes outside the repository.
 - **ffmpeg** on `PATH` (checked with 9.1).
 - **Blender 5.2** for the 3D parts: the film's terminal, laptop and capybara, and the mascot.
 - **MuseScore 4** with Muse Sounds for the orchestra of the score.
-- `face-fx/` needs an environment of its own, Python 3.12 with MediaPipe and OpenCV; see its README.
+- `face-fx/` and the voices of the film (`film/cvoice/`) need an environment of their own each, Python
+  3.12; see their READMEs.
 
 | Variable        | Meaning                                                   | Default                   |
 | --------------- | --------------------------------------------------------- | ------------------------- |

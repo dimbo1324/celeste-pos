@@ -34,6 +34,11 @@ const dict = {
         title: "Página não encontrada · Celeste POS",
         description: "Não existe nenhuma página neste endereço.",
       },
+      pay: {
+        title: "Pague com o seu próprio sorriso · Celeste POS",
+        description:
+          "Este celular ou computador vira um terminal do Celeste POS. Digite um valor e sorria para a câmera. É uma simulação: nenhum dinheiro sai da conta, e a imagem não sai do aparelho.",
+      },
       privacy: {
         title: "Seus dados · Celeste POS",
         description:
@@ -322,6 +327,11 @@ const dict = {
       short: "Uma simulação. A imagem não sai deste dispositivo.",
       smile: "Sorrir sem câmera",
       close: "Sair do modo terminal",
+      code: "Código QR deste terminal",
+      scan: "Aponte a câmera do celular para cá, e ele também vira um terminal.",
+      pass: "Aponte a câmera de outro celular para cá, e ele vira um terminal.",
+      back: "Voltar ao terminal",
+      install: "Adicionar à tela inicial",
     },
   },
   journal: {
@@ -646,6 +656,7 @@ const dict = {
       text: [
         "O tema escolhido e a opção de menos movimento ficam no seu navegador até você apagar os dados dele.",
         "Algumas anotações ficam só nesta aba e somem quando você a fecha: o rascunho do formulário e onde você parou, como a foto aberta na galeria.",
+        "A página do terminal guarda no seu navegador uma cópia dela mesma, com o modelo que encontra o rosto, para abrir sem internet. Não há nada sobre você nessa cópia, e ela some quando você apaga os dados do site.",
         "Sem cookies, sem ferramentas de análise, sem anúncios. As fontes também vêm deste site.",
       ],
     },

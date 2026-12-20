@@ -7,6 +7,7 @@ export const PAGES = [
   { key: "security", slug: "security" },
   { key: "inside", slug: "inside" },
   { key: "contact", slug: "contact" },
+  { key: "pay", slug: "pay" },
   { key: "privacy", slug: "privacy" },
 ] as const;
 

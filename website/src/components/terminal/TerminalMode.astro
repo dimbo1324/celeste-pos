@@ -3,26 +3,38 @@
  * The terminal mode: this phone or computer becomes the Celeste POS terminal. Glass and a smile first,
  * then the app on the whole screen; a real camera looks for a real smile, in this browser only.
  * It is an imitation and says so. Without a camera there is a button instead of the smile.
+ *
+ * On the home page and on "How it works" it is a window over the page; on `/pay/` it is the page
+ * itself (views/Pay.astro). A QR code leads another phone there: beside the words on a wide screen, behind a
+ * button next to the cross on a phone.
  */
 import { statSync } from "node:fs";
+import { QrCode } from "@lucide/astro";
 import type { I18n } from "../../i18n";
+import { pathFor } from "../../i18n/routes";
 import Screen from "./Screen.astro";
+import WayCode from "./WayCode.astro";
 
 interface Props {
   i18n: I18n;
+  /** The page of the terminal: nothing to open, and the cross is a link home. */
+  page?: boolean;
 }
 
-const { i18n } = Astro.props;
+const { i18n, page = false } = Astro.props;
 const t = i18n.t.terminal;
+const Root = page ? "section" : "dialog";
+const Title = page ? "h1" : "h2";
 /** What scripts/smile.ts loads. An answer that comes compressed does not say how long it will be. */
 const bytes = [
   "node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm",
   "src/assets/models/face_landmarker.task",
 ].reduce((sum, file) => sum + statSync(file).size, 0);
+const CROSS = "M6 6l12 12M18 6L6 18";
 ---
 
-<dialog
-  class="tmode"
+<Root
+  class:list={["tmode", { page }]}
   data-tmode
   data-name={t.mode.name}
   data-bytes={bytes}
@@ -30,17 +42,47 @@ const bytes = [
 >
   <div class="tmode-in" data-tmode-in>
     <div class="about">
-      <h2 id="tmode-title">{t.mode.title}</h2>
+      <Title id="tmode-title" class="about-title">
+        {t.mode.title}
+      </Title>
       <p>{t.mode.text}</p>
       <p class="calm">{t.mode.privacy}</p>
+      <div class="beside">
+        <WayCode label={t.mode.code} />
+        <p>{t.mode.scan}</p>
+      </div>
     </div>
     <div class="hold">
       <Screen i18n={i18n} mode="camera">
-        <button slot="corner" class="shut" type="button" data-tmode-close aria-label={t.mode.close}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18"></path>
-          </svg>
-        </button>
+        <Fragment slot="corner">
+          <button
+            class="round ask"
+            type="button"
+            popovertarget="tmode-way"
+            aria-label={t.mode.code}
+            data-way-open
+          >
+            <QrCode size="1.375rem" stroke-width={1.9} aria-hidden="true" />
+          </button>
+          {page ? (
+            <a
+              class="round"
+              href={pathFor(i18n.locale, "home")}
+              aria-label={t.mode.close}
+              data-tmode-close
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={CROSS} />
+              </svg>
+            </a>
+          ) : (
+            <button class="round" type="button" data-tmode-close aria-label={t.mode.close}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={CROSS} />
+              </svg>
+            </button>
+          )}
+        </Fragment>
         <div slot="under" class="aid">
           <button type="button" data-tmode-smile hidden>
             {t.mode.smile}
@@ -49,8 +91,40 @@ const bytes = [
         </div>
       </Screen>
     </div>
+    {/* A popover: "back" of a phone and Escape close it by themselves, and only it. */}
+    <div class="way" id="tmode-way" popover role="dialog" aria-label={t.mode.code} data-way>
+      <button
+        class="round"
+        type="button"
+        popovertarget="tmode-way"
+        popovertargetaction="hide"
+        aria-label={t.mode.back}
+        autofocus
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={CROSS}></path>
+        </svg>
+      </button>
+      <div class="way-in">
+        <div class="paper">
+          <WayCode label={t.mode.code} />
+        </div>
+        <div class="way-words">
+          <svg class="sign" viewBox="-44 -32 88 60" aria-hidden="true">
+            <circle cx="-15" cy="-22" r="5"></circle>
+            <circle cx="15" cy="-22" r="5"></circle>
+            <path d="M-36 -2 Q0 42 36 -2"></path>
+          </svg>
+          <p>{t.mode.pass}</p>
+          <p class="address" translate="no" data-way-address></p>
+          <button class="keep" type="button" data-install hidden>
+            {t.mode.install}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
-</dialog>
+</Root>
 
 <style>
   .tmode {
@@ -69,10 +143,13 @@ const bytes = [
   .tmode-in {
     display: grid;
     height: 100%;
+    padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
+      env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
     background: radial-gradient(90% 70% at 70% 20%, #27409a, #0b1038 70%);
   }
 
-  .about {
+  .about,
+  .beside {
     display: none;
   }
 
@@ -81,9 +158,10 @@ const bytes = [
     height: 100%;
   }
 
-  .shut {
+  .round {
     display: grid;
     place-items: center;
+    flex: none;
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
@@ -94,7 +172,7 @@ const bytes = [
     cursor: pointer;
   }
 
-  .shut svg {
+  .round svg {
     width: 1.375rem;
     fill: none;
     stroke: currentColor;
@@ -127,8 +205,203 @@ const bytes = [
     cursor: pointer;
   }
 
-  .aid button[hidden] {
+  .aid button[hidden],
+  .keep[hidden] {
     display: none;
+  }
+
+  /* ---- the code for another phone ---- */
+  .way {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
+      env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+    border: 0;
+    overflow: hidden auto;
+    background: radial-gradient(110% 60% at 50% 34%, #27409a, #0b1038 76%);
+    color: #ffffff;
+  }
+
+  .way:popover-open {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  /* Exactly where the cross of the terminal is. */
+  .way > .round {
+    justify-self: end;
+    margin: min(5vw, 1.5rem) min(6vw, 1.75rem) 0;
+  }
+
+  .way-in {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: clamp(0.75rem, 3dvh, 1.75rem);
+    padding: 0.5rem 1.25rem 1.5rem;
+  }
+
+  .paper {
+    width: min(76vw, 42dvh, 22rem);
+  }
+
+  .way-words {
+    display: grid;
+    justify-items: center;
+    gap: 0.625rem;
+    text-align: center;
+  }
+
+  .way-words p {
+    max-width: 22rem;
+    font-size: clamp(1.0625rem, 0.75rem + 1.6vw, 1.375rem);
+    font-weight: 500;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .way-words .address {
+    color: #ffc83d;
+    font-size: 0.9375rem;
+    font-weight: 450;
+    overflow-wrap: anywhere;
+  }
+
+  .sign {
+    width: clamp(2.5rem, 8dvh, 4rem);
+    fill: var(--sun);
+  }
+
+  .sign path {
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+
+  .keep {
+    min-height: 3.25rem;
+    margin-top: 0.375rem;
+    padding: 0.5rem 1.5rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--sun);
+    color: #0b1038;
+    font: inherit;
+    font-size: 1.0625rem;
+    font-weight: 560;
+    line-height: 1.2;
+    text-wrap: balance;
+    cursor: pointer;
+  }
+
+  :global(html.motion) .way:popover-open .paper {
+    animation: paper-in 0.5s var(--ease-out) both;
+  }
+
+  :global(html.motion) .way:popover-open .sign path {
+    animation: sign-bend 0.55s 0.2s cubic-bezier(0.34, 1.6, 0.6, 1) both;
+  }
+
+  :global(html.motion) .way:popover-open .sign circle {
+    animation: sign-dot 0.3s 0.55s cubic-bezier(0.34, 1.8, 0.6, 1) both;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @keyframes paper-in {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem) scale(0.94);
+    }
+  }
+
+  @keyframes sign-bend {
+    from {
+      d: path("M-36 8 Q0 8 36 8");
+    }
+  }
+
+  @keyframes sign-dot {
+    from {
+      transform: scale(0);
+    }
+  }
+
+  /* A phone on its side: the code on one side, the words on the other. */
+  @media (max-height: 30rem) and (orientation: landscape) {
+    .way-in {
+      grid-template-columns: auto minmax(0, 24rem);
+      justify-content: center;
+      align-items: center;
+      gap: 2rem;
+      padding-block: 0 1rem;
+    }
+
+    .way > .round {
+      margin-block: 0.75rem 0;
+    }
+
+    .paper {
+      width: min(62dvh, 40vw);
+    }
+  }
+
+  /* On its side the terminal stays upright, for its sizes follow its width. That leaves room for the
+     cross only: the code is there again once the phone is. */
+  @media (max-height: 33.99rem) and (orientation: landscape) {
+    .hold {
+      justify-self: center;
+      width: min(100%, 62dvh);
+    }
+
+    .hold .round {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+
+    .hold .ask {
+      display: none;
+    }
+
+    /* The words make room for the camera. */
+    .aid {
+      gap: 0.25rem;
+      margin-top: 0.375rem;
+    }
+
+    .aid p {
+      font-size: 0.625rem;
+      line-height: 1.25;
+    }
+
+    .aid button {
+      min-height: 2rem;
+      font-size: 0.75rem;
+    }
+  }
+
+  /* The page has one heading, and a screen reader finds it on a phone too. */
+  @media (max-width: 47.99rem), (max-height: 33.99rem) {
+    .page .about {
+      display: block;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  /* The narrowest phones: the name, the mark and both buttons stay in one row. */
+  @media (max-width: 19.99rem) {
+    .hold .round {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
   }
 
   /* A wide screen: the words on the left, the terminal's screen in a frame on the right. */
@@ -146,7 +419,7 @@ const bytes = [
       max-width: 32rem;
     }
 
-    .about h2 {
+    .about-title {
       font-size: clamp(2.5rem, 1.6rem + 3vw, 5rem);
     }
 
@@ -169,6 +442,28 @@ const bytes = [
         0 0 0 10px #10131f,
         0 0 0 12px #4d5672,
         0 50px 120px #00000099;
+    }
+  }
+
+  /* And high enough: the code stands under the words, and needs no button. */
+  @media (min-width: 48rem) and (min-height: 40rem) {
+    .ask {
+      display: none;
+    }
+
+    .beside {
+      display: grid;
+      grid-template-columns: clamp(6.5rem, 19dvh, 10rem) minmax(0, 1fr);
+      align-items: center;
+      gap: 1.25rem;
+      margin-top: clamp(1.25rem, 4dvh, 2.5rem);
+    }
+
+    .about .beside p {
+      margin: 0;
+      font-size: 1.0625rem;
+      line-height: 1.4;
+      text-wrap: balance;
     }
   }
 

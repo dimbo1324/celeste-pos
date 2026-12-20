@@ -1,0 +1,28 @@
+---
+/**
+ * The terminal on an address of its own: a QR code or a link opens it on the whole screen, without the
+ * menu, and a phone can keep it among its applications (site.webmanifest.ts, public/sw.js).
+ */
+import TerminalMode from "../components/terminal/TerminalMode.astro";
+import Base from "../layouts/Base.astro";
+import type { I18n } from "../i18n";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+---
+
+<Base i18n={i18n} page="pay" top="night" image="/og/pay.jpg">
+  <TerminalMode i18n={i18n} page />
+</Base>
+
+<style>
+  /* A pull too far on the keys neither shows the white of the page nor loads it again. */
+  :global(html[data-page="pay"]),
+  :global(html[data-page="pay"] body) {
+    background: #0b1038;
+    overscroll-behavior: none;
+  }
+</style>

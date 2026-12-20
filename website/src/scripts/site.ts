@@ -59,7 +59,7 @@ const scenes: [string, (el: HTMLElement) => void][] = [
   ["[data-bars]", initInside],
   ["[data-sline]", initScrollLine],
   ["[data-demo]", initDemo],
-  ["[data-tmode]", (el) => initTerminalMode(el as HTMLDialogElement)],
+  ["[data-tmode]", initTerminalMode],
 ];
 for (const [selector, init] of scenes) {
   const el = document.querySelector<HTMLElement>(selector);

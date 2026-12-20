@@ -7,8 +7,8 @@ import { type PageKey, pathFor } from "../../i18n/routes";
 
 interface Props {
   i18n: I18n;
-  /** A page of the closing list: the privacy page is reached from the footer, never "next". */
-  next: Exclude<PageKey, "privacy">;
+  /** A page of the closing list: the terminal and the privacy page are never "next". */
+  next: Exclude<PageKey, "pay" | "privacy">;
   /** The colour of the section above. */
   above: string;
 }

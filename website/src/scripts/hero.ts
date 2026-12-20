@@ -47,7 +47,7 @@ export function initHero(root: HTMLElement): void {
   const glow = q<HTMLElement>("[data-glow]");
   const hint = q<HTMLElement>("[data-hint]");
   const paid = q<HTMLElement>("[data-paid]");
-  const own = q<HTMLButtonElement>("[data-hero-own]");
+  const own = q<HTMLAnchorElement>("[data-hero-own]");
   const handle = q<HTMLButtonElement>("[data-handle]");
   const strip = q<HTMLElement>("[data-strip]");
   const announce = q<HTMLElement>("[data-announce]");

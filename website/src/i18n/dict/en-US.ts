@@ -37,6 +37,11 @@ const en = {
         title: "Page not found · Celeste POS",
         description: "There’s no page at this address.",
       },
+      pay: {
+        title: "Pay with your own smile · Celeste POS",
+        description:
+          "This phone or computer becomes a Celeste POS terminal. Type an amount and smile at the camera. It’s a simulation: no money moves, and the image stays on the device.",
+      },
       privacy: {
         title: "Your data · Celeste POS",
         description:
@@ -325,6 +330,11 @@ const en = {
       short: "A simulation. The image never leaves this device.",
       smile: "Smile without a camera",
       close: "Exit terminal mode",
+      code: "QR code of this terminal",
+      scan: "Point your phone’s camera here, and the phone becomes a terminal too.",
+      pass: "Point another phone’s camera here, and it becomes a terminal.",
+      back: "Back to the terminal",
+      install: "Add to the home screen",
     },
   },
   journal: {
@@ -653,6 +663,7 @@ const en = {
       text: [
         "Your choice of theme and of less motion stays in your browser until you clear its data.",
         "A few notes stay in this tab only and go away when you close it: the form draft and where you left off, like the picture open in the gallery.",
+        "The page of the terminal keeps a copy of itself in your browser, together with the face model, so it opens without a connection. There’s nothing about you in it, and it goes away when you clear the site’s data.",
         "No cookies, no analytics, no ads. The fonts come from this site too.",
       ],
     },

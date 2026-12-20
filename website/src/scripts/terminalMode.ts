@@ -1,47 +1,54 @@
 /**
- * Opens and closes the terminal mode (see TerminalMode.astro). The model and the camera are asked
- * for only here: the model when the mode opens, the camera when the visitor presses "Pay with a
- * smile". Leaving the mode switches the camera off. Who has paid gets a receipt with the line of the
- * smile (receipt.ts), to share, or a way to write to the author.
+ * The terminal mode (see TerminalMode.astro): a window that opens over a page, or the page `/pay/`
+ * itself. The model and the camera are asked for only here: the model when the terminal is on the
+ * screen, the camera when the visitor presses "Pay with a smile". Leaving it switches the camera off.
+ * Who has paid gets a receipt with the line of the smile (receipt.ts), to share, or a way to write to
+ * the author.
  */
 import { parseJson } from "../lib/json";
+import { keep } from "./keep";
 import { glass } from "./leave";
 import type { Camera } from "./smile";
 import { Terminal } from "./terminal";
+import { drawWay, initInstall } from "./way";
 
-export function initTerminalMode(dialog: HTMLDialogElement): void {
-  const screen = dialog.querySelector<HTMLElement>("[data-terminal]");
-  const inner = dialog.querySelector<HTMLElement>("[data-tmode-in]");
-  const video = dialog.querySelector<HTMLVideoElement>("[data-video]");
-  const smile = dialog.querySelector<HTMLButtonElement>("[data-tmode-smile]");
-  const card = dialog.querySelector<HTMLCanvasElement>("[data-card]");
-  const share = dialog.querySelector<HTMLButtonElement>("[data-card-share]");
+export function initTerminalMode(root: HTMLElement): void {
+  /** The window over a page; on the page of the terminal there is none. */
+  const dialog = root instanceof HTMLDialogElement ? root : null;
+  const screen = root.querySelector<HTMLElement>("[data-terminal]");
+  const inner = root.querySelector<HTMLElement>("[data-tmode-in]");
+  const video = root.querySelector<HTMLVideoElement>("[data-video]");
+  const smile = root.querySelector<HTMLButtonElement>("[data-tmode-smile]");
+  const card = root.querySelector<HTMLCanvasElement>("[data-card]");
+  const share = root.querySelector<HTMLButtonElement>("[data-card-share]");
   if (!screen || !inner || !video || !smile || !card || !share) return;
   const terminal = new Terminal(screen);
   let eyes: typeof import("./smile") | null = null;
   let camera: Camera | null = null;
   let opener: HTMLElement | null = null;
   /** Bytes of the engine and the model, counted when the site was built. */
-  const total = Number(dialog.dataset.bytes) || 1;
+  const total = Number(root.dataset.bytes) || 1;
 
   // ---- the receipt ----
   const words = parseJson<Record<string, string>>(card.dataset.words, {});
+  /** The page of the terminal, and the same as a person would write it. */
   const address = new URL(card.dataset.address ?? "/", location.href);
+  const spoken = `${address.host}${address.pathname}`.replace(/\/$/, "");
   let receipt: File | null = null;
   const canShare = () => Boolean(receipt && navigator.canShare?.({ files: [receipt] }));
   terminal.onPaid = async (paid) => {
     receipt = null;
     const { drawReceipt } = await import("./receipt");
-    const root = getComputedStyle(document.documentElement);
+    const { documentElement: html } = document;
     await drawReceipt(card, {
       ...paid,
       words: words as Parameters<typeof drawReceipt>[1]["words"],
-      address: `${address.host}${address.pathname}`.replace(/\/$/, ""),
+      address: spoken,
       fonts: {
         text: getComputedStyle(screen).fontFamily,
-        mono: root.getPropertyValue("--font-mono"),
+        mono: getComputedStyle(html).getPropertyValue("--font-mono"),
       },
-      rtl: document.documentElement.dir === "rtl",
+      rtl: html.dir === "rtl",
     });
     // Made ready now: a browser shares only what it has at the moment of the press.
     const blob = await new Promise<Blob | null>((done) => card.toBlob(done, "image/png"));
@@ -65,7 +72,7 @@ export function initTerminalMode(dialog: HTMLDialogElement): void {
   // ---- the screen does not go dark while somebody looks into the camera ----
   let awake: WakeLockSentinel | null = null;
   const stayAwake = async () => {
-    if (!dialog.open || document.visibilityState !== "visible") return;
+    if (dialog?.open === false || document.visibilityState !== "visible") return;
     awake = (await navigator.wakeLock?.request("screen").catch(() => null)) ?? null;
   };
   document.addEventListener("visibilitychange", () => void stayAwake());
@@ -84,6 +91,7 @@ export function initTerminalMode(dialog: HTMLDialogElement): void {
       await Promise.all([camera.open(), eyes.prepare()]);
       eyes.onLoaded(null);
       terminal.loading(1);
+      if (!dialog) void keep(root);
       return camera;
     } catch {
       eyes?.onLoaded(null);
@@ -97,13 +105,10 @@ export function initTerminalMode(dialog: HTMLDialogElement): void {
   };
   smile.addEventListener("click", () => terminal.reply(true));
 
-  const open = () => {
-    terminal.reset();
-    smile.hidden = true;
-    dialog.showModal();
-    if (matchMedia("(pointer: coarse)").matches)
-      inner.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
+  /** The terminal is on the screen. */
+  const start = () => {
     void stayAwake();
+    void drawWay(root, address, spoken).catch(() => {});
     // The model starts on its way while the visitor types the amount, unless every megabyte counts.
     const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
     if (connection?.saveData) return;
@@ -112,7 +117,32 @@ export function initTerminalMode(dialog: HTMLDialogElement): void {
         eyes = m;
         return m.prepare();
       })
+      .then(() => (dialog ? undefined : keep(root)))
       .catch(() => {});
+  };
+
+  initInstall(root.querySelector("[data-install]"));
+  // Back from the history the terminal is ready for the next payment, with the camera off.
+  addEventListener("pagehide", () => {
+    terminal.reset();
+    camera?.close();
+    camera = null;
+  });
+
+  if (!dialog) {
+    // The page first, and then the 18 MB of the camera.
+    if (document.readyState === "complete") start();
+    else addEventListener("load", start, { once: true });
+    return;
+  }
+
+  const open = () => {
+    terminal.reset();
+    smile.hidden = true;
+    dialog.showModal();
+    if (matchMedia("(pointer: coarse)").matches)
+      inner.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
+    start();
   };
 
   const close = () => {
@@ -127,13 +157,15 @@ export function initTerminalMode(dialog: HTMLDialogElement): void {
   };
 
   document.addEventListener("click", (e) => {
-    const button = (e.target as Element | null)?.closest<HTMLElement>("[data-open-terminal]");
-    if (!button) return;
+    // A link to the page of the terminal: in another tab, or without this script, it opens there.
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = (e.target as Element | null)?.closest<HTMLElement>("[data-open-terminal]");
+    if (!link) return;
     e.preventDefault();
-    opener = button;
+    opener = link;
     const cover = glass();
     if (!cover) return open();
-    const box = button.getBoundingClientRect();
+    const box = link.getBoundingClientRect();
     cover.through(
       dialog.dataset.name ?? "",
       e.clientX || box.x + box.width / 2,
@@ -148,5 +180,4 @@ export function initTerminalMode(dialog: HTMLDialogElement): void {
     e.preventDefault();
     close();
   });
-  addEventListener("pagehide", () => camera?.close());
 }

@@ -1,0 +1,27 @@
+---
+/**
+ * The way into the terminal for another phone: a QR code of its page, dark on white with the margin a
+ * camera needs. `src/scripts/way.ts` draws it: only the browser knows where the site is open.
+ */
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<svg class="code" data-way-code viewBox="0 0 37 37" role="img" aria-label={label}>
+  <path></path>
+</svg>
+
+<style>
+  .code {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 7%;
+    background: #ffffff;
+    fill: #0b1038;
+    shape-rendering: crispEdges;
+  }
+</style>

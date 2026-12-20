@@ -52,6 +52,9 @@ const geologica = fontData["--font-geologica"] ?? [];
 const preloads = locale.preload
   .map((subset) => geologica[GEOLOGICA_SUBSETS.indexOf(subset)]?.src[0]?.url)
   .filter((url): url is string => Boolean(url));
+/** Pages one can pay on: a phone may keep the terminal among its applications (site.webmanifest.ts). */
+const terminal = page === "home" || page === "how" || page === "pay";
+const manifest = `${locale.prefix && `/${locale.prefix}`}/site.webmanifest`;
 const extraFonts = locale.fonts.map((f) => EXTRA_FONT_VARIABLE[f]);
 ---
 
@@ -93,7 +96,7 @@ const extraFonts = locale.fonts.map((f) => EXTRA_FONT_VARIABLE[f]);
     <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
+    {terminal && <link rel="manifest" href={manifest} />}
     <script is:inline set:html={headScript} />
     {preloads.map((href) => (
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
@@ -108,15 +111,20 @@ const extraFonts = locale.fonts.map((f) => EXTRA_FONT_VARIABLE[f]);
     <a class="skip-link" href="#main">
       {t.a11y.skip}
     </a>
-    <Header i18n={i18n} page={page} />
+    {page !== "pay" && <Header i18n={i18n} page={page} />}
     <main id="main">
       <slot />
     </main>
     <slot name="after" />
-    <ScrollLine />
-    {(page === "home" || page === "how") && <TerminalMode i18n={i18n} />}
-    <LeaveGlass i18n={i18n} />
-    {page !== "contact" && <Sheet i18n={i18n} />}
+    {/* The page of the terminal is the terminal and nothing else (views/Pay.astro). */}
+    {page !== "pay" && (
+      <>
+        <ScrollLine />
+        {terminal && <TerminalMode i18n={i18n} />}
+        <LeaveGlass i18n={i18n} />
+        {page !== "contact" && <Sheet i18n={i18n} />}
+      </>
+    )}
     <script is:inline set:html={restoreScript} />
     <script>
       import "../scripts/site.ts";

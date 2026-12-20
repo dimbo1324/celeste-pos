@@ -7,6 +7,7 @@
  * out; the two buttons that answer for the smile come out under the terminal when it is time.
  */
 import { longest, type I18n } from "../../i18n";
+import { pathFor } from "../../i18n/routes";
 import Device from "../terminal/Device.astro";
 import Edge from "../ui/Edge.astro";
 
@@ -55,14 +56,14 @@ const ANSWERS = [
       <div class="real">
         <h3>{t.mode.title}</h3>
         <p>{t.mode.offer}</p>
-        <button class="btn btn-chip" type="button" data-open-terminal>
+        <a class="btn btn-chip" href={pathFor(i18n.locale, "pay")} data-open-terminal>
           {t.mode.open}
           <svg viewBox="-30 -22 60 38" aria-hidden="true">
             <circle cx="-9" cy="-13" r="3.4"></circle>
             <circle cx="9" cy="-13" r="3.4"></circle>
             <path d="M-22 0 Q0 24 22 0"></path>
           </svg>
-        </button>
+        </a>
       </div>
     </div>
     <div class="demo-stand">
@@ -198,7 +199,7 @@ const ANSWERS = [
   }
 
   :global(html:not(.js)) :is(.demo-buttons, .dock),
-  :global(html:not(.js)) .real button {
+  :global(html:not(.js)) .real a {
     display: none;
   }
 

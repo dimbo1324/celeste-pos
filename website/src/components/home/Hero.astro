@@ -6,6 +6,7 @@
  * The markup is the night; without JavaScript the page shows the finished day instead.
  */
 import { longest, type I18n } from "../../i18n";
+import { pathFor } from "../../i18n/routes";
 
 interface Props {
   i18n: I18n;
@@ -95,14 +96,14 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
     <p class="paid" data-paid data-lang-fade>
       {t.hero.paid}
     </p>
-    <button class="btn btn-chip own" type="button" data-hero-own data-open-terminal>
+    <a class="btn btn-chip own" href={pathFor(locale, "pay")} data-hero-own data-open-terminal>
       {t.hero.own}
       <svg viewBox="-30 -22 60 38" aria-hidden="true">
         <circle cx="-9" cy="-13" r="3.4"></circle>
         <circle cx="9" cy="-13" r="3.4"></circle>
         <path d="M-22 0 Q0 24 22 0"></path>
       </svg>
-    </button>
+    </a>
     <p class="sr-only" data-announce aria-live="polite"></p>
   </div>
 </section>

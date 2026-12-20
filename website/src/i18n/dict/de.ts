@@ -34,6 +34,11 @@ const dict = {
         title: "Seite nicht gefunden · Celeste POS",
         description: "Unter dieser Adresse gibt es keine Seite.",
       },
+      pay: {
+        title: "Bezahl mit deinem eigenen Lächeln · Celeste POS",
+        description:
+          "Dieses Handy oder dieser Computer wird zum Terminal mit Celeste POS. Gib einen Betrag ein und lächle in die Kamera. Eine Simulation: Es fließt kein Geld, und das Bild bleibt auf dem Gerät.",
+      },
       privacy: {
         title: "Deine Daten · Celeste POS",
         description:
@@ -322,6 +327,11 @@ const dict = {
       short: "Eine Simulation. Das Bild bleibt auf diesem Gerät.",
       smile: "Ohne Kamera lächeln",
       close: "Terminalmodus verlassen",
+      code: "QR-Code dieses Terminals",
+      scan: "Richte die Kamera deines Handys hierher, und es wird auch zum Terminal.",
+      pass: "Richte die Kamera eines anderen Handys hierher, und es wird zum Terminal.",
+      back: "Zurück zum Terminal",
+      install: "Zum Startbildschirm hinzufügen",
     },
   },
   journal: {
@@ -650,6 +660,7 @@ const dict = {
       text: [
         "Deine Wahl zwischen Hell und Dunkel und die Einstellung „Weniger Bewegung“ bleiben in deinem Browser, bis du seine Daten löschst.",
         "Ein paar Notizen bleiben nur in diesem Tab und verschwinden, wenn du ihn schließt: der Entwurf des Formulars und wo du aufgehört hast, etwa das offene Foto in der Galerie.",
+        "Die Seite des Terminals legt in deinem Browser eine Kopie von sich ab, samt dem Modell, das das Gesicht findet, damit sie auch ohne Internet aufgeht. Über dich steht darin nichts, und sie verschwindet, wenn du die Daten der Website löschst.",
         "Keine Cookies, keine Analyse-Tools, keine Werbung. Auch die Schriften kommen von dieser Website.",
       ],
     },

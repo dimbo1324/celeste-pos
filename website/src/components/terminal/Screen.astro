@@ -138,7 +138,7 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0"];
             role="img"
             aria-label={t.card.alt}
             data-words={JSON.stringify({ ...t.receipt, ...t.card })}
-            data-address={pathFor(i18n.locale, "home")}
+            data-address={pathFor(i18n.locale, "pay")}
           />
         </div>
         <p class="small demo-note">{t.say.paidNote}</p>
@@ -225,6 +225,7 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0"];
     font-size: 5.6cqw;
     font-weight: 620;
     letter-spacing: -0.03em;
+    white-space: nowrap;
     order: -1;
   }
 
@@ -706,7 +707,9 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0"];
     margin-top: 0;
   }
 
-  .sun {
+  /* Under the pointer, and after a tap, it stays the sun: the plain buttons take another colour. */
+  .sun,
+  .sun:is(:hover, :active) {
     background: var(--sun);
   }
 

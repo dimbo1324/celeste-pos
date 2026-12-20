@@ -54,6 +54,11 @@ const IMAGES = {
   inside: `${sky("#78C1FF", "#BDE2FF", "#F3FAFF")}
     <path d="M100 300 L1100 300" stroke="#E0561F" stroke-width="34" stroke-linecap="round"/>
     <path d="M100 420 L535 420" stroke="#12123F" stroke-width="34" stroke-linecap="round"/>${emblem(mark)}`,
+  pay: `${sky("#0B1038", "#1A2A72", "#1A1350")}
+    <path d="M330 150 V90 H390 M810 90 H870 V150 M870 480 V540 H810 M390 540 H330 V480" fill="none" stroke="#BFE4FF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="600" cy="315" rx="168" ry="210" fill="#2B4EA84D" stroke="#9FDCFF" stroke-width="10"/>
+    <circle cx="552" cy="256" r="15" fill="#FFC83D"/><circle cx="648" cy="256" r="15" fill="#FFC83D"/>
+    <path d="M500 340 Q600 462 700 340" fill="none" stroke="#FFC83D" stroke-width="22" stroke-linecap="round"/>${emblem(markWhite)}`,
   contact: `<rect width="1200" height="630" fill="#E3F3FF"/>
     <path d="M140 230 Q600 520 1060 230" fill="none" stroke="#FFC83D" stroke-width="22" stroke-linecap="round"/>${emblem(mark)}`,
 };

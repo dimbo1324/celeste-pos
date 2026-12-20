@@ -29,7 +29,7 @@ Every page exists in every enabled language: English at `/`, the others under th
 | `/how-it-works/` | The path of one payment, a terminal to try, the three questions of the server, on and off               |
 | `/security/`     | "Try to fool it" with four gates, what happens to your face                                             |
 | `/inside/`       | Rust and Kotlin, what it is made of, what it needs to run, the journal                                  |
-| `/contact/`      | The form on a page of its own; elsewhere it slides in from the right                                    |
+| `/contact/`      | The form on a page of its own; elsewhere it slides in from the right, on a phone from below             |
 | `/privacy/`      | Your data: the form, the camera, the video, what the browser keeps. Linked from the footer and the form |
 | 404              | Speaks every enabled language                                                                           |
 
@@ -49,11 +49,12 @@ npm run test:e2e   # end-to-end tests in the installed Chrome (Playwright), on t
 ```
 
 The unit tests cover what needs no browser: the dictionaries of all nine languages (same keys,
-same values, no machine typography), formatting, routes, data, the rules of the form, the gallery
-and the free room of the form's smiley (`src/lib`). The end-to-end tests open every page in every
-language on a computer and a phone and check the theme, the gallery, the gates, the form and the
-Rust block. They run under the headers of `public/_headers`, as a host would serve them, with a made-up
-camera and without one request to Formspree. `E2E_PORT=4410` moves them to another port.
+same values, no machine typography), formatting, routes, data, the rules of the form, the gallery,
+the free room of the form's smiley and the way it runs (`src/lib`). The end-to-end tests open every
+page in every language on a computer and a phone and check the theme, the gallery, the gates, the form
+and the Rust block; `steps.spec.ts` and `phone.spec.ts` check what only a phone has. They run under the
+headers of `public/_headers`, as a host would serve them, with a made-up camera and without one request
+to Formspree. `E2E_PORT=4410` moves them to another port.
 
 ## Switches: what is on, and what is still a stub
 
@@ -121,9 +122,39 @@ Without a camera a button answers for the smile. The browser gives the camera on
 over HTTPS or from `localhost`. The model and its engine (about 18 MB, less when compressed) load
 only when somebody opens the mode.
 
-The drawn terminal of `/how-it-works/` needs no camera. On a narrow screen its two buttons come out under
-it when it is time to smile, and the page leads the visitor to them and then up to the receipt
-(`lead` in `src/scripts/terminal.ts`).
+The drawn terminal of `/how-it-works/` needs no camera. On a narrow screen it stands right under its
+heading with only the step that is due; its two buttons come out under it when it is time to smile, and
+the page leads the visitor to them and then up to the receipt (`lead` in `src/scripts/terminal.ts`).
+
+## The form and its smiley
+
+The smiley sits in the form (`src/scripts/mate.ts`): it has a word for every answer, goes flat when the
+writing stops and finds room for itself where it covers nothing (`src/lib/room.ts`).
+
+| When                                                        | What it does                                                                                                     | Where                                           |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| The cursor leaves the form, the window or goes to the cross | Jumps out of the form, runs after the cursor over the whole page, looks at it and begs; gives up after 7 seconds | `src/scripts/mate-loose.ts`, `src/lib/chase.ts` |
+| The cursor goes into a list of saved names or addresses     | Nothing: the browser says that the pointer is gone, but it was lost in the middle of the page, not at its edge   | `src/lib/leaving.ts`                            |
+| The browser fills several fields at once                    | One glad word for all of them                                                                                    | `src/scripts/form.ts`                           |
+| A finger pulls the sheet down, on a phone                   | Holds on to its edge; the sheet comes back when it is let go early, and closes when it is pulled on              | `src/scripts/pull.ts`                           |
+
+## What a phone has of its own
+
+The same idea, texts and colours, but the scenes are made for one hand and a narrow screen. The phone
+layout ends at 48rem; some scenes keep it up to 64rem, the way of a payment up to 72rem, the menu up to
+75rem. **The same query stands in the styles and in the script of a scene, so change both.** With less
+motion asked for, everything stands still and is seen at once.
+
+| What                        | On a phone                                                                                                       | Where                                        |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| The menu                    | Leaves on the way down, comes back with the first move up                                                        | `src/scripts/header.ts`                      |
+| The first screen            | After the smile, a button to do the same with one's own                                                          | `src/scripts/hero.ts`                        |
+| "Look. Smile. Paid."        | The words take turns over one line that bends as the page goes by                                                | `src/scripts/walk.ts`, `src/lib/wire.ts`     |
+| "Who I'd like to meet"      | The cards lie down one on another                                                                                | `src/scripts/stack.ts`                       |
+| The way of a payment        | The coin rolls down the line with the page                                                                       | `src/scripts/how.ts`                         |
+| "Try to fool it"            | One big gate at a time; the answer and the buttons stay on the same screen                                       | `src/scripts/security.ts`, `src/lib/tour.ts` |
+| "What happens to your face" | One picture: a snapshot breaks into numbers, the numbers fold into an ID                                         | `FaceMorph.astro`, `src/scripts/morph.ts`    |
+| The form                    | One question at a time, the optional fields behind a button, the smiley and the coin on the edge of the keyboard | `src/scripts/steps.ts`                       |
 
 ## Where to change things
 
@@ -139,6 +170,7 @@ it when it is time to smile, and the page leads the visitor to them and then up 
 | Gallery: shapes and captions    | `src/data/gallery.ts`, `gallery` in the dictionaries     |
 | The journal                     | `src/data/journal.ts`, `journal` in the dictionaries     |
 | The terminal                    | `src/components/terminal/`, `src/scripts/terminal.ts`    |
+| The form and its smiley         | `src/components/form/`, `src/scripts/form.ts`, `mate.ts` |
 | Motion                          | `src/scripts/`                                           |
 | Social images                   | `tools/og.mjs`, then `public/og/`                        |
 

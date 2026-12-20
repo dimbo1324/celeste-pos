@@ -30,6 +30,7 @@ Every page exists in every enabled language: English at `/`, the others under th
 | `/security/`     | "Try to fool it" with four gates, what happens to your face                                             |
 | `/inside/`       | Rust and Kotlin, what it is made of, what it needs to run, the journal                                  |
 | `/contact/`      | The form on a page of its own; elsewhere it slides in from the right, on a phone from below             |
+| `/pay/`          | The terminal itself on the whole screen, without the menu: for a QR code, a link, an icon on a phone    |
 | `/privacy/`      | Your data: the form, the camera, the video, what the browser keeps. Linked from the footer and the form |
 | 404              | Speaks every enabled language                                                                           |
 
@@ -54,7 +55,8 @@ the free room of the form's smiley and the way it runs (`src/lib`). The end-to-e
 page in every language on a computer and a phone and check the theme, the gallery, the gates, the form
 and the Rust block; `steps.spec.ts` and `phone.spec.ts` check what only a phone has. They run under the
 headers of `public/_headers`, as a host would serve them, with a made-up camera and without one request
-to Formspree. `E2E_PORT=4410` moves them to another port.
+to Formspree. `pay.spec.ts` switches a server off and opens the terminal without it. `E2E_PORT=4410`
+moves them to another port.
 
 ## Switches: what is on, and what is still a stub
 
@@ -66,6 +68,7 @@ Each switch is one file; nothing else changes.
 | Sending the form              | `src/config/form.ts`  | On, through Formspree: 50 letters a month on the free plan. `mode: "stub"` turns it off. Another service must be allowed in `public/_headers` and named on `/privacy/` |
 | The newest video from YouTube | `src/config/video.ts` | On: the uploads playlist always plays the channel's latest video, with no rebuild. `mode: "clip"` brings back the film fragment                                        |
 | The channel links             | `src/data/contact.ts` | `LINKS`: YouTube, Telegram, GitHub and LinkedIn, in one place; keep them equal to the bottom of the root README                                                        |
+| Counting visits               | `src/config/stats.ts` | Off. Cloudflare Web Analytics, without cookies: write its `token` there and allow its two addresses in `public/_headers`; a unit test keeps the two together           |
 | A Telegram chat               | `src/data/contact.ts` | On. `mode: "off"` hides it. There is no WhatsApp on purpose: it would show the owner's phone number                                                                    |
 | Photos of the gallery         | `src/assets/gallery/` | Our own. To change one, put a photo under the same number, `01.jpg` … `09.jpg`, then the captions                                                                      |
 | "Read my CV"                  | `src/data/contact.ts` | Set `CV_URL`. Check the file first: the site never shows a phone number                                                                                                |
@@ -120,7 +123,17 @@ it.
 the browser only: nothing is recognized, kept or sent, and the page says that it is an imitation.
 Without a camera a button answers for the smile. The browser gives the camera only to a page opened
 over HTTPS or from `localhost`. The model and its engine (about 18 MB, less when compressed) load
-only when somebody opens the mode.
+only when somebody opens the mode, and not in advance for a visitor who saves traffic.
+
+It is one component, `TerminalMode.astro`, in two places: a window over the home page and "How it
+works", and the page `/pay/`. The buttons that open the window are links to that page.
+
+| Part                       | What it does                                                                                                                                                | Where                                                     |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| The receipt                | A picture with the line of the smile that has just paid, never a face: to share or to save                                                                  | `src/scripts/receipt.ts`, `src/lib/smile-line.ts`         |
+| The QR code                | Leads another phone to `/pay/` in the same language: beside the words on a computer, behind a button on a phone. Drawn in the browser, without a package    | `src/lib/qr.ts`, `src/scripts/way.ts`                     |
+| An icon on the home screen | A manifest for every language opens `/pay/`; the button comes only with the browser's own offer. Links to the rest of the site go on opening in the browser | `src/pages/[...lang]/site.webmanifest.ts`                 |
+| Without a network          | `/pay/`, and no other page, registers a worker. Once the camera's engine is here it keeps a copy of the page; a new version of the site replaces it         | `public/sw.js`, `src/scripts/keep.ts`, `src/lib/built.ts` |
 
 The drawn terminal of `/how-it-works/` needs no camera. On a narrow screen it stands right under its
 heading with only the step that is due; its two buttons come out under it when it is time to smile, and
@@ -149,6 +162,10 @@ motion asked for, everything stands still and is seen at once.
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | The menu                    | Leaves on the way down, comes back with the first move up                                                        | `src/scripts/header.ts`                      |
 | The first screen            | After the smile, a button to do the same with one's own                                                          | `src/scripts/hero.ts`                        |
+| The coin                    | Rolls along the line to the side the phone is tilted to                                                          | `src/lib/roll.ts`, `hero.ts`                 |
+| A tap in the hand           | One for yes, two for no, a short one for a key                                                                   | `src/scripts/buzz.ts`                        |
+| The bar of the browser      | Takes the colour of the page right under it                                                                      | `src/scripts/bar.ts`, `src/lib/tint.ts`      |
+| Short notes                 | Hang on one line; a finger moves the row (`.stops`)                                                              | `src/styles/global.css`                      |
 | "Look. Smile. Paid."        | The words take turns over one line that bends as the page goes by                                                | `src/scripts/walk.ts`, `src/lib/wire.ts`     |
 | "Who I'd like to meet"      | The cards lie down one on another                                                                                | `src/scripts/stack.ts`                       |
 | The way of a payment        | The coin rolls down the line with the page                                                                       | `src/scripts/how.ts`                         |
@@ -170,9 +187,11 @@ motion asked for, everything stands still and is seen at once.
 | Gallery: shapes and captions    | `src/data/gallery.ts`, `gallery` in the dictionaries     |
 | The journal                     | `src/data/journal.ts`, `journal` in the dictionaries     |
 | The terminal                    | `src/components/terminal/`, `src/scripts/terminal.ts`    |
+| The page of the terminal        | `src/views/Pay.astro`                                    |
 | The form and its smiley         | `src/components/form/`, `src/scripts/form.ts`, `mate.ts` |
 | Motion                          | `src/scripts/`                                           |
 | Social images                   | `tools/og.mjs`, then `public/og/`                        |
+| The icon a phone cuts to shape  | `tools/icon.mjs`, then `public/brand/`                   |
 
 ## Credits
 

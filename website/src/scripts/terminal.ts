@@ -7,9 +7,8 @@
  * - "camera": a real camera and a real smile, in the terminal mode (`terminalMode.ts`).
  * Nothing is paid and nothing is sent.
  */
-import { shiftFor } from "../lib/in-view";
 import { parseJson } from "../lib/json";
-import { glide } from "./glide";
+import { leadTo } from "./glide";
 import { animate, back, clamp, lerp, reducedMotion } from "./motion";
 import type { Camera } from "./smile";
 
@@ -353,15 +352,12 @@ function lead(root: HTMLElement, state: State): void {
   const verdict = at("[data-verdict]");
   // No height: a wide screen, where the buttons stand beside the terminal.
   if (!device || !dock?.height || !face || !printer || !verdict) return;
-  const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
-  // The line of the scroll lies along the bottom of the window.
-  const free = { top: header + 12, bottom: innerHeight - 48 };
-  if (device.bottom < free.top || device.top > free.bottom) return;
-  if (state === "smile") glide(shiftFor({ top: face.top, bottom: dock.bottom }, free, "bottom"));
+  if (device.bottom < 88 || device.top > innerHeight - 48) return;
+  if (state === "smile") leadTo({ top: face.top, bottom: dock.bottom }, "bottom");
   if (state !== "paid") return;
   // The paper is still inside the printer: this is where its top will be.
   const slip = root.querySelector<HTMLElement>("[data-slip]")?.offsetHeight ?? 0;
-  glide(shiftFor({ top: printer.bottom - slip, bottom: verdict.bottom }, free, "top"));
+  leadTo({ top: printer.bottom - slip, bottom: verdict.bottom }, "top");
 }
 
 /** The drawn terminal of "Try it yourself". */

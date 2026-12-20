@@ -2,8 +2,9 @@
 /**
  * Try it yourself: a drawn terminal the visitor can really use, from the amount to the paper slip.
  * The words on the left follow it. Below them, the way into the terminal mode with a real camera.
- * The two buttons that answer for the smile stand under the words, or, where the terminal has the
- * width for itself, under the terminal: there they come out when it is time to smile.
+ * Where the terminal has the width for itself it stands right under the heading. Of the four steps
+ * only the one that is due is there, just above the terminal, and it makes room when the paper comes
+ * out; the two buttons that answer for the smile come out under the terminal when it is time.
  */
 import { longest, type I18n } from "../../i18n";
 import Device from "../terminal/Device.astro";
@@ -203,10 +204,69 @@ const ANSWERS = [
 
   .demo-stand {
     --d: min(21rem, 78vw);
-    /* The receipt comes out upwards: it must not lie on the text above. */
-    margin-top: calc(var(--d) * 0.58 - 3rem);
     display: grid;
     justify-items: center;
+  }
+
+  @media (max-width: 63.99rem) {
+    .demo-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .demo-words {
+      display: contents;
+    }
+
+    .demo-steps {
+      order: 1;
+      align-items: end;
+      width: 100%;
+      margin-top: 1rem;
+    }
+
+    .demo-stand {
+      order: 2;
+      width: 100%;
+    }
+
+    .demo-words > .demo-note {
+      order: 3;
+      margin-top: 1rem;
+    }
+
+    .real {
+      order: 4;
+      width: 100%;
+    }
+
+    /* The steps take turns in one place. */
+    .demo-steps li {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transform: translateY(0.75rem);
+      transition:
+        opacity 0.25s,
+        transform 0.35s var(--ease-out);
+    }
+
+    .demo[data-state="entry"] .s0,
+    .demo[data-state="look"] .s1,
+    .demo[data-state="smile"] .s2,
+    .demo:is([data-state="check"], [data-state="refused"]) .s3 {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* The receipt comes out upwards, where the words are: they step aside for it. */
+    .demo-words > p:not(.demo-note) {
+      transition: opacity 0.3s;
+    }
+
+    .demo[data-state="paid"] .demo-words > p:not(.demo-note) {
+      opacity: 0;
+    }
   }
 
   /* Its place under the terminal is always kept: nothing jumps when the buttons come. */

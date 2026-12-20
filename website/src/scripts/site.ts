@@ -11,6 +11,7 @@ import { initInside } from "./inside";
 import { initLangLinks } from "./lang";
 import { initLeave } from "./leave";
 import { initMe } from "./me";
+import { initMorph } from "./morph";
 import { initReveal } from "./reveal";
 import { initRust } from "./rust";
 import { initScrollLine } from "./scrollline";
@@ -48,6 +49,7 @@ const scenes: [string, (el: HTMLElement) => void][] = [
   ["[data-gallery]", initGallery],
   ["[data-how]", initHow],
   ["[data-gates]", initSecurity],
+  ["[data-morph]", initMorph],
   ["[data-bars]", initInside],
   ["[data-sline]", initScrollLine],
   ["[data-demo]", initDemo],

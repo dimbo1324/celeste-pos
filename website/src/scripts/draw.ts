@@ -26,24 +26,12 @@ export function initDraw(): void {
 
   const paths = [...document.querySelectorAll<SVGPathElement>("path[data-draw]")];
   if (!paths.length) return;
-  // A line stretched along its box would break into dashes: such a one is uncovered from above.
-  const down = (p: SVGPathElement) => p.dataset.draw === "down";
-  const ink = (p: SVGPathElement, k: number) => {
-    if (down(p)) {
-      if (p.ownerSVGElement)
-        p.ownerSVGElement.style.clipPath = `inset(-12px -12px ${((1 - k) * 100).toFixed(2)}% -12px)`;
-    } else p.style.strokeDashoffset = (1 - k).toFixed(4);
-  };
+  const ink = (p: SVGPathElement, k: number) => (p.style.strokeDashoffset = (1 - k).toFixed(4));
   for (const p of paths) {
-    if (!down(p)) p.style.strokeDasharray = "1 1";
+    p.style.strokeDasharray = "1 1";
     ink(p, 0);
   }
 
-  /** How far down a long line has been read. */
-  const reach = (p: SVGPathElement) => {
-    const r = (p.ownerSVGElement ?? p).getBoundingClientRect();
-    return clamp((innerHeight * 0.72 - r.top) / Math.max(1, r.height));
-  };
   const live = new Set<SVGPathElement>();
   const update = () => {
     frame = 0;
@@ -51,7 +39,7 @@ export function initDraw(): void {
     for (const p of live) {
       const top = p.getBoundingClientRect().top;
       const k = clamp((vh * 0.9 - top) / (vh * 0.45));
-      ink(p, down(p) ? reach(p) : smooth(k));
+      ink(p, smooth(k));
     }
   };
   let frame = 0;

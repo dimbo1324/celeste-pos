@@ -3,10 +3,17 @@
  * Every gate it passes lights up with a tick; the first one that does not let it through turns
  * coral, shows a cross and shakes, and the gates behind it stay dim. A real customer passes all
  * four, the coin reaches the bank, and the line smiles. The line, the coin and the shake follow
- * the discs as the page lays them out: across on a wide screen, down on a phone.
+ * the discs as the page lays them out.
+ *
+ * A phone has no room for six discs in a row, so there the row is wider than the screen and the
+ * picture goes along with the coin: one big gate at a time, which thinks before it answers
+ * (src/lib/tour.ts). At the bank the line smiles across the whole screen, the bank at its lowest
+ * point, as the sun of the first page.
  */
+import { tour, tourLength } from "../lib/tour";
+import { leadTo } from "./glide";
 import { recall, remember, returned } from "./memory";
-import { animate, reducedMotion, smooth, span, spring } from "./motion";
+import { animate, clamp, lerp, reducedMotion, smooth, span, spring } from "./motion";
 
 /** The gate each try stops at; the real customer stops nowhere. */
 export const STOP_AT = [-1, 0, 2, 3] as const;
@@ -18,7 +25,10 @@ const LAG_FIRST = 0.9;
 /** Seconds after the run while the scene still moves: the shake or the smile. */
 const AFTER = 1.3;
 const GAP = 6; // px between the coin and the disc it stops at
-const SMILE = 30; // px: how deep the line bends for a real customer, across
+const SMILE = 30; // px: how deep the line bends for a real customer
+const SMILE_NEAR = 44; // the same across the screen of a phone
+/** A phone: one gate at a time. The same query as in the styles of Security.astro. */
+const NEAR = "(max-width: 47.99rem)";
 
 type Point = { x: number; y: number };
 
@@ -39,10 +49,13 @@ export function initSecurity(root: HTMLElement): void {
   const start = root.querySelector<HTMLElement>("[data-gates-start]");
   const end = root.querySelector<HTMLElement>("[data-gates-end]");
   const bank = root.querySelector<HTMLElement>("[data-gates-bank]");
+  const track = root.querySelector<HTMLElement>("[data-gates-track]");
+  const dots = [...root.querySelectorAll<HTMLElement>("[data-gates-dots] i")];
   const gates = [...root.querySelectorAll<HTMLElement>("[data-gate]")];
   const inputs = [...root.querySelectorAll<HTMLInputElement>("[data-try]")];
-  if (!scene || !svg || !line || !rail || !coin || !start || !end || !bank || gates.length !== 4)
-    return;
+  if (!scene || !svg || !line || !rail || !coin || !start || !end || !bank || !track) return;
+  if (gates.length !== 4) return;
+  const near = matchMedia(NEAR);
   const discs = gates.map((g) => g.querySelector<HTMLElement>(".disc") as HTMLElement);
   const reduce = reducedMotion();
   let stop: (() => void) | null = null;
@@ -56,20 +69,19 @@ export function initSecurity(root: HTMLElement): void {
   let centres: Point[] = [];
   let radius = 0;
   let coinRadius = 0;
-  let down = false;
   const centre = (el: HTMLElement, box: DOMRect): Point => {
     const r = el.getBoundingClientRect();
     return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
   };
   const measure = () => {
-    const box = scene.getBoundingClientRect();
+    // On a phone everything stands on the row that moves, so it is measured there.
+    const box = (near.matches ? track : scene).getBoundingClientRect();
     svg.setAttribute("viewBox", `0 0 ${box.width.toFixed(1)} ${box.height.toFixed(1)}`);
     from = centre(start, box);
     to = centre(end, box);
     centres = discs.map((d) => centre(d, box));
     radius = (discs[0]?.offsetWidth ?? 0) / 2;
     coinRadius = coin.offsetWidth / 2;
-    down = Math.abs(to.x - from.x) < Math.abs(to.y - from.y);
   };
 
   /** A point on the road, `u` px from the terminal. */
@@ -80,7 +92,79 @@ export function initSecurity(root: HTMLElement): void {
   };
   const distance = (p: Point) => Math.hypot(p.x - from.x, p.y - from.y);
 
+  // ---- a phone: the picture goes along with the coin ----
+  let eye = 0; // what stands in the middle of the screen, px along the row
+  let before = 0;
+  const drawNear = (k: number, t: number, lag: number) => {
+    const ok = k === 0;
+    const stopAt = STOP_AT[k] ?? -1;
+    const time = t - lag;
+    const length = tourLength(stopAt);
+    const m = tour(time, stopAt);
+    const after = Math.max(0, time - length);
+    const way = Math.sign(to.x - from.x) || 1;
+    /** Where the coin waits before a gate; before all of them, at the terminal; after, at the bank. */
+    const at = (i: number) =>
+      i < 0
+        ? from.x
+        : i >= centres.length
+          ? to.x
+          : (centres[i] as Point).x - way * (radius + coinRadius + GAP);
+    const bump = !ok && m.arrived ? -16 * Math.exp(-5 * after) * Math.abs(Math.sin(after * 15)) : 0;
+    const x = lerp(at(m.gate - 1), at(m.gate), smooth(m.rolled)) + way * bump;
+    const y = from.y;
+
+    // The coin and the gate it goes to, side by side in the middle; at the end only the bank.
+    const next = (m.gate < centres.length ? (centres[m.gate] as Point) : to).x;
+    const goal = lerp((x + next) / 2, to.x, m.gate === centres.length ? smooth(m.rolled) : 0);
+    const dt = clamp(t - before, 0, 0.05);
+    before = t;
+    eye = dt && t < 90 ? eye + (goal - eye) * (1 - Math.exp(-dt * 9)) : goal;
+    const wide = scene.clientWidth;
+    track.style.transform = `translateX(${(wide / 2 - eye).toFixed(1)}px)`;
+
+    gates.forEach((gate, i) => {
+      const stopped = i === stopAt && m.arrived;
+      gate.classList.toggle("is-pass", i < m.passed);
+      gate.classList.toggle("is-stop", stopped);
+      gate.classList.toggle("is-asked", i === m.gate && m.checked > 0 && m.checked < 1);
+      gate.classList.toggle("is-missed", stopAt >= 0 && i > stopAt && m.arrived);
+      const shake = stopped ? 11 * Math.exp(-5 * after) * Math.sin(after * 30) : 0;
+      gate.style.setProperty("--shake", `${shake.toFixed(1)}px`);
+    });
+    const paid = ok && m.arrived;
+    bank.classList.toggle("is-pass", paid);
+    root.classList.toggle("paid", paid);
+    const states = [
+      "pass",
+      ...gates.map((_, i) => (i < m.passed ? "pass" : "")),
+      paid ? "pass" : "",
+    ];
+    if (stopAt >= 0 && m.arrived) states[stopAt + 1] = "stop";
+    dots.forEach((dot, i) => (dot.className = states[i] ?? ""));
+
+    // Paid: the whole width of the screen smiles, and the bank lies in the smile.
+    const bend = paid ? SMILE_NEAR * spring(span(after, 0, 1.1), 2.2, 5) : 0;
+    bank.style.setProperty("--sink", `${bend.toFixed(1)}px`);
+    rail.setAttribute("d", `M${from.x} ${y} L${to.x} ${to.y}`);
+    const [l, r] = [eye - wide / 2 - 12, eye + wide / 2 + 12];
+    line.setAttribute(
+      "d",
+      paid
+        ? `M${l.toFixed(1)} ${y} Q${eye.toFixed(1)} ${(y + 2 * bend).toFixed(1)} ${r.toFixed(1)} ${y}`
+        : `M${from.x} ${y} L${x.toFixed(1)} ${y}`,
+    );
+    line.style.stroke = paid ? "var(--sun)" : "#ffffff";
+    // A turn for every leg: wherever the coin waits, its price stands upright.
+    const turn = way * 360 * (m.gate + smooth(m.rolled));
+    coin.style.transform = `translate(${(x - coinRadius).toFixed(1)}px, ${(y - coinRadius).toFixed(1)}px) rotate(${turn.toFixed(0)}deg)`;
+    coin.style.opacity = paid ? "0" : "1";
+    root.classList.toggle("waiting", !m.arrived);
+    return time < length + AFTER;
+  };
+
   const draw = (k: number, t: number, lag: number) => {
+    if (near.matches) return drawNear(k, t, lag);
     const ok = k === 0;
     const stopAt = STOP_AT[k] ?? -1;
     const total = distance(to);
@@ -106,7 +190,7 @@ export function initSecurity(root: HTMLElement): void {
     bank.classList.toggle("is-pass", ok && arrived);
 
     rail.setAttribute("d", `M${from.x} ${from.y} L${to.x} ${to.y}`);
-    const bend = ok && !down ? SMILE * spring(span(t, lag + dur, lag + dur + 1.1), 2.2, 5) : 0;
+    const bend = ok ? SMILE * spring(span(t, lag + dur, lag + dur + 1.1), 2.2, 5) : 0;
     line.setAttribute(
       "d",
       bend > 0
@@ -120,9 +204,15 @@ export function initSecurity(root: HTMLElement): void {
     return t < lag + dur + AFTER;
   };
 
+  /** On a phone the buttons stand under the scene: whoever scrolled past it is led back to see it. */
+  const showScene = () => {
+    if (near.matches) leadTo(scene.getBoundingClientRect(), "top", 24);
+  };
+
   const play = (k: number, lag: number) => {
     stop?.();
     current = k;
+    before = 0;
     measure();
     if (reduce) {
       draw(k, 99, 0);
@@ -135,6 +225,7 @@ export function initSecurity(root: HTMLElement): void {
     input.addEventListener("change", () => {
       if (!input.checked) return;
       remember("try", input.value);
+      showScene();
       play(Number(input.value), LAG_CHANGE);
     });
   new ResizeObserver(() => {

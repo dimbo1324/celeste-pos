@@ -50,13 +50,14 @@ const titleLines = t.how.title.split("\n");
           vector-effect="non-scaling-stroke"
         ></path>
       </svg>
-      <svg class="route-down" viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true">
-        <path
-          d="M10 0 L10 100"
-          pathLength="1"
-          data-draw="down"
-          vector-effect="non-scaling-stroke"
-        ></path>
+      <svg
+        class="route-down"
+        data-route-down
+        viewBox="0 0 20 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path d="M10 0 L10 100" vector-effect="non-scaling-stroke"></path>
       </svg>
       <ol class="stops">
         {t.how.stops.map((stop, i) => {
@@ -155,6 +156,21 @@ const titleLines = t.how.title.split("\n");
     --fit: var(--fs-display);
   }
 
+  /* On a phone the road itself should be seen at once, not only the words above it. */
+  @media (max-width: 47.99rem) {
+    .path {
+      padding-top: 6.5rem;
+    }
+
+    .how-title {
+      --fit: min(var(--fs-display), 12.6vw);
+    }
+
+    .route {
+      margin-top: 1.75rem;
+    }
+  }
+
   /* The route: a vertical list on narrow screens, the drawn path on wide ones. */
   .route {
     position: relative;
@@ -182,6 +198,67 @@ const titleLines = t.how.title.split("\n");
     height: calc(100% - 3rem);
     margin-left: -0.625rem;
     overflow: visible;
+  }
+
+  /* On a narrow screen the coin rolls down the line as the page goes by (scripts/how.ts): into a
+     stop, out of it again, and it stays at the bank. */
+  @media (max-width: 71.99rem) {
+    :global(html.js.motion) .route-coin {
+      position: absolute;
+      left: 1.75rem;
+      top: 1.5rem;
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      margin: -1.25rem 0 0 -1.25rem;
+      border-radius: 50%;
+      background: var(--sun);
+      box-shadow: 0 4px 10px -3px #0b103866;
+      color: var(--ink);
+      font-size: 0.9375rem;
+      font-weight: 640;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    :global([dir="rtl"].js.motion) .route-coin {
+      left: auto;
+      right: 1.75rem;
+      margin: -1.25rem -1.25rem 0 0;
+    }
+
+    /* A stop the coin has come to: it takes the coin in and lights up. */
+    :global(html.js.motion) .stop .dot {
+      transition:
+        border-color 0.2s,
+        background-color 0.3s;
+    }
+
+    :global(html.js.motion) .stop.on .dot {
+      animation: stop-in 0.45s cubic-bezier(0.34, 1.7, 0.6, 1);
+    }
+
+    :global(html.js.motion) .stop.on:last-child .dot {
+      border-color: var(--sun);
+      background: var(--sun);
+      color: var(--ink);
+    }
+
+    :global(html.js.motion) .stop-text {
+      transition: opacity 0.3s;
+    }
+
+    :global(html.js.motion) .stop:not(.on) .stop-text {
+      opacity: 0.55;
+    }
+  }
+
+  @keyframes stop-in {
+    40% {
+      transform: scale(1.16);
+    }
   }
 
   .route-down path,

@@ -1,7 +1,8 @@
 /**
  * How it works. The route draws itself from the counter to the bank, stopping at every station;
- * the coin rides on its tip and pops up over the bank. The switch turns Celeste POS off and on: off,
- * the smile goes flat. On narrow screens the route is a list and its line follows the scroll.
+ * the coin rides on its tip and pops up over the bank. On narrow screens the route goes down the page
+ * and the scroll leads the coin: it rolls from stop to stop, each lights up as it comes, and scrolling
+ * back brings it back. The switch turns Celeste POS off and on: off, the smile goes flat.
  */
 import { animate, back, clamp, reducedMotion, smooth, span } from "./motion";
 
@@ -11,6 +12,8 @@ const SHOW_ON = 2300; // ms
 
 const W = 1440;
 const H = 260;
+/** Where on the screen the coin of the narrow route is, as a share of its height. */
+const EYE = 0.66;
 
 export function initHow(root: HTMLElement): void {
   initRoute(root);
@@ -60,11 +63,25 @@ function initRoute(root: HTMLElement): void {
     stops.forEach((s, i) => s.classList.toggle("on", p >= (at[i] ?? 1) - 0.004));
   };
 
-  if (!wide.matches || reducedMotion()) {
-    place(1, 1);
-    addEventListener("resize", () => place(1, 1));
+  /** The way is drawn, and the coin is over the bank. */
+  const finish = () => place(1, 1);
+  if (reducedMotion()) {
+    finish();
+    addEventListener("resize", finish);
     return;
   }
+  rollDown(route, coin, stops, wide);
+  let halt: (() => void) | null = null;
+  // A tablet is turned round, and the other layout is there: the drawn way is finished by then.
+  wide.addEventListener("change", () => {
+    halt?.();
+    halt = null;
+    if (wide.matches) finish();
+  });
+  addEventListener("resize", () => {
+    if (wide.matches && !halt) finish();
+  });
+  if (!wide.matches) return;
 
   // The mockup's timing: draw to a stop, wait, draw to the next one.
   const keys: [number, number][] = [
@@ -88,16 +105,70 @@ function initRoute(root: HTMLElement): void {
     }
     return 1;
   };
-  let done = false;
   place(0, 0);
-  animate((t) => {
+  halt = animate((t) => {
     const up = t > 4.3 ? back(clamp(span(t, 4.3, 4.75))) : 0;
     place(track(t), up);
     if (t < 5) return true;
-    done = true;
+    halt = null;
     return false;
   });
-  addEventListener("resize", () => done && place(1, 1));
+}
+
+/** The narrow route: the coin goes down the line with the page, a little behind the finger. */
+function rollDown(
+  route: HTMLElement,
+  coin: HTMLElement,
+  stops: readonly HTMLElement[],
+  wide: MediaQueryList,
+): void {
+  const line = route.querySelector<SVGSVGElement>("[data-route-down]");
+  if (!line) return;
+  const rtl = document.documentElement.dir === "rtl";
+  let y = -1; // px down the line
+  let frame = 0;
+  let near = false;
+  const tick = () => {
+    frame = 0;
+    if (wide.matches) return;
+    const box = line.getBoundingClientRect();
+    const marks = stops.map((s) => s.querySelector(".dot")?.getBoundingClientRect());
+    const last = marks.at(-1);
+    // The way ends in the bank, not under it.
+    const end = last ? last.top + last.height / 2 - box.top : box.height;
+    const goal = clamp(innerHeight * EYE - box.top, 0, end);
+    y = y < 0 ? goal : y + (goal - y) * 0.16;
+    if (Math.abs(goal - y) < 0.4) y = goal;
+    const k = y / Math.max(1, box.height);
+    line.style.clipPath = `inset(-12px -12px ${((1 - k) * 100).toFixed(2)}% -12px)`;
+    const r = coin.offsetWidth / 2 || 18;
+    coin.style.transform = `translateY(${y.toFixed(1)}px) rotate(${((rtl ? -1 : 1) * (y / r)).toFixed(3)}rad)`;
+    // A stop lights up when the coin has gone in, not when it touches the rim.
+    marks.forEach((dot, i) => {
+      if (dot) stops[i]?.classList.toggle("on", box.top + y >= dot.top + dot.height * 0.4);
+    });
+    if (y !== goal) schedule();
+  };
+  const schedule = () => {
+    if (near) frame ||= requestAnimationFrame(tick);
+  };
+  new IntersectionObserver(
+    ([entry]) => {
+      near = Boolean(entry?.isIntersecting);
+      // Gone past in one swipe: the coin is where it belongs, though nobody saw it roll.
+      if (!near) y = -1;
+      frame ||= requestAnimationFrame(tick);
+    },
+    { rootMargin: "20% 0px" },
+  ).observe(route);
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", schedule);
+  // Back from the wide layout: the coin is at once where the page is.
+  wide.addEventListener("change", () => {
+    y = -1;
+    coin.style.opacity = "";
+    frame ||= requestAnimationFrame(tick);
+  });
 }
 
 function initSwitch(root: HTMLElement): void {

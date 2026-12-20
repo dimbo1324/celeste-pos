@@ -1,0 +1,163 @@
+---
+/**
+ * What happens to a face, as one picture that changes while the page goes by: the snapshot breaks into
+ * pieces, the pieces turn into numbers, the numbers fold into an ID. For phones, where the three
+ * pictures of the wide layout would only stand under each other (src/views/Security.astro). The
+ * script (src/scripts/morph.ts) sets how far it is: `--a` from the picture to the numbers, `--b` from
+ * the numbers to the ID; all the rest is arithmetic here. Without motion the three pictures stay.
+ */
+interface Props {
+  /** The numbers, row by row. */
+  rows: readonly (readonly string[])[];
+}
+
+const { rows } = Astro.props;
+/** Where each piece flies on its way, and how it turns: scattered, but the same on every visit. */
+const FLY = [
+  [-46, -40, -50],
+  [-14, -58, 36],
+  [20, -52, -28],
+  [52, -34, 44],
+  [-58, -12, 30],
+  [-20, -22, -62],
+  [26, -16, 52],
+  [60, -8, -38],
+  [-54, 18, 46],
+  [-18, 26, -34],
+  [22, 20, 40],
+  [56, 14, -54],
+  [-44, 44, -30],
+  [-10, 60, 58],
+  [18, 50, -44],
+  [48, 40, 32],
+];
+---
+
+<div class="morph" data-morph aria-hidden="true">
+  <svg class="whole" viewBox="0 0 226 226">
+    <circle cx="82" cy="92" r="9"></circle>
+    <circle cx="144" cy="92" r="9"></circle>
+    <path d="M72 134 Q113 176 154 134"></path>
+  </svg>
+  {rows.flatMap((row, r) =>
+    row.map((figure, c) => {
+      const [x = 0, y = 0, turn = 0] = FLY[r * 4 + c] ?? [];
+      return (
+        <span class="cell" style={`--c:${c};--r:${r};--x:${x}px;--y:${y}px;--turn:${turn}deg`}>
+          <i />
+          <b translate="no">{figure}</b>
+        </span>
+      );
+    }),
+  )}
+  <span class="id" translate="no">
+    ID 7f3a…c91e
+  </span>
+</div>
+
+<style>
+  .morph {
+    --a: 0;
+    --b: 0;
+    /* A piece flies apart in the middle of its way, and is at rest at both ends. */
+    --fly: calc(4 * var(--a) * (1 - var(--a)));
+    --piece: 2.75rem;
+    position: relative;
+    display: none;
+    place-items: center;
+    height: 13rem;
+    direction: ltr;
+  }
+
+  @media (max-width: 63.99rem) {
+    :global(html.js.motion) .morph {
+      display: grid;
+    }
+  }
+
+  .morph > * {
+    grid-area: 1 / 1;
+  }
+
+  /* The snapshot in one piece: no seams while it rests. */
+  .whole {
+    width: calc(4 * var(--piece));
+    aspect-ratio: 1;
+    border-radius: 2rem;
+    background: #bde2ff;
+    opacity: calc(1 - var(--a) * 60);
+  }
+
+  .whole circle {
+    fill: var(--ink);
+  }
+
+  .whole path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 10;
+    stroke-linecap: round;
+  }
+
+  .cell {
+    --dx: calc(var(--c) - 1.5);
+    --dy: calc(var(--r) - 1.5);
+    display: grid;
+    place-items: center;
+    width: var(--piece);
+    height: var(--piece);
+    transform: translate(
+        calc(
+          var(--dx) * (var(--piece) + 1.75rem * var(--a)) * (1 - var(--b)) + var(--x) * var(--fly)
+        ),
+        calc(
+          var(--dy) * (var(--piece) - 0.5rem * var(--a)) * (1 - var(--b)) + var(--y) * var(--fly)
+        )
+      )
+      rotate(calc(var(--turn) * var(--fly))) scale(calc(1 - 0.7 * var(--b)));
+  }
+
+  .cell > * {
+    grid-area: 1 / 1;
+  }
+
+  /* A piece of the snapshot: the same drawing, seen through one of sixteen windows. */
+  .cell i {
+    width: 100%;
+    height: 100%;
+    background: #bde2ff
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 226 226'%3E%3Cg fill='%2312123f'%3E%3Ccircle cx='82' cy='92' r='9'/%3E%3Ccircle cx='144' cy='92' r='9'/%3E%3C/g%3E%3Cpath d='M72 134 Q113 176 154 134' fill='none' stroke='%2312123f' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E")
+      calc(var(--c) * 33.333%) calc(var(--r) * 33.333%) / 400% 400%;
+    border-radius: calc(0.5rem * var(--a));
+    opacity: calc(2.1 - 3.4 * var(--a));
+    scale: calc(1 - 0.35 * var(--a));
+  }
+
+  /* The points of the numbers stand under each other. */
+  .cell b {
+    min-width: 3.875rem;
+    text-align: end;
+    color: var(--line);
+    font-size: 1.1875rem;
+    font-weight: 440;
+    font-feature-settings: "tnum";
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    opacity: calc((var(--a) * 3 - 1.4) * (1.35 - var(--b) * 1.9));
+  }
+
+  .id {
+    display: inline-flex;
+    align-items: center;
+    min-height: 4.25rem;
+    padding: 0 2rem;
+    border-radius: 999px;
+    background: var(--chip);
+    color: #ffffff;
+    font-size: 1.375rem;
+    font-weight: 540;
+    letter-spacing: -0.02em;
+    opacity: calc(var(--b) * 3 - 1.5);
+    scale: calc(0.45 + 0.55 * var(--b));
+  }
+</style>

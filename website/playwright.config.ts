@@ -14,6 +14,9 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 8_000 },
   fullyParallel: true,
+  // Every worker is a browser that takes up to 800 MB: with more of them a computer with 16 GB starts
+  // to swap, and tests that measure time fail.
+  workers: 6,
   reporter: [["list"]],
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,

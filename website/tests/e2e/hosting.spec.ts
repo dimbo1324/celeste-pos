@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { type Page, expect } from "@playwright/test";
-import { LANGS, PAGES, ready, test } from "./helpers";
+import { LANGS, PAGES, ready, test, writeLetter } from "./helpers";
 
 /** What Cloudflare Pages takes by drag and drop on the free plan (checked 2026-12-19). */
 const MAX_FILES = 1000;
@@ -111,29 +111,29 @@ test.describe("under the headers of the host", () => {
     expect((await page.request.get("/_headers")).status()).toBe(404);
   });
 
-  test("the policy has nothing to block on any page, nor in the form", async ({
+  for (const slug of [...PAGES, "ar/", "ja/", "no-such-page/"])
+    test(`the policy has nothing to block on /${slug}`, async ({ page }) => {
+      const blocked = await watchPolicy(page);
+      await page.goto(`/${slug}`);
+      await ready(page);
+      await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+      await page.waitForTimeout(400);
+      expect(blocked).toEqual([]);
+    });
+
+  test("the policy has nothing to block in the form, and it is awake", async ({
     page,
     sentToFormspree,
   }) => {
     const blocked = await watchPolicy(page);
-    for (const slug of [...PAGES, "ar/", "ja/", "no-such-page/"]) {
-      await page.goto(`/${slug}`);
-      await ready(page);
-      await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-      await page.waitForTimeout(200);
-    }
     await page.goto("/contact/");
     await ready(page);
-    await page.fill('input[name="given"]', "Anna");
-    await page.fill('input[name="family"]', "Silva");
-    await page.fill('input[name="email"]', "anna@example.com");
-    await page.fill('textarea[name="message"]', "A letter under the policy of the host.");
-    await page.locator('[data-field][data-kind="consent"] label').click();
+    await writeLetter(page);
     await page.locator("[data-cf-send]").click();
     await expect(page.locator('[data-cf-panel="sent"]')).toBeVisible();
     expect(sentToFormspree).toHaveLength(1);
     expect(blocked).toEqual([]);
-    // And the watch is awake: an address the policy does not know is named.
+    // An address the policy does not know is named.
     await page.route("https://elsewhere.example/**", (route) => route.fulfill({ status: 204 }));
     await page.evaluate(() =>
       fetch("https://elsewhere.example/x", { mode: "no-cors" }).catch(() => {}),
@@ -152,7 +152,8 @@ test.describe("under the headers of the host", () => {
     await page.locator("[data-open-terminal]").first().click();
     const mode = page.locator("dialog[data-tmode]");
     await expect(mode).toBeVisible();
-    await expect.poll(() => loaded.length, { timeout: 20_000 }).toBeGreaterThanOrEqual(2);
+    // 18 MB, and a busy computer.
+    await expect.poll(() => loaded.length, { timeout: 40_000 }).toBeGreaterThanOrEqual(2);
     for (const answer of loaded) expect(answer).toMatch(/^200 http:\/\/127\.0\.0\.1/);
     await expect
       .poll(() =>

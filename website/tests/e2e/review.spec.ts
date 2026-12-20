@@ -1,6 +1,6 @@
 /** The owner's review of 2026-12-19: each remark that became a behaviour keeps a test here. */
 import { expect } from "@playwright/test";
-import { LANGS, ready, test } from "./helpers";
+import { LANGS, LETTER, ready, test, writeLetter } from "./helpers";
 
 const desktopOnly = "the computer layout";
 const phoneOnly = "the phone layout";
@@ -9,6 +9,7 @@ test("the privacy page is one step from the footer and from the consent box", as
   await page.goto("/ru/contact/");
   await ready(page);
   await expect(page.locator('.fine a[href="/ru/privacy/"]')).toHaveCount(1);
+  await writeLetter(page);
   await page.locator('[data-kind="consent"] a.privacy-link').click();
   await expect(page).toHaveURL(/\/ru\/privacy\/$/);
   await expect(page.locator("h1")).toBeVisible();
@@ -22,13 +23,12 @@ test("a phone shows the verdict without scrolling after a try", async ({ page },
   await page.setViewportSize({ width: 412, height: 740 });
   await page.goto("/security/");
   await ready(page);
-  const tries = page.locator("label:has([data-try])");
-  await tries.first().evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - 90));
   for (const i of [0, 2, 3, 1]) {
     await page.locator(`label:has([data-try="${i}"])`).tap();
     const verdict = page.locator(`[data-verdict="${i}"]`);
     await expect(verdict).toBeVisible();
     await expect(verdict).toBeInViewport({ ratio: 1, timeout: 8000 });
+    expect(await page.evaluate(() => scrollY)).toBe(0);
   }
 });
 
@@ -105,11 +105,7 @@ test("YouTube is asked for nothing before the press, and only its no-cookie play
 test("a robot that fills the hidden field sends nothing", async ({ page, sentToFormspree }) => {
   await page.goto("/contact/");
   await ready(page);
-  await page.fill('input[name="given"]', "Robot");
-  await page.fill('input[name="family"]', "Robot");
-  await page.fill('input[name="email"]', "robot@example.com");
-  await page.fill('textarea[name="message"]', "Buy something wonderful right now.");
-  await page.locator('[data-kind="consent"] label').click();
+  await writeLetter(page, { ...LETTER, given: "Robot", message: "Buy something wonderful now." });
   await page.locator('input[name="nickname_2"]').evaluate((el: HTMLInputElement) => {
     el.value = "robot";
   });
@@ -123,11 +119,7 @@ test("a draft outlives a reload and goes once the letter is sent", async ({ page
   await page.goto("/contact/");
   await ready(page);
   const message = page.locator('textarea[name="message"]');
-  await page.fill('input[name="given"]', "Anna");
-  await page.fill('input[name="family"]', "Silva");
-  await page.fill('input[name="email"]', "anna@example.com");
-  await message.fill("A draft that must not get lost.");
-  await page.locator('[data-kind="consent"] label').click();
+  await writeLetter(page, { ...LETTER, message: "A draft that must not get lost." });
   await page.reload();
   await ready(page);
   await expect(message).toHaveValue("A draft that must not get lost.");
@@ -167,11 +159,11 @@ test("the gallery shows its photographs, not empty frames", async ({ page }) => 
     .toBe(true);
 });
 
-test("the sign of a people card never lies on its words, in any language", async ({
-  page,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "one run sets each width itself");
-  for (const lang of LANGS) {
+for (const lang of LANGS)
+  test(`the sign of a people card never lies on its words, in ${lang.code}`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "desktop", "one run sets each width itself");
     await page.goto(`/${lang.prefix}`);
     await ready(page);
     for (const width of [320, 390, 1024, 1440]) {
@@ -185,7 +177,6 @@ test("the sign of a people card never lies on its words, in any language", async
         }),
       );
       expect(gaps).toHaveLength(3);
-      for (const gap of gaps) expect(gap, `${lang.code} at ${width}px`).toBeGreaterThanOrEqual(0);
+      for (const gap of gaps) expect(gap, `${width}px`).toBeGreaterThanOrEqual(0);
     }
-  }
-});
+  });

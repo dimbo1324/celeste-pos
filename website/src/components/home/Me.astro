@@ -1,7 +1,8 @@
 ---
 /**
  * The person behind it. The photo rolls in like the coin and the line takes its weight; on hover
- * or tap Dmitrii turns to the visitor. The CV button appears once `CV_URL` has an address.
+ * or tap Dmitrii turns to the visitor. The CV button appears once `CV_URL` has an address. On a phone
+ * the three facts hang on one line and a finger moves it (`.stops` in global.css).
  */
 import { Picture } from "astro:assets";
 import away from "../../assets/photos/dmitrii-away.jpg";
@@ -69,7 +70,7 @@ const { t } = Astro.props.i18n;
         </a>
       )}
     </div>
-    <ul class="me-facts">
+    <ul class="me-facts stops">
       {t.me.facts.map((fact) => (
         <li>
           <h3>{fact.title}</h3>
@@ -177,13 +178,37 @@ const { t } = Astro.props.i18n;
     margin-top: 2.25rem;
   }
 
-  .me-facts {
-    display: grid;
-    gap: 1.75rem;
-    width: 100%;
-    margin: 1rem 0 0;
-    padding: 0;
-    list-style: none;
+  @media (min-width: 48rem) {
+    .me-facts {
+      display: grid;
+      gap: 1.75rem;
+      width: 100%;
+      margin: 1rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .me {
+      --photo: clamp(12rem, 60vw, 16rem);
+      padding: var(--part-top) 0 var(--part-end);
+    }
+
+    .me-grid {
+      gap: 1.75rem;
+    }
+
+    .me-copy p {
+      margin-top: 1rem;
+      font-size: 1rem;
+    }
+
+    /* As wide as the screen, not as the column. */
+    .me-facts {
+      width: 100vw;
+      margin-block: -0.5rem 0;
+    }
   }
 
   .me-facts h3 {

@@ -313,4 +313,32 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
       will-change: transform;
     }
   }
+
+  @media (max-width: 47.99rem) {
+    .people {
+      padding: var(--part-top) 0 var(--part-end);
+    }
+
+    .cards {
+      margin-top: 1.75rem;
+    }
+
+    .card {
+      min-height: 16.5rem;
+      padding: 1.25rem;
+    }
+
+    .go-zone {
+      --pad: 1.25rem;
+      padding-top: 2.75rem;
+    }
+
+    .card-text {
+      margin: 0.625rem 0 8.25rem;
+    }
+
+    .card :global(.scene) {
+      height: 10.5rem;
+    }
+  }
 </style>

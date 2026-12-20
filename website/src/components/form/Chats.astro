@@ -1,0 +1,81 @@
+---
+/**
+ * A chat instead of a letter. On a phone it stands with the first question, where a messenger is one
+ * touch away; otherwise among the contacts of the side panel.
+ */
+import { TELEGRAM_CHAT } from "../../data/contact";
+import type { I18n } from "../../i18n";
+import { resolveChannel, telegramLink } from "../../lib/channels";
+
+interface Props {
+  i18n: I18n;
+}
+
+const side = Astro.props.i18n.t.form.side;
+const telegram = resolveChannel(TELEGRAM_CHAT.mode, telegramLink(TELEGRAM_CHAT.username));
+const chats = [{ label: side.telegram, state: telegram }].filter((c) => c.state.kind !== "off");
+---
+
+{chats.length > 0 && (
+  <div class="chats">
+    <p>{chats.some((c) => c.state.kind === "link") ? side.chatOpen : side.chat}</p>
+    <div class="chat-row">
+      {chats.map((c) =>
+        c.state.kind === "link" ? (
+          <a class="btn chat" href={c.state.href} rel="noopener" target="_blank">
+            {c.label}
+          </a>
+        ) : (
+          <span class="btn chat stub" aria-disabled="true">
+            {c.label}
+          </span>
+        ),
+      )}
+    </div>
+  </div>
+)}
+
+<style>
+  .chats > p {
+    color: var(--tx2);
+    font-size: var(--fs-small);
+  }
+
+  .chat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 0.75rem;
+  }
+
+  .chat {
+    min-height: 2.875rem;
+    padding: 0 1.25rem;
+    font-size: 1rem;
+    border: 1.5px solid var(--fl);
+  }
+
+  .chat.stub {
+    border-style: dashed;
+    opacity: 0.8;
+    cursor: default;
+  }
+
+  @media (max-width: 47.99rem) {
+    .chats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 0.875rem;
+    }
+
+    .chat-row {
+      margin-top: 0;
+    }
+
+    .chat {
+      min-height: 2.75rem;
+      padding: 0 1rem;
+    }
+  }
+</style>

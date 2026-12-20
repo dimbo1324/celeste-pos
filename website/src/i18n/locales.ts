@@ -28,6 +28,9 @@ export interface LocaleDef {
   readonly nameOrder: NameOrder;
   /** Scale of the main headline against English, for languages with longer or wider words. */
   readonly heroScale: number;
+  /** Size of the main headline on a phone, as a share of the column: at any width it takes three rows,
+   * and with a hair more its last word would fall to a fourth. */
+  readonly heroPhone: number;
   /** Subsets of Geologica worth preloading for this language. */
   readonly preload: readonly ("latin" | "latin-ext" | "cyrillic")[];
   /** Extra font families from `src/config/fonts.ts`, loaded on this language only. */
@@ -48,6 +51,7 @@ export const LOCALES = [
     og: "en_US",
     nameOrder: "given-first",
     heroScale: 1,
+    heroPhone: 0.156,
     preload: ["latin"],
     fonts: [],
     dir: "ltr",
@@ -61,6 +65,7 @@ export const LOCALES = [
     og: "es_LA",
     nameOrder: "given-first",
     heroScale: 0.9,
+    heroPhone: 0.125,
     preload: ["latin"],
     fonts: [],
     dir: "ltr",
@@ -74,6 +79,7 @@ export const LOCALES = [
     og: "pt_BR",
     nameOrder: "given-first",
     heroScale: 0.93,
+    heroPhone: 0.146,
     preload: ["latin"],
     fonts: [],
     dir: "ltr",
@@ -87,6 +93,7 @@ export const LOCALES = [
     og: "fr_FR",
     nameOrder: "given-first",
     heroScale: 0.95,
+    heroPhone: 0.128,
     preload: ["latin"],
     fonts: [],
     dir: "ltr",
@@ -100,6 +107,7 @@ export const LOCALES = [
     og: "de_DE",
     nameOrder: "given-first",
     heroScale: 0.9,
+    heroPhone: 0.131,
     preload: ["latin"],
     fonts: [],
     dir: "ltr",
@@ -113,6 +121,7 @@ export const LOCALES = [
     og: "ru_RU",
     nameOrder: "given-first",
     heroScale: 0.84,
+    heroPhone: 0.129,
     preload: ["latin", "cyrillic"],
     fonts: [],
     dir: "ltr",
@@ -126,6 +135,7 @@ export const LOCALES = [
     og: "zh_CN",
     nameOrder: "family-first",
     heroScale: 0.97,
+    heroPhone: 0.139,
     preload: ["latin"],
     fonts: ["noto-sans-sc"],
     dir: "ltr",
@@ -139,6 +149,7 @@ export const LOCALES = [
     og: "ja_JP",
     nameOrder: "family-first",
     heroScale: 0.76,
+    heroPhone: 0.13,
     preload: ["latin"],
     fonts: ["noto-sans-jp"],
     dir: "ltr",
@@ -152,6 +163,7 @@ export const LOCALES = [
     og: "ar_AR",
     nameOrder: "given-first",
     heroScale: 0.92,
+    heroPhone: 0.132,
     preload: ["latin"],
     fonts: ["noto-sans-arabic"],
     dir: "rtl",

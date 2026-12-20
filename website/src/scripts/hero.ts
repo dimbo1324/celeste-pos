@@ -5,9 +5,12 @@
  * lowest point) → yes (let go: the line springs into a smile, the coin rolls to the middle, pops
  * into the sun with a tick, the day comes) → day. A short pull springs back flat ("no"). In the
  * day, the coin is a button that brings the night back. The keyboard runs the same pull. On a phone
- * a button stands under the words of the day, and the line hangs high enough to leave it room.
+ * a button stands under the words of the day, and the line hangs high enough to leave it room; the
+ * coin rolls to the lower side when the phone is tilted (src/lib/roll.ts).
  */
 import { SUN } from "../lib/palette";
+import { type Ball, STICK, roll, slopeOf } from "../lib/roll";
+import { buzz } from "./buzz";
 import { glide } from "./glide";
 import {
   animate,
@@ -21,6 +24,7 @@ import {
   smoothSpan,
   span,
   spring,
+  touchScreen,
 } from "./motion";
 
 const INK = "#12123F";
@@ -88,7 +92,8 @@ export function initHero(root: HTMLElement): void {
       // The words, the button and the line of the scroll fit under the deepest point of the smile,
       // and the coin on the straight line keeps off the text above the stage.
       const below = r * 0.45 + paid.offsetHeight + 12 + button + FOOT;
-      y0 = Math.round(clamp(H - below - dF, 2 * r - 20, y0));
+      const air = parseFloat(getComputedStyle(stage).marginTop) || 0;
+      y0 = Math.round(clamp(H - below - dF, 2 * r - air + 4, y0));
     }
     x0 = W * 0.75;
     scene.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -200,6 +205,7 @@ export function initHero(root: HTMLElement): void {
 
   const yes = (fromKeyboard = false) => {
     if (reduce) return finishDay(fromKeyboard);
+    buzz("yes");
     state = "yes";
     const d0 = s.d;
     const ax0 = s.ax;
@@ -226,6 +232,7 @@ export function initHero(root: HTMLElement): void {
   };
 
   const no = () => {
+    buzz("no");
     state = "no";
     const d0 = s.d;
     const cx0 = s.cx;
@@ -347,9 +354,9 @@ export function initHero(root: HTMLElement): void {
     s.ax = clamp(e.currentTarget === handle ? W / 2 : localX(e.clientX), W * 0.2, W * 0.8);
     const a0 = s.angle;
     const cx0 = s.cx;
-    // The coin follows the slope with a little lag; the hint fades.
+    // The coin follows the slope with a little lag, from where it stood; the hint fades.
     follow = animate(() => {
-      const target = lerp(x0, s.ax, smooth(clamp(s.d / (dF * 0.9))));
+      const target = lerp(cx0, s.ax, smooth(clamp(s.d / (dF * 0.9))));
       s.cx += (target - s.cx) * 0.12;
       s.angle = a0 + (s.cx - cx0) / r;
       s.day = 0.34 * clamp(s.d / dF);
@@ -405,6 +412,44 @@ export function initHero(root: HTMLElement): void {
   });
   coin.addEventListener("click", () => replay());
 
+  // ---- a tilted phone ----
+
+  /** How steep the line is on the screen because of the hand, above zero down to the right. */
+  let tilt = 0;
+  let rolling = false;
+  const free = () => state === "idle" || state === "day";
+  /** The line under the coin as the coin feels it: its own bend and the tilt together. */
+  const slope = () => tilt + (lineY(s.cx + 1) - lineY(s.cx - 1)) / 2;
+  /** On the flat line it takes a real tilt to move; in the smile the coin finds the lowest point. */
+  const stick = () => (state === "day" ? 0.015 : STICK);
+  const rollOn = () => {
+    if (rolling || !free() || s.lift || Math.abs(slope()) < stick()) return;
+    rolling = true;
+    let ball: Ball = { x: s.cx, v: 0 };
+    let before = 0;
+    animate((t) => {
+      const next = roll(ball, slope(), Math.min(0.032, t - before), [r + 6, W - r - 6], stick());
+      rolling = free() && (t === 0 || next.x !== ball.x || next.v !== 0);
+      if (!free()) return false;
+      before = t;
+      s.angle += (next.x - ball.x) / r;
+      s.cx = next.x;
+      ball = next;
+      render();
+      return rolling;
+    });
+  };
+  const onTilt = ({ beta, gamma }: DeviceOrientationEvent) => {
+    // Held upright a phone does not know which way it leans.
+    if (beta === null || gamma === null || Math.abs(beta) > 80) return;
+    const turned = screen.orientation?.angle ?? 0;
+    const lean = turned === 90 ? beta : turned === 270 ? -beta : gamma;
+    tilt = lerp(tilt, slopeOf(lean), 0.25);
+    rollOn();
+  };
+  // An iPhone keeps silent until a page asks for the permission: too much to ask for a coin.
+  const tilts = touchScreen() && !reduce;
+
   // ---- start ----
 
   measure();
@@ -441,8 +486,11 @@ export function initHero(root: HTMLElement): void {
     attributeFilter: ["data-theme"],
   });
 
-  // Rest the pulse while the first screen is out of sight.
-  new IntersectionObserver(([entry]) =>
-    root.classList.toggle("still", !entry?.isIntersecting),
-  ).observe(root);
+  // Rest the pulse, and the feeling for the tilt, while the first screen is out of sight.
+  new IntersectionObserver(([entry]) => {
+    const seen = Boolean(entry?.isIntersecting);
+    root.classList.toggle("still", !seen);
+    if (tilts && seen) addEventListener("deviceorientation", onTilt);
+    else removeEventListener("deviceorientation", onTilt);
+  }).observe(root);
 }

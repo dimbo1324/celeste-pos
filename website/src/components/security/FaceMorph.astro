@@ -12,24 +12,25 @@ interface Props {
 }
 
 const { rows } = Astro.props;
-/** Where each piece flies on its way, and how it turns: scattered, but the same on every visit. */
+/** Where each piece flies on its way, and how it turns: scattered, but the same on every visit, and
+ * never as far as the heading above or the words below. */
 const FLY = [
-  [-46, -40, -50],
-  [-14, -58, 36],
-  [20, -52, -28],
-  [52, -34, 44],
-  [-58, -12, 30],
+  [-30, -10, -50],
+  [-14, -20, 36],
+  [20, -16, -28],
+  [32, -8, 44],
+  [-34, -12, 30],
   [-20, -22, -62],
   [26, -16, 52],
-  [60, -8, -38],
-  [-54, 18, 46],
-  [-18, 26, -34],
-  [22, 20, 40],
-  [56, 14, -54],
-  [-44, 44, -30],
-  [-10, 60, 58],
-  [18, 50, -44],
-  [48, 40, 32],
+  [36, -8, -38],
+  [-32, 14, 46],
+  [-18, 22, -34],
+  [22, 18, 40],
+  [34, 12, -54],
+  [-28, 10, -30],
+  [-10, 20, 58],
+  [18, 14, -44],
+  [30, 8, 32],
 ];
 ---
 
@@ -72,6 +73,7 @@ const FLY = [
   @media (max-width: 63.99rem) {
     :global(html.js.motion) .morph {
       display: grid;
+      margin-top: 1.25rem;
     }
   }
 

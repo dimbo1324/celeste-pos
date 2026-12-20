@@ -1348,6 +1348,13 @@ const title = (() => {
     }
   }
 
+  /* A phone: the same camera in two swipes (PHONE_PLAY in scripts/rust.ts). */
+  @media (max-width: 47.99rem) {
+    :global(html.js.motion) .rust {
+      height: 210svh;
+    }
+  }
+
   /* On a phone the window rises into the room the logo and the figures left, and the words below
      get a clean floor of soot to stand on. */
   @media (max-aspect-ratio: 4/5) {

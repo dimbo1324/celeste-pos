@@ -214,6 +214,24 @@ const PIECES = [
     margin-top: clamp(2.5rem, 5vw, 4.5rem);
   }
 
+  /* A phone held in one hand: the three words pass within a swipe or two. */
+  @media (max-width: 47.99rem) {
+    .steps {
+      padding: 2.5rem 0 var(--part-end);
+    }
+
+    :global(html.js.motion) .walk {
+      height: calc(var(--stand) + 66svh);
+      --stand: 20.5rem;
+      --wire: 7rem;
+    }
+
+    .steps-try {
+      gap: 0.5rem 2rem;
+      margin-top: 1.75rem;
+    }
+  }
+
   .steps-try svg {
     width: 2.25rem;
     fill: var(--sun);

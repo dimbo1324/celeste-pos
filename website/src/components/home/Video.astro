@@ -616,6 +616,24 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
     box-shadow: 0 20px 50px #0b103859;
   }
 
+  @media (max-width: 47.99rem) {
+    .video {
+      padding: var(--part-top) 0 var(--part-end);
+    }
+
+    .video-grid {
+      gap: 1.75rem;
+    }
+
+    .video-copy p {
+      margin-top: 0.875rem;
+    }
+
+    .yt {
+      margin-top: 1.25rem;
+    }
+  }
+
   @media (min-width: 64rem) {
     .follows {
       display: inline;

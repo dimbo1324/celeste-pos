@@ -8,6 +8,7 @@
  * Nothing is paid and nothing is sent.
  */
 import { parseJson } from "../lib/json";
+import { buzz } from "./buzz";
 import { leadTo } from "./glide";
 import { animate, back, clamp, lerp, reducedMotion } from "./motion";
 import type { Camera } from "./smile";
@@ -77,6 +78,8 @@ export class Terminal {
     if (line && words) line.textContent = this.say[words] ?? "";
     const small = this.one("[data-hint-line]");
     if (small && words) small.textContent = this.say[hint ?? `${words}Hint`] ?? "";
+    if (this.mode !== "auto" && state === "paid") buzz("yes");
+    if (this.mode !== "auto" && state === "refused") buzz("no");
     this.onState?.(state);
   }
 
@@ -99,6 +102,7 @@ export class Terminal {
       if (next <= MOST) this.cents = next;
     }
     this.fresh = false;
+    if (this.mode !== "auto") buzz("tick");
     this.show();
   }
 

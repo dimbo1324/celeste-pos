@@ -34,7 +34,7 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
     <h1
       id="hero-title"
       class="hero-title fit"
-      style={`--hero-scale: ${locale.heroScale}; --longest: ${longest(t.hero.title)}`}
+      style={`--hero-scale: ${locale.heroScale}; --hero-phone: ${locale.heroPhone}; --longest: ${longest(t.hero.title)}`}
     >
       {t.hero.title.map((line) => (
         <span class="hl">
@@ -478,12 +478,41 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
   }
 
   @media (max-width: 47.99rem) {
+    /* The whole scene is on the screen at once, the button after the smile as well: a small phone
+       (360 × 650, 320 × 560) has no room to spare. */
     .stage {
-      min-height: max(37svh, 18.25rem);
+      min-height: max(37svh, 16rem);
+      margin-top: clamp(0.75rem, 3svh, 1.5rem);
     }
 
     .hero-copy {
-      padding-top: clamp(6.25rem, 16svh, 9rem);
+      padding-top: clamp(4.75rem, 13svh, 8rem);
+    }
+
+    .hero-title {
+      --fit: min(calc(var(--inner) * var(--hero-phone)), 15svh);
+    }
+
+    /* A line of Chinese ends where a thought does, not inside a word. */
+    :global(:lang(zh-Hans)) .hero-title {
+      word-break: keep-all;
+    }
+
+    .hero-sub {
+      margin-top: clamp(0.875rem, 2.4svh, 1.5rem);
+    }
+
+    @media (max-height: 43rem) {
+      .hero-sub {
+        font-size: 1rem;
+        line-height: 1.42;
+      }
+    }
+
+    @media (max-height: 36rem) {
+      .hero-sub {
+        font-size: 0.9375rem;
+      }
     }
 
     .paid {

@@ -4,6 +4,7 @@
  * the sheet springs back; pull on, or flick it, and it falls off the screen and the form is closed.
  * The cross and the "back" of the phone do the same by themselves.
  */
+import { buzz } from "./buzz";
 import type { Mate } from "./mate";
 import { animate, clamp, easeOut, lerp, reducedMotion, span, spring } from "./motion";
 
@@ -147,7 +148,10 @@ export function makePull(
       finger = { x: one.clientX, y: one.clientY };
       track.push({ y: one.clientY, t: e.timeStamp });
       if (track.length > 6) track.shift();
+      const was = y;
       put(Math.max(0.01, from + dy * WEIGHT));
+      // From here on it closes when it is let go: the hand feels where.
+      if (was < GIVES && y >= GIVES) buzz("tick");
     },
     { passive: false },
   );

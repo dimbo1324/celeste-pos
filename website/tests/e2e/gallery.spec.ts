@@ -5,10 +5,19 @@ test.describe("the gallery", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
     await ready(page);
-    await page.locator(".gallery-nav").scrollIntoViewIfNeeded();
+    await page.locator("[data-gallery-row]").scrollIntoViewIfNeeded();
   });
 
-  test("keeps its buttons under the pictures, never over them", async ({ page }) => {
+  test("on a phone a finger moves the row: no buttons lie in its way", async ({ page }, info) => {
+    test.skip(info.project.name !== "phone", "the phone layout");
+    await expect(page.locator("[data-gallery-next]")).toBeHidden();
+    const row = page.locator("[data-gallery-row]");
+    expect(await row.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeGreaterThan(800);
+    await expect(page.locator("[data-gallery-open]").nth(1)).toBeInViewport();
+  });
+
+  test("keeps its buttons under the pictures, never over them", async ({ page }, info) => {
+    test.skip(info.project.name === "phone", "a phone has no buttons there");
     const nav = await page.locator(".gallery-nav").boundingBox();
     const frames = await page.locator("[data-gallery-open]").evaluateAll((all) =>
       all.map((el) => {
@@ -29,7 +38,8 @@ test.describe("the gallery", () => {
 
   test("goes round: after the last picture the first, before the first the last", async ({
     page,
-  }) => {
+  }, info) => {
+    test.skip(info.project.name === "phone", "a phone has no buttons there");
     const row = page.locator("[data-gallery-row]");
     const left = () => row.evaluate((el) => Math.round(el.scrollLeft));
     const max = await row.evaluate((el) => el.scrollWidth - el.clientWidth);

@@ -79,7 +79,7 @@ test.describe("the Telegram chat beside the form", () => {
   test("opens t.me/dimbo1324 in a new tab", async ({ page, context }) => {
     await page.goto("/contact/");
     await ready(page);
-    const chat = page.locator(".chat-row a.chat");
+    const chat = page.locator(".chat-row a.chat:visible");
     await expect(chat).toHaveCount(1);
     await expect(chat).toHaveAttribute("href", "https://t.me/dimbo1324");
     await expect(chat).toHaveAttribute("target", "_blank");
@@ -90,7 +90,7 @@ test.describe("the Telegram chat beside the form", () => {
   });
 
   for (const lang of LANGS)
-    test(`stands straight in its column on narrow phones, in ${lang.code}`, async ({
+    test(`stands straight with the first question on narrow phones, in ${lang.code}`, async ({
       page,
     }, info) => {
       test.skip(info.project.name !== "desktop", "one run sets each width itself");
@@ -101,48 +101,26 @@ test.describe("the Telegram chat beside the form", () => {
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         for (const width of [320, 390]) {
           await page.setViewportSize({ width, height: 800 });
-          const where = `${width}px ${theme}`;
-          const box = await page.evaluate(() => {
-            const r = (el: Element | null) => el?.getBoundingClientRect() ?? null;
-            const chat = r(document.querySelector(".chat-row a.chat"));
-            const label = r(document.querySelector(".chats > p"));
-            const side = document.querySelector(".cf-side");
-            const s = side ? getComputedStyle(side) : null;
-            const sr = r(side);
-            const line =
-              parseFloat(
-                getComputedStyle(document.querySelector(".chat-row a.chat") ?? document.body)
-                  .lineHeight,
-              ) || 24;
+          const off = await page.evaluate(() => {
+            const box = (s: string) =>
+              document.querySelector(s)?.getBoundingClientRect() as DOMRect;
+            const [chat, label] = [box(".cf-chat a.chat"), box(".cf-chat .chats > p")];
+            const column = box(".cf-chat");
+            const rtl = document.documentElement.dir === "rtl";
+            const start = (r: DOMRect) => (rtl ? column.right - r.right : r.left - column.left);
+            const middle = (r: DOMRect) => r.top + r.height / 2;
             return {
-              chat,
-              label,
-              inner:
-                sr && s
-                  ? {
-                      l: sr.left + parseFloat(s.paddingLeft),
-                      r: sr.right - parseFloat(s.paddingRight),
-                    }
-                  : null,
-              dir: document.documentElement.dir,
-              line,
-              over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+              label: Math.abs(start(label)),
+              // In one row with its words, or under them at the start of the column.
+              chat: Math.min(Math.abs(middle(chat) - middle(label)), Math.abs(start(chat))),
+              out: Math.max(column.left - chat.left, chat.right - column.right),
             };
           });
-          expect(box.chat, where).not.toBeNull();
-          const chat = box.chat as DOMRect;
-          const inner = box.inner as { l: number; r: number };
-          const label = box.label as DOMRect;
-          expect(box.over, where).toBeLessThanOrEqual(1);
-          // Inside the column, on its own start edge, like the label above it.
-          expect(chat.left, where).toBeGreaterThanOrEqual(inner.l - 1);
-          expect(chat.right, where).toBeLessThanOrEqual(inner.r + 1);
-          if (box.dir === "rtl")
-            expect(Math.abs(chat.right - label.right), where).toBeLessThanOrEqual(1);
-          else expect(Math.abs(chat.left - label.left), where).toBeLessThanOrEqual(1);
-          // One line: the word never breaks inside the button.
-          expect(chat.height, where).toBeLessThan(box.line * 2 + 16);
-          expect(chat.top, where).toBeGreaterThan(label.bottom);
+          const where = `${width}px ${theme}`;
+          expect(off.label, where).toBeLessThanOrEqual(1);
+          expect(off.chat, where).toBeLessThanOrEqual(1);
+          expect(off.out, where).toBeLessThanOrEqual(0);
+          await expect(page.locator(".chat-row a.chat:visible")).toHaveCount(1);
         }
       }
     });

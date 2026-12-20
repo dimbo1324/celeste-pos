@@ -128,13 +128,70 @@ for (const lang of LANGS)
     }
   });
 
-test("the Rust block ends when its camera has come to rest", async ({ page }) => {
+test("the Rust block plays in two swipes: the words are there well before it lets go", async ({
+  page,
+}) => {
   await goTo(page, "/");
-  const screens = await page
-    .locator("#rust")
-    .evaluate((el) => el.getBoundingClientRect().height / innerHeight);
-  expect(screens).toBeGreaterThan(3.1);
-  expect(screens).toBeLessThan(3.4);
+  const rust = page.locator("#rust");
+  const screens = await rust.evaluate((el) => el.getBoundingClientRect().height / innerHeight);
+  expect(screens).toBeGreaterThan(2);
+  expect(screens).toBeLessThan(2.2);
+  const top = await topOf(page, "#rust");
+  const height = page.viewportSize()?.height ?? 800;
+  await swipe(page, top);
+  await expect(rust).not.toHaveClass(/titled/);
+  await swipe(page, top + height * 0.6);
+  await expect(rust).toHaveClass(/titled/);
+  await expect(page.locator(".rust-facts")).toHaveCSS("opacity", "1");
+});
+
+for (const lang of LANGS)
+  test(`the first screen of a small phone holds all of its scene, in ${lang.code}`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => sessionStorage.setItem("celeste-hero", "day"));
+    for (const [width, height] of [
+      [360, 650],
+      [320, 560],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await goTo(page, `/${lang.prefix}`);
+      const size = await page.evaluate(() => {
+        const box = (s: string) => document.querySelector(s)?.getBoundingClientRect() as DOMRect;
+        const title = document.querySelector("h1") as HTMLElement;
+        const row = parseFloat(getComputedStyle(title).lineHeight);
+        return {
+          button: box("[data-hero-own]").bottom,
+          rows: Math.round(title.offsetHeight / row),
+          header: box(".head-row .brand").bottom - box("h1").top,
+        };
+      });
+      expect(size.button, `${width}×${height}`).toBeLessThanOrEqual(height);
+      expect(size.rows, `${width}×${height}`).toBe(3);
+      expect(size.header).toBeLessThanOrEqual(0);
+    }
+  });
+
+test("the notes on one line move under a finger, and the next one looks in", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 650 });
+  for (const path of ["/", "/ar/"]) {
+    await goTo(page, path);
+    for (const row of await page.locator(".stops").all()) {
+      await row.scrollIntoViewIfNeeded();
+      const seen = await row.evaluate((el) => {
+        const notes = [...el.children].map((li) => li.getBoundingClientRect());
+        const inside = (r: DOMRect | undefined) =>
+          r ? Math.min(r.right, innerWidth) - Math.max(r.left, 0) : 0;
+        const before = { first: inside(notes[0]) / (notes[0]?.width ?? 1), next: inside(notes[1]) };
+        el.scrollTo({ left: el.scrollWidth * (getComputedStyle(el).direction === "rtl" ? -1 : 1) });
+        const last = el.lastElementChild?.getBoundingClientRect();
+        return { ...before, last: inside(last) / (last?.width ?? 1) };
+      });
+      expect(seen.first).toBe(1);
+      expect(seen.next).toBeGreaterThan(30);
+      expect(seen.last).toBeGreaterThan(0.98);
+    }
+  }
 });
 
 test("the menu leaves while the page is read on and comes back with a move up", async ({
@@ -180,6 +237,11 @@ test("the line of the scroll lies at the very edge", async ({ page }) => {
 test("the gates come one at a time: the coin really runs, and all of it is on one screen", async ({
   page,
 }) => {
+  // The smallest screen first: there the two lower buttons were under its edge.
+  await page.setViewportSize({ width: 320, height: 560 });
+  await goTo(page, "/ru/security/");
+  for (const label of await page.locator("label:has([data-try])").all())
+    await expect(label).toBeInViewport({ ratio: 1 });
   await page.setViewportSize({ width: 360, height: 640 });
   await goTo(page, "/security/");
   const coinX = () =>
@@ -236,6 +298,18 @@ test("a face turns into numbers and the numbers into an ID as the page goes by",
     await expect.poll(() => part("--a")).toBeCloseTo(a, 1);
     await expect.poll(() => part("--b")).toBeCloseTo(b, 1);
     await expect(lines.nth(line)).toHaveClass(/now/);
+  }
+  // On its way the snapshot flies apart, but never over the heading.
+  await page.setViewportSize({ width: 360, height: 650 });
+  for (let k = 0.7; k > 0.35; k -= 0.05) {
+    await swipe(page, (await topOf(page, "[data-morph]")) - 650 * k);
+    await page.waitForTimeout(60);
+    const gap = await page.evaluate(() => {
+      const cells = [...document.querySelectorAll("[data-morph] .cell")];
+      const title = document.querySelector("#face-title")?.getBoundingClientRect().bottom ?? 0;
+      return Math.min(...cells.map((el) => el.getBoundingClientRect().top)) - title;
+    });
+    expect(gap).toBeGreaterThan(0);
   }
   // The three pictures of the wide layout do not stand under it as well.
   await expect(page.locator(".flow .tile")).toBeHidden();

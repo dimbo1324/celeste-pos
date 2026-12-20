@@ -12,10 +12,10 @@
  */
 import qr from "../../assets/brand/qr-telegram-channel.svg";
 import { FORM } from "../../config/form";
-import { EMAILS, LINKS, PRIMARY_EMAIL, TELEGRAM_CHAT, TOPICS } from "../../data/contact";
+import { EMAILS, LINKS, PRIMARY_EMAIL, TOPICS } from "../../data/contact";
 import { longest, type I18n } from "../../i18n";
+import Chats from "./Chats.astro";
 import Mate from "./Mate.astro";
-import { resolveChannel, telegramLink } from "../../lib/channels";
 import { pathFor } from "../../i18n/routes";
 
 interface Props {
@@ -109,9 +109,6 @@ const questions = [
   { part: 2, ask: f.steps.name, fields: [...names, middle] },
   { part: 3, ask: f.steps.reply, fields: [org, email, phone] },
 ];
-
-const telegram = resolveChannel(TELEGRAM_CHAT.mode, telegramLink(TELEGRAM_CHAT.username));
-const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.state.kind !== "off");
 ---
 
 <div
@@ -148,6 +145,9 @@ const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.stat
         {f.title}
       </Heading>
       <p class="cf-intro">{f.intro}</p>
+    </div>
+    <div class="cf-chat" data-part="1">
+      <Chats i18n={i18n} />
     </div>
 
     <noscript>
@@ -407,24 +407,9 @@ const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.stat
       <img src={qr.src} width="128" height="128" alt="" loading="lazy" decoding="async" />
       <p>{f.side.scan}</p>
     </div>
-    {chats.length > 0 && (
-      <div class="chats">
-        <p>{chats.some((c) => c.state.kind === "link") ? f.side.chatOpen : f.side.chat}</p>
-        <div class="chat-row">
-          {chats.map((c) =>
-            c.state.kind === "link" ? (
-              <a class="btn chat" href={c.state.href} rel="noopener" target="_blank">
-                {c.label}
-              </a>
-            ) : (
-              <span class="btn chat stub" aria-disabled="true">
-                {c.label}
-              </span>
-            ),
-          )}
-        </div>
-      </div>
-    )}
+    <div class="side-chat">
+      <Chats i18n={i18n} />
+    </div>
   </aside>
 </div>
 
@@ -448,6 +433,7 @@ const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.stat
   /* What only a phone has: the way at the top, the questions, the buttons of what is optional, the
      place of the smiley. A computer shows the whole form at once; the styles for a phone are below. */
   .cf-bar,
+  .cf-chat,
   .ask,
   .add,
   .cf-coin {
@@ -893,33 +879,8 @@ const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.stat
     }
   }
 
-  .chats {
+  .side-chat {
     margin-top: 2rem;
-  }
-
-  .chats > p {
-    color: var(--tx2);
-    font-size: var(--fs-small);
-  }
-
-  .chat-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.625rem;
-    margin-top: 0.75rem;
-  }
-
-  .chat {
-    min-height: 2.875rem;
-    padding: 0 1.25rem;
-    font-size: 1rem;
-    border: 1.5px solid var(--fl);
-  }
-
-  .chat.stub {
-    border-style: dashed;
-    opacity: 0.8;
-    cursor: default;
   }
 
   @media (min-width: 48rem) {
@@ -949,6 +910,16 @@ const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.stat
     .cf-form {
       width: 100%;
       margin-top: 0;
+    }
+
+    /* In a chat it is one touch: it is offered at once, not after all the contacts below. */
+    .cf[data-step="1"]:not([data-outcome]) .cf-chat {
+      display: block;
+      margin-top: 0.875rem;
+    }
+
+    .cf[data-step="1"]:not([data-outcome]) .side-chat {
+      display: none;
     }
 
     /* The way: a straight line that becomes a wider smile with every answer. */
@@ -1043,7 +1014,7 @@ const chats = [{ label: f.side.telegram, state: telegram }].filter((c) => c.stat
     }
 
     .topics {
-      margin: 1.5rem 0 0.5rem;
+      margin: 1.25rem 0 0.5rem;
     }
 
     .part {

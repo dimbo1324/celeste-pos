@@ -1,5 +1,9 @@
 ---
-/** The honest state of the project: a prototype, what works, what is being tuned, what is next. */
+/**
+ * The honest state of the project: a prototype, what works, what is being tuned, what is next. On a phone
+ * the three hang on one line (`.stops` in global.css) that says the same: it smiles under what works,
+ * less under what is being tuned, and is still flat where the next thing will be.
+ */
 import { TRIAL_SINCE } from "../../data/facts";
 import Edge from "../ui/Edge.astro";
 import type { I18n } from "../../i18n";
@@ -19,7 +23,7 @@ const statement = i18n.rich(t.facts.statement);
   <div class="wrap">
     <p id="facts-title" class="statement" set:html={statement} />
     <p class="note">{t.facts.note}</p>
-    <ul class="status">
+    <ul class="status stops">
       {t.facts.status.map((item) => (
         <li>
           <h3>{item.title}</h3>
@@ -105,12 +109,7 @@ const statement = i18n.rich(t.facts.statement);
   }
 
   .status {
-    display: grid;
-    gap: 2rem;
-    margin: clamp(3rem, 7vw, 6rem) 0 0;
-    padding: 1.75rem 0 0;
-    list-style: none;
-    border-top: 1px solid var(--hair);
+    margin-block: 1.5rem 0;
   }
 
   .status h3 {
@@ -132,8 +131,55 @@ const statement = i18n.rich(t.facts.statement);
 
   @media (min-width: 48rem) {
     .status {
+      display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: clamp(2rem, 4vw, 4rem);
+      margin-top: clamp(3rem, 7vw, 6rem);
+      padding: 1.75rem 0 0;
+      list-style: none;
+      border-top: 1px solid var(--hair);
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .facts {
+      padding: var(--part-top) 0 var(--part-end);
+    }
+
+    .statement {
+      font-size: clamp(2rem, 9.4vw, 2.75rem);
+      line-height: 1.22;
+    }
+
+    .note {
+      margin-top: 1.5rem;
+    }
+
+    .to-journal {
+      margin-top: 1.25rem;
+    }
+
+    .status li:nth-child(2) {
+      --dip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 24'%3E%3Cpath d='M-2 5 C12 5 15 11 30 11 S48 5 62 5 H78' fill='none' stroke='%23000' stroke-width='5'/%3E%3C/svg%3E");
+    }
+
+    .status li:nth-child(2)::after {
+      top: calc(1rem - 10px);
+    }
+
+    .status li:nth-child(3) {
+      --dip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 24'%3E%3Cpath d='M-2 5 H78' fill='none' stroke='%23000' stroke-width='5'/%3E%3C/svg%3E");
+    }
+
+    /* Not there yet: the line only waits for its coin. */
+    .status li:nth-child(3)::before {
+      opacity: 0.35;
+    }
+
+    .status li:nth-child(3)::after {
+      top: calc(1rem - 16px);
+      border: 2.5px solid var(--sun);
+      background: var(--bg);
     }
   }
 </style>

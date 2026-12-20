@@ -125,4 +125,26 @@ const items = [
     align-items: end;
     gap: 0.75rem;
   }
+
+  /* A phone: the address on a line of its own, the channels in two columns under it. */
+  @media (max-width: 47.99rem) {
+    .contacts ul {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: 0.5rem 1.5rem;
+    }
+
+    .contacts li:first-child {
+      grid-column: 1 / -1;
+    }
+
+    .contacts a {
+      font-size: min(1.0625rem, 4.9vw);
+    }
+
+    .fine {
+      gap: 0.25rem 1.5rem;
+      margin-top: 1.5rem;
+    }
+  }
 </style>

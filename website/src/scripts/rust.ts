@@ -23,6 +23,10 @@ const DURATION = 4.6; // seconds of the mockup's camera move played over the pin
 const PLAY = 2.16; // screens of scroll that play it; the rest is for the figures and their end
 const MELT = 2.36; // screens after which the lowest figure starts to melt
 const MELT_STEP = 0.17; // and how much further each next one
+/** A phone plays the same move in less of a scroll, and it begins while the block is still coming up. */
+const PHONE = "(max-width: 47.99rem)";
+const PHONE_PLAY = 1.22;
+const PHONE_LEAD = 0.3;
 /** The calm cut of RustBlock.astro: no liquid metal, no Ferris. Keep the two queries equal. */
 const CALM = "(hover: none), (max-width: 63.99rem), (max-height: 37.5rem)";
 
@@ -47,6 +51,7 @@ export function initRust(root: HTMLElement): void {
   const html = document.documentElement;
   const phoneQuery = matchMedia("(max-aspect-ratio: 4/5)");
   const calm = matchMedia(CALM);
+  const phone = matchMedia(PHONE);
 
   // Typing schedule: every line takes a little time, longer lines a little longer.
   const lengths = rows.map((row) => Number(row.dataset.len) || 0);
@@ -92,8 +97,8 @@ export function initRust(root: HTMLElement): void {
     const rect = { top: top - scrollY, height, bottom: top - scrollY + height };
     const range = Math.max(1, height - innerHeight);
     const p = clamp(-rect.top / range);
-    const screens = -rect.top / pin.clientHeight;
-    const T = clamp(screens / PLAY) * DURATION;
+    const screens = -rect.top / pin.clientHeight + (phone.matches ? PHONE_LEAD : 0);
+    const T = clamp(screens / (phone.matches ? PHONE_PLAY : PLAY)) * DURATION;
 
     const nowPinned = rect.top <= 1 && rect.bottom >= innerHeight - 1;
     if (nowPinned !== pinned) {

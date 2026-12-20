@@ -502,16 +502,26 @@ const START = 1; // a photo on a screen: the first try the page shows
       }
     }
 
+    @media (max-height: 36rem) {
+      .try {
+        padding-top: 4.5rem;
+      }
+
+      .tries {
+        --button: 2.75rem;
+      }
+    }
+
     .try-title {
-      --fit: min(var(--fs-display), 13.2vw);
+      --fit: min(var(--fs-display), 13.2vw, 7.2svh);
     }
 
     .gates {
-      --d: clamp(6.25rem, 17.5svh, 9rem);
+      --d: clamp(4.5rem, 24svh - 3.25rem, 9rem);
       --cell: 62vw;
       order: 1;
       width: 100%;
-      margin-top: clamp(1rem, 2.8svh, 1.75rem);
+      margin-top: clamp(0.625rem, 2.8svh, 1.75rem);
       /* Only sideways: the dot of the gate that says no grows over the upper edge. */
       overflow: clip visible;
       direction: ltr;
@@ -636,7 +646,7 @@ const START = 1; // a photo on a screen: the first try the page shows
       order: 2;
       display: grid;
       align-content: start;
-      min-height: 3.75rem;
+      min-height: clamp(2.25rem, 9.4svh, 3.75rem);
       margin-top: clamp(0.5rem, 1.6svh, 1rem);
       text-align: center;
     }
@@ -663,7 +673,7 @@ const START = 1; // a photo on a screen: the first try the page shows
 
     .pill span {
       justify-content: center;
-      min-height: 3rem;
+      min-height: var(--button, 3rem);
       padding: 0.25rem 0.625rem;
       font-size: 0.9375rem;
       line-height: 1.15;

@@ -116,6 +116,25 @@ const { t } = Astro.props.i18n;
     color: var(--sun);
   }
 
+  @media (max-width: 47.99rem) {
+    .doubt {
+      padding: var(--part-top) 0 4.25rem;
+    }
+
+    .doubt-grid {
+      gap: 1.75rem;
+    }
+
+    .doubt-text {
+      margin-top: 1rem;
+    }
+
+    .row {
+      row-gap: 0.5rem;
+      padding: 1.125rem 0;
+    }
+  }
+
   @media (min-width: 48rem) {
     .row {
       grid-template-columns: minmax(0, 1.4fr) clamp(7.5rem, 11vw, 10rem) minmax(0, 1fr);

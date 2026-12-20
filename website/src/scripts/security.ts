@@ -11,6 +11,7 @@
  * point, as the sun of the first page.
  */
 import { tour, tourLength } from "../lib/tour";
+import { buzz } from "./buzz";
 import { leadTo } from "./glide";
 import { recall, remember, returned } from "./memory";
 import { animate, clamp, lerp, reducedMotion, smooth, span, spring } from "./motion";
@@ -93,6 +94,7 @@ export function initSecurity(root: HTMLElement): void {
   const distance = (p: Point) => Math.hypot(p.x - from.x, p.y - from.y);
 
   // ---- a phone: the picture goes along with the coin ----
+  let felt = Infinity; // gates the hand has felt; none at all until the visitor makes a try
   let eye = 0; // what stands in the middle of the screen, px along the row
   let before = 0;
   const drawNear = (k: number, t: number, lag: number) => {
@@ -102,6 +104,13 @@ export function initSecurity(root: HTMLElement): void {
     const length = tourLength(stopAt);
     const m = tour(time, stopAt);
     const after = Math.max(0, time - length);
+    if (m.arrived && felt <= gates.length) {
+      felt = Infinity;
+      buzz(ok ? "yes" : "no");
+    } else if (m.passed > felt) {
+      felt = m.passed;
+      buzz("tick");
+    }
     const way = Math.sign(to.x - from.x) || 1;
     /** Where the coin waits before a gate; before all of them, at the terminal; after, at the bank. */
     const at = (i: number) =>
@@ -227,6 +236,7 @@ export function initSecurity(root: HTMLElement): void {
       remember("try", input.value);
       showScene();
       play(Number(input.value), LAG_CHANGE);
+      felt = 0;
     });
   new ResizeObserver(() => {
     measure();

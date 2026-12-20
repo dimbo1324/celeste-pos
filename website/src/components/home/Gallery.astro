@@ -531,6 +531,27 @@ const items = GALLERY.map((place) => {
     }
   }
 
+  @media (max-width: 47.99rem) {
+    .gallery {
+      padding: var(--part-top) 0 2rem;
+    }
+
+    .gallery-head p {
+      margin-top: 0.875rem;
+    }
+
+    .row {
+      margin-top: 1rem;
+    }
+  }
+
+  /* A finger moves the row by itself, and the buttons would only lie in its way. */
+  @media (max-width: 47.99rem) and (hover: none) {
+    .gallery-foot {
+      display: none;
+    }
+  }
+
   :global(html:has(.viewer[open])) {
     overflow: hidden;
   }

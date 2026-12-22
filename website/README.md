@@ -25,14 +25,14 @@ Every page exists in every enabled language: English at `/`, the others under th
 
 | Path             | What it shows                                                                                           |
 | ---------------- | ------------------------------------------------------------------------------------------------------- |
-| `/`              | Pull the line, the three steps, doubt means no, Rust, the status, video, people, me                     |
+| `/`              | Pull the line, the three steps, doubt means no, the four languages, the status, video, people, me       |
 | `/how-it-works/` | The path of one payment, a terminal to try, the three questions of the server, on and off               |
 | `/security/`     | "Try to fool it" with four gates, what happens to your face                                             |
-| `/inside/`       | Rust and Kotlin, what it is made of, what it needs to run, the journal                                  |
+| `/inside/`       | How much code is in which language, what it is made of, what it needs to run, the journal               |
 | `/contact/`      | The form on a page of its own; elsewhere it slides in from the right, on a phone from below             |
 | `/pay/`          | The terminal itself on the whole screen, without the menu: for a QR code, a link, an icon on a phone    |
 | `/privacy/`      | Your data: the form, the camera, the video, what the browser keeps. Linked from the footer and the form |
-| 404              | Speaks every enabled language                                                                           |
+| 404              | A neon sign at night with a gopher in the nought and two snakes; speaks every enabled language          |
 
 ## Getting started
 
@@ -50,10 +50,11 @@ npm run test:e2e   # end-to-end tests in the installed Chrome (Playwright), on t
 ```
 
 The unit tests cover what needs no browser: the dictionaries of all nine languages (same keys,
-same values, no machine typography), formatting, routes, data, the rules of the form, the gallery,
-the free room of the form's smiley and the way it runs (`src/lib`). The end-to-end tests open every
-page in every language on a computer and a phone and check the theme, the gallery, the gates, the form
-and the Rust block; `steps.spec.ts` and `phone.spec.ts` check what only a phone has. They run under the
+same values, no machine typography), formatting, routes, data, the rules of the form, the gallery, the
+smiley (its face, its gestures, where it finds room and how it runs) and the physics of the first screen
+(`src/lib`). The end-to-end tests open every page in every language on a computer and a phone and check
+the theme, the gallery, the gates, the form, the four languages, the ring and the receipt of the journal;
+`steps.spec.ts`, `touch.spec.ts` and `phone.spec.ts` check what only a phone has. They run under the
 headers of `public/_headers`, as a host would serve them, with a made-up camera and without one request
 to Formspree. `pay.spec.ts` switches a server off and opens the terminal without it. `E2E_PORT=4410`
 moves them to another port.
@@ -142,7 +143,11 @@ the page leads the visitor to them and then up to the receipt (`lead` in `src/sc
 ## The form and its smiley
 
 The smiley sits in the form (`src/scripts/mate.ts`): it has a word for every answer, goes flat when the
-writing stops and finds room for itself where it covers nothing (`src/lib/room.ts`).
+writing stops and finds room for itself where it covers nothing (`src/lib/room.ts`). The same smiley
+points at the two buttons of the drawn terminal (`src/scripts/guide.ts`).
+
+Its face is a set of numbers (`src/lib/face.ts`) on springs (`src/scripts/face.ts`). A gesture is a list of
+keys in `src/data/acts.ts`: add one there, then name it where it is due.
 
 | When                                                        | What it does                                                                                                     | Where                                           |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
@@ -150,6 +155,18 @@ writing stops and finds room for itself where it covers nothing (`src/lib/room.t
 | The cursor goes into a list of saved names or addresses     | Nothing: the browser says that the pointer is gone, but it was lost in the middle of the page, not at its edge   | `src/lib/leaving.ts`                            |
 | The browser fills several fields at once                    | One glad word for all of them                                                                                    | `src/scripts/form.ts`                           |
 | A finger pulls the sheet down, on a phone                   | Holds on to its edge; the sheet comes back when it is let go early, and closes when it is pulled on              | `src/scripts/pull.ts`                           |
+
+## The film of the languages
+
+Go, Kotlin, TypeScript and Python on the home page: one pinned screen that the scroll plays as a camera
+(`Languages.astro`). Each language is a shot (`Shot.astro`): an editor at an angle, its emblem in a corner of
+its own, its figures. `src/scripts/langs.ts` moves the camera, `wall.ts` draws the lamps behind with WebGL.
+With less motion, or without scripts, the four stand one under another, finished.
+
+- The code on the screens is made up for the site; it is never code of the product.
+- The figures come from `src/data/facts.ts`, each with its source and date.
+- The scale of an editor stands in two places: `--own` in `Shot.astro` and `measure()` in `langs.ts`.
+- An emblem is shown whole, in its own colours and never turned: that is what its owner asks for.
 
 ## What a phone has of its own
 
@@ -162,36 +179,39 @@ motion asked for, everything stands still and is seen at once.
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | The menu                    | Leaves on the way down, comes back with the first move up                                                        | `src/scripts/header.ts`                      |
 | The first screen            | After the smile, a button to do the same with one's own                                                          | `src/scripts/hero.ts`                        |
-| The coin                    | Rolls along the line to the side the phone is tilted to                                                          | `src/lib/roll.ts`, `hero.ts`                 |
+| The coin                    | Rolls along the line to the side the phone is tilted to                                                          | `src/lib/roll.ts`, `sling.ts`                |
 | A tap in the hand           | One for yes, two for no, a short one for a key                                                                   | `src/scripts/buzz.ts`                        |
 | The bar of the browser      | Takes the colour of the page right under it                                                                      | `src/scripts/bar.ts`, `src/lib/tint.ts`      |
-| Short notes                 | Hang on one line; a finger moves the row (`.stops`)                                                              | `src/styles/global.css`                      |
+| Short notes                 | Cards in one row that a finger moves (`.notes`)                                                                  | `src/styles/global.css`                      |
+| The four languages          | The editor stands between the emblem and the words; a swipe sideways goes to the next one                        | `Shot.astro`, `src/scripts/langs.ts`         |
 | "Look. Smile. Paid."        | The words take turns over one line that bends as the page goes by                                                | `src/scripts/walk.ts`, `src/lib/wire.ts`     |
 | "Who I'd like to meet"      | The cards lie down one on another                                                                                | `src/scripts/stack.ts`                       |
 | The way of a payment        | The coin rolls down the line with the page                                                                       | `src/scripts/how.ts`                         |
 | "Try to fool it"            | One big gate at a time; the answer and the buttons stay on the same screen                                       | `src/scripts/security.ts`, `src/lib/tour.ts` |
-| "What happens to your face" | One picture: a snapshot breaks into numbers, the numbers fold into an ID                                         | `FaceMorph.astro`, `src/scripts/morph.ts`    |
+| "What happens to your face" | The picture stands over its three sentences; on a computer it stays beside them while they go by                 | `FaceMorph.astro`, `src/scripts/morph.ts`    |
 | The form                    | One question at a time, the optional fields behind a button, the smiley and the coin on the edge of the keyboard | `src/scripts/steps.ts`                       |
 
 ## Where to change things
 
-| What                            | File                                                     |
-| ------------------------------- | -------------------------------------------------------- |
-| Text                            | `src/i18n/dict/`                                         |
-| Figures, their source and date  | `src/data/facts.ts`                                      |
-| The privacy page                | `src/views/Privacy.astro`, `privacy` in the dictionaries |
-| Emails, links, topics           | `src/data/contact.ts`                                    |
-| Colours of both themes and Rust | `src/styles/global.css`                                  |
-| Sections of the home page       | `src/components/home/`                                   |
-| The other pages                 | `src/views/`                                             |
-| Gallery: shapes and captions    | `src/data/gallery.ts`, `gallery` in the dictionaries     |
-| The journal                     | `src/data/journal.ts`, `journal` in the dictionaries     |
-| The terminal                    | `src/components/terminal/`, `src/scripts/terminal.ts`    |
-| The page of the terminal        | `src/views/Pay.astro`                                    |
-| The form and its smiley         | `src/components/form/`, `src/scripts/form.ts`, `mate.ts` |
-| Motion                          | `src/scripts/`                                           |
-| Social images                   | `tools/og.mjs`, then `public/og/`                        |
-| The icon a phone cuts to shape  | `tools/icon.mjs`, then `public/brand/`                   |
+| What                            | File                                                       |
+| ------------------------------- | ---------------------------------------------------------- |
+| Text                            | `src/i18n/dict/`                                           |
+| Figures, their source and date  | `src/data/facts.ts`                                        |
+| The privacy page                | `src/views/Privacy.astro`, `privacy` in the dictionaries   |
+| Emails, links, topics           | `src/data/contact.ts`                                      |
+| Colours of both themes          | `src/styles/global.css`                                    |
+| The languages: samples, colours | `src/data/langs.ts`, `src/components/home/Languages.astro` |
+| Their characters                | `src/components/langs/`                                    |
+| Sections of the home page       | `src/components/home/`                                     |
+| The other pages                 | `src/views/`                                               |
+| Gallery: shapes and captions    | `src/data/gallery.ts`, `gallery` in the dictionaries       |
+| The journal                     | `src/data/journal.ts`, `journal` in the dictionaries       |
+| The terminal                    | `src/components/terminal/`, `src/scripts/terminal.ts`      |
+| The page of the terminal        | `src/views/Pay.astro`                                      |
+| The form and its smiley         | `src/components/form/`, `src/scripts/form.ts`, `mate.ts`   |
+| Motion                          | `src/scripts/`                                             |
+| Social images                   | `tools/og.mjs`, then `public/og/`                          |
+| The icon a phone cuts to shape  | `tools/icon.mjs`, then `public/brand/`                     |
 
 ## Credits
 
@@ -199,10 +219,22 @@ motion asked for, everything stands still and is seen at once.
   [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Anochecer_en_Colonia_del_Sacramento.jpg).
 - Fonts: Geologica and JetBrains Mono, SIL Open Font License 1.1 (`src/assets/fonts/*/OFL.txt`).
 - Icons: [Lucide](https://lucide.dev), ISC.
-- Rust logo: © Rust Foundation, CC BY 4.0, unchanged in shape. Celeste POS is not affiliated with the
-  Rust Foundation.
+- The emblems of the four languages in `src/assets/langs/`, taken from their own sites and not changed:
+
+  | File                            | What and whose                                                                                                  | Terms                                                      |
+  | ------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+  | `gopher.svg`, `gopher-head.svg` | The Go gopher by Renée French, from [golang/website](https://github.com/golang/website) and go.dev              | [CC BY 4.0](https://go.dev/blog/gopher)                    |
+  | `kodee.svg`                     | Kodee by JetBrains s.r.o., from the [Kotlin brand assets](https://kotlinlang.org/docs/kotlin-brand-assets.html) | [CC BY 4.0](https://kotlinfoundation.org/guidelines/)      |
+  | `kotlin.svg`                    | The icon of Kotlin®, a trademark of the Kotlin Foundation, from the same page                                   | [Guidelines](https://kotlinfoundation.org/guidelines/)     |
+  | `typescript.svg`                | The logo of TypeScript, a trademark of Microsoft                                                                | [Branding](https://www.typescriptlang.org/branding/)       |
+  | `python.svg`                    | The logo of Python, a trademark of the Python Software Foundation                                               | [Trademark policy](https://www.python.org/psf/trademarks/) |
+
+  The word mark of Go may not be used without permission, so the site writes the name as plain text.
+  Celeste POS is not affiliated with any of these projects and none of them endorses it.
+
+- The characters on the 404 page are our own drawings in neon (`src/components/lost/`): a gopher after Renée
+  French and a Kodee after JetBrains s.r.o. (both CC BY 4.0, redrawn), two snakes and a blue key with braces.
 - Face landmarker: MediaPipe by Google, Apache 2.0 (`src/assets/models/face_landmarker.task`).
-- Ferris the crab: Karen Rustad Tölva, [public domain](https://rustacean.net).
 - The clip on the way to Russian (`public/media/russian.*`) is not our own work; it stands here at the
   owner's word.
 - Gallery: the author's own photographs, see `src/assets/gallery/README.md`.

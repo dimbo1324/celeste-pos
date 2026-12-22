@@ -378,40 +378,82 @@ const dict = {
   },
   journal: {
     title: "Diário",
-    text: "O que foi feito e quando. Todas as datas vêm direto do histórico de commits.",
+    text: "A história toda em um só recibo: das primeiras conversas a um servidor em Go. De novembro em diante, cada data vem do histórico de commits.",
     link: "Diário do projeto",
+    start: "Início de outubro",
+    sum: "Total",
+    due: "A pagar",
+    smile: "um sorriso",
+    bars: "Uma barra, um dia de trabalho.",
+    more: "Continua",
     entries: [
       {
-        title: "Um nome só: Celeste POS",
-        text: "O projeto agora tem um nome só, e a parte pública dele está no GitHub: este site, os filmes e a marca. O código do produto continua fechado.",
+        title: "Primeiro, uma conversa",
+        text: "Conversamos sobre o projeto com alguns clientes e investidores da América do Sul. Ainda não havia código, só uma ideia: pagar com o rosto.",
       },
       {
-        title: "Este site",
-        text: "Feito pela mesma equipe, em torno de uma única linha que sabe sorrir.",
+        title: "O primeiro código",
+        text: "Um app para o terminal em Kotlin: encontrar o rosto, conferir se é uma pessoa de verdade e enviar o pagamento.",
       },
       {
-        title: "Fase de testes",
-        text: "O Celeste POS roda em terminais reais, com o servidor de testes e um simulador de banco.",
+        title: "Um servidor em Rust",
+        text: "Começou a pesquisa e, com ela, a lógica principal: reconhecer o rosto, pedir o consentimento e fazer o pagamento.",
       },
       {
-        title: "O servidor avalia o sorriso",
-        text: "Ele lê uma curta sequência de quadros e compara com o rosto neutro. Sem sorriso, nada é cobrado.",
+        title: "A primeira cobrança",
+        text: "O terminal reconheceu um cliente e mostrou o resultado do pagamento. O dinheiro era de teste, e continua sendo.",
       },
       {
-        title: "O nome Celeste",
-        text: "O projeto ganhou nome e emblema: uma capivara dentro de uma moldura de detecção facial.",
-      },
-      {
-        title: "Um servidor pequeno basta",
-        text: "Tudo roda em {cores} núcleos e {memory} GB, sem placa de vídeo.",
+        title: "Consentimento no terminal",
+        text: "O cliente ativa o pagamento com o rosto no próprio caixa, e antes dá o seu consentimento.",
       },
       {
         title: "Simulador de banco com contas",
         text: "Os clientes de teste ganharam saldo, então agora um pagamento também pode ser recusado por saldo insuficiente.",
       },
       {
-        title: "Consentimento no terminal",
-        text: "O cliente ativa o Celeste POS no próprio caixa, e antes dá o seu consentimento.",
+        title: "Um sorriso no lugar do botão",
+        text: "Desde então, é o sorriso que confirma o pagamento. No mesmo dia surgiu o ambiente de testes: um só comando sobe o servidor inteiro.",
+      },
+      {
+        title: "Um console web",
+        text: "O estado dos serviços, os logs, os terminais e o caminho de cada pagamento, tudo no navegador. Escrito em TypeScript.",
+      },
+      {
+        title: "Um pente-fino",
+        text: "Relemos todo o código em busca de erros e de pontos fracos na segurança.",
+      },
+      {
+        title: "Um servidor pequeno basta",
+        text: "Tudo roda em {cores} núcleos e {memory} GB, sem placa de vídeo.",
+      },
+      {
+        title: "O nome Celeste",
+        text: "O projeto ganhou nome e emblema: uma capivara dentro de uma moldura de detecção facial.",
+      },
+      {
+        title: "O servidor avalia o sorriso",
+        text: "Ele lê uma curta sequência de quadros e compara com o rosto neutro. Sem sorriso, nada é cobrado.",
+      },
+      {
+        title: "Fase de testes",
+        text: "O Celeste POS começou a rodar em terminais reais, com o servidor de testes e um simulador de banco.",
+      },
+      {
+        title: "Mais leve no terminal",
+        text: "Os testes em um terminal modesto mostraram onde o app ficava lento. Agora ele deixa mais fôlego para a tela.",
+      },
+      {
+        title: "À vista de todos",
+        text: "A parte pública foi para o GitHub: este site, os filmes com o código que os gera e a marca. O código do produto continua fechado.",
+      },
+      {
+        title: "Um servidor em Go",
+        text: "O servidor inteiro passou de Rust para Go: assim fica mais fácil escalar, integrar com outros sistemas e desenvolver.",
+      },
+      {
+        title: "Tudo continua funcionando",
+        text: "Refizemos o caminho completo no servidor novo: cadastramos um rosto, pagamos com um sorriso, cancelamos o pagamento e apagamos o rosto. Uma foto na tela de um celular foi recusada.",
       },
     ],
   },

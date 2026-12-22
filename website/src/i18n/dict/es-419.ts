@@ -378,40 +378,82 @@ const dict = {
   },
   journal: {
     title: "Bitácora",
-    text: "Qué se hizo y cuándo. Cada fecha sale directamente del historial de commits.",
+    text: "Toda la historia en un solo recibo: de las primeras conversaciones a un servidor en Go. Desde noviembre, cada fecha sale del historial de commits.",
     link: "Bitácora del proyecto",
+    start: "Principios de octubre",
+    sum: "Total",
+    due: "A pagar",
+    smile: "una sonrisa",
+    bars: "Una barra, un día de trabajo.",
+    more: "Continuará",
     entries: [
       {
-        title: "Un solo nombre: Celeste POS",
-        text: "El proyecto ahora tiene un solo nombre, y su parte pública está en GitHub: este sitio, los videos y la marca. El código del producto sigue siendo privado.",
+        title: "Primero, una conversación",
+        text: "Hablamos del proyecto con varios clientes e inversionistas de Sudamérica. Todavía no había código, solo una idea: pagar con la cara.",
       },
       {
-        title: "Este sitio",
-        text: "Lo hizo el mismo equipo, en torno a una sola línea que sabe sonreír.",
+        title: "El primer código",
+        text: "Una app para la terminal en Kotlin: encontrar la cara, comprobar que hay una persona real y enviar el pago.",
       },
       {
-        title: "Fase de prueba",
-        text: "Celeste POS funciona en terminales reales, con el servidor de prueba y un simulador bancario.",
+        title: "Un servidor en Rust",
+        text: "Empezó la investigación y, con ella, la lógica principal: reconocer la cara, pedir el consentimiento y hacer el pago.",
       },
       {
-        title: "El servidor evalúa la sonrisa",
-        text: "Lee una serie corta de fotogramas y los compara con la cara neutra. Sin sonrisa, no se cobra nada.",
+        title: "El primer cobro",
+        text: "La terminal reconoció a un cliente y mostró el resultado del pago. El dinero era de prueba, y lo sigue siendo.",
       },
       {
-        title: "El nombre Celeste",
-        text: "El proyecto recibió su nombre y su emblema: una capibara dentro de un marco de detección facial.",
-      },
-      {
-        title: "Basta un servidor pequeño",
-        text: "Todo corre en {cores} núcleos y {memory} GB, sin tarjeta gráfica.",
+        title: "Consentimiento en la terminal",
+        text: "El cliente activa el pago con la cara ahí mismo en la caja, y antes da su consentimiento.",
       },
       {
         title: "Un simulador bancario con cuentas",
         text: "Los clientes de prueba recibieron saldo, así que ahora un pago también puede rechazarse por falta de fondos.",
       },
       {
-        title: "Consentimiento en la terminal",
-        text: "El cliente activa Celeste POS ahí mismo en la caja, y antes da su consentimiento.",
+        title: "Una sonrisa en lugar de un botón",
+        text: "Desde entonces, el pago se confirma sonriendo. Ese mismo día llegó el entorno de pruebas: un solo comando levanta todo el servidor.",
+      },
+      {
+        title: "Una consola web",
+        text: "El estado de los servicios, los registros, las terminales y el recorrido de cada pago, todo en el navegador. Está escrita en TypeScript.",
+      },
+      {
+        title: "Una revisión a fondo",
+        text: "Volvimos a leer todo el código en busca de errores y de puntos débiles en la seguridad.",
+      },
+      {
+        title: "Basta un servidor pequeño",
+        text: "Todo corre en {cores} núcleos y {memory} GB, sin tarjeta gráfica.",
+      },
+      {
+        title: "El nombre Celeste",
+        text: "El proyecto recibió su nombre y su emblema: una capibara dentro de un marco de detección facial.",
+      },
+      {
+        title: "El servidor evalúa la sonrisa",
+        text: "Lee una serie corta de fotogramas y los compara con la cara neutra. Sin sonrisa, no se cobra nada.",
+      },
+      {
+        title: "Fase de prueba",
+        text: "Celeste POS empezó a funcionar en terminales reales, con el servidor de prueba y un simulador bancario.",
+      },
+      {
+        title: "Más liviana para la terminal",
+        text: "Las pruebas en una terminal modesta mostraron dónde la app iba lenta. Ahora le deja más potencia a la pantalla.",
+      },
+      {
+        title: "A la vista de todos",
+        text: "La parte pública se mudó a GitHub: este sitio, los videos con el código que los genera y la marca. El código del producto sigue siendo privado.",
+      },
+      {
+        title: "Un servidor en Go",
+        text: "Todo el servidor pasó de Rust a Go: así es más fácil escalarlo, integrarlo con otros sistemas y seguir desarrollándolo.",
+      },
+      {
+        title: "Todo sigue funcionando",
+        text: "Repetimos el recorrido completo en el servidor nuevo: agregamos una cara, pagamos con una sonrisa, anulamos el pago y borramos la cara. Una foto en la pantalla de un teléfono fue rechazada.",
       },
     ],
   },

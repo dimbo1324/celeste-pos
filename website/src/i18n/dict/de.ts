@@ -378,40 +378,82 @@ const dict = {
   },
   journal: {
     title: "Logbuch",
-    text: "Was wann passiert ist. Jedes Datum stammt direkt aus der Commit-Historie.",
+    text: "Die ganze Geschichte auf einem Kassenbon: von den ersten Gesprächen bis zum Server in Go. Ab November stammt jedes Datum aus der Commit-Historie.",
     link: "Das Projekt-Logbuch",
+    start: "Anfang Oktober",
+    sum: "Summe",
+    due: "Zu zahlen",
+    smile: "ein Lächeln",
+    bars: "Ein Strich, ein Arbeitstag.",
+    more: "Fortsetzung folgt",
     entries: [
       {
-        title: "Ein Name: Celeste POS",
-        text: "Das Projekt hat jetzt nur noch einen Namen, und sein öffentlicher Teil liegt auf GitHub: diese Website, die Filme und das Branding. Der Code des Produkts bleibt privat.",
+        title: "Am Anfang stand ein Gespräch",
+        text: "Wir haben das Projekt mit mehreren Kunden und Investoren in Südamerika besprochen. Code gab es noch keinen, nur eine Idee: mit dem Gesicht bezahlen.",
       },
       {
-        title: "Diese Website",
-        text: "Gebaut vom selben Team, rund um eine einzige Linie, die lächeln kann.",
+        title: "Der erste Code",
+        text: "Eine App für das Terminal in Kotlin: das Gesicht finden, sichergehen, dass ein echter Mensch davorsteht, und die Zahlung abschicken.",
       },
       {
-        title: "Testbetrieb",
-        text: "Celeste POS läuft auf echten Terminals, mit dem Testserver und einem Banksimulator.",
+        title: "Ein Server in Rust",
+        text: "Die Forschung begann und mit ihr die Kernlogik: das Gesicht erkennen, um Zustimmung bitten, die Zahlung ausführen.",
       },
       {
-        title: "Der Server bewertet das Lächeln",
-        text: "Er liest eine kurze Bildfolge und vergleicht sie mit dem neutralen Gesicht. Ohne Lächeln wird nichts abgebucht.",
+        title: "Die erste Abbuchung",
+        text: "Das Terminal erkannte einen Kunden und zeigte das Ergebnis der Zahlung. Es war Testgeld, und das ist es bis heute.",
       },
       {
-        title: "Der Name Celeste",
-        text: "Das Projekt bekam seinen Namen und sein Emblem, ein Capybara im Suchrahmen der Gesichtserkennung.",
-      },
-      {
-        title: "Ein kleiner Server reicht",
-        text: "Alles läuft auf {cores} Kernen und {memory} GB, ohne Grafikkarte.",
+        title: "Einwilligung am Terminal",
+        text: "Kunden schalten das Bezahlen mit dem Gesicht direkt an der Kasse ein und stimmen vorher zu.",
       },
       {
         title: "Ein Banksimulator mit Konten",
         text: "Testkunden haben Guthaben bekommen, also kann eine Zahlung jetzt auch mangels Deckung abgelehnt werden.",
       },
       {
-        title: "Einwilligung am Terminal",
-        text: "Kunden schalten Celeste POS direkt an der Kasse ein und stimmen vorher zu.",
+        title: "Ein Lächeln statt einer Taste",
+        text: "Seitdem bestätigt ein Lächeln die Zahlung. Am selben Tag kam der Teststand dazu: Ein Befehl startet den ganzen Server.",
+      },
+      {
+        title: "Eine Webkonsole",
+        text: "Der Zustand der Dienste, die Logs, die Terminals und der Weg jeder Zahlung, alles im Browser. Geschrieben in TypeScript.",
+      },
+      {
+        title: "Auf Herz und Nieren",
+        text: "Wir haben den gesamten Code noch einmal gelesen und nach Fehlern und Sicherheitslücken gesucht.",
+      },
+      {
+        title: "Ein kleiner Server reicht",
+        text: "Alles läuft auf {cores} Kernen und {memory} GB, ohne Grafikkarte.",
+      },
+      {
+        title: "Der Name Celeste",
+        text: "Das Projekt bekam seinen Namen und sein Emblem, ein Capybara im Suchrahmen der Gesichtserkennung.",
+      },
+      {
+        title: "Der Server bewertet das Lächeln",
+        text: "Er liest eine kurze Bildfolge und vergleicht sie mit dem neutralen Gesicht. Ohne Lächeln wird nichts abgebucht.",
+      },
+      {
+        title: "Testbetrieb",
+        text: "Celeste POS ging auf echten Terminals in Betrieb, mit dem Testserver und einem Banksimulator.",
+      },
+      {
+        title: "Leichter für das Terminal",
+        text: "Tests auf einem schwächeren Terminal zeigten, wo die App ins Stocken kam. Jetzt lässt sie dem Bildschirm mehr Leistung.",
+      },
+      {
+        title: "Für alle sichtbar",
+        text: "Der öffentliche Teil ist auf GitHub umgezogen: diese Website, die Filme samt ihrem Code und das Branding. Der Code des Produkts bleibt privat.",
+      },
+      {
+        title: "Ein Server in Go",
+        text: "Der ganze Server ist von Rust auf Go umgestiegen: So lässt er sich leichter skalieren, leichter anbinden und leichter weiterentwickeln.",
+      },
+      {
+        title: "Alles läuft wie vorher",
+        text: "Auf dem neuen Server sind wir den ganzen Weg noch einmal gegangen: ein Gesicht angelegt, mit einem Lächeln bezahlt, die Zahlung storniert und das Gesicht gelöscht. Ein Foto auf einem Handybildschirm wurde abgelehnt.",
       },
     ],
   },

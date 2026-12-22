@@ -378,40 +378,82 @@ const dict = {
   },
   journal: {
     title: "Journal",
-    text: "Ce qui a été fait, et quand. Chaque date vient directement de l’historique des commits.",
+    text: "Toute l’histoire sur un seul ticket\u00a0: des premières discussions à un serveur en Go. À partir de novembre, chaque date vient de l’historique des commits.",
     link: "Le journal du projet",
+    start: "Début octobre",
+    sum: "Total",
+    due: "À payer",
+    smile: "un sourire",
+    bars: "Une barre, un jour de travail.",
+    more: "À suivre",
     entries: [
       {
-        title: "Un seul nom\u00a0: Celeste POS",
-        text: "Le projet n’a plus qu’un nom, et sa partie publique est sur GitHub\u00a0: ce site, les films et l’identité visuelle. Le code du produit reste privé.",
+        title: "D’abord, une discussion",
+        text: "Nous avons parlé du projet avec plusieurs clients et investisseurs en Amérique du Sud. Il n’y avait pas encore de code, seulement une idée\u00a0: payer avec son visage.",
       },
       {
-        title: "Ce site",
-        text: "Réalisé par la même équipe, autour d’une seule ligne qui sait sourire.",
+        title: "Le premier code",
+        text: "Une application pour le terminal, en Kotlin\u00a0: trouver le visage, vérifier qu’il y a bien une vraie personne et envoyer le paiement.",
       },
       {
-        title: "Phase d’essai",
-        text: "Celeste POS tourne sur de vrais terminaux, avec le serveur de test et un simulateur bancaire.",
+        title: "Un serveur en Rust",
+        text: "Les recherches ont commencé et, avec elles, la logique principale\u00a0: reconnaître le visage, demander l’accord, effectuer le paiement.",
       },
       {
-        title: "Le serveur juge le sourire",
-        text: "Il lit une courte série d’images et les compare au visage neutre. Sans sourire, rien n’est débité.",
+        title: "Le premier débit",
+        text: "Le terminal a reconnu un client et affiché le résultat du paiement. L’argent était fictif, et il l’est toujours.",
       },
       {
-        title: "Le nom Celeste",
-        text: "Le projet a reçu son nom et son emblème, un capybara dans un cadre de détection de visage.",
-      },
-      {
-        title: "Un petit serveur suffit",
-        text: "Tout tient sur {cores}\u00a0cœurs et {memory}\u00a0Go, sans carte graphique.",
+        title: "Le consentement sur le terminal",
+        text: "Le client active le paiement par le visage directement en caisse, après avoir donné son accord.",
       },
       {
         title: "Un simulateur bancaire avec des comptes",
         text: "Les clients de test ont reçu un solde, si bien qu’un paiement peut désormais être refusé faute de provision.",
       },
       {
-        title: "Le consentement sur le terminal",
-        text: "Le client active Celeste POS directement en caisse, après avoir donné son accord.",
+        title: "Un sourire à la place du bouton",
+        text: "Depuis, c’est le sourire qui confirme le paiement. Le même jour est arrivé le banc d’essai\u00a0: une seule commande lance tout le serveur.",
+      },
+      {
+        title: "Une console web",
+        text: "L’état des services, les journaux, les terminaux et le trajet de chaque paiement, le tout dans un navigateur. Elle est écrite en TypeScript.",
+      },
+      {
+        title: "Un examen sévère",
+        text: "Nous avons relu tout le code, à la recherche d’erreurs et de points faibles dans la sécurité.",
+      },
+      {
+        title: "Un petit serveur suffit",
+        text: "Tout tient sur {cores}\u00a0cœurs et {memory}\u00a0Go, sans carte graphique.",
+      },
+      {
+        title: "Le nom Celeste",
+        text: "Le projet a reçu son nom et son emblème, un capybara dans un cadre de détection de visage.",
+      },
+      {
+        title: "Le serveur juge le sourire",
+        text: "Il lit une courte série d’images et les compare au visage neutre. Sans sourire, rien n’est débité.",
+      },
+      {
+        title: "Phase d’essai",
+        text: "Celeste POS s’est mis au travail sur de vrais terminaux, avec le serveur de test et un simulateur bancaire.",
+      },
+      {
+        title: "Plus légère pour le terminal",
+        text: "Les essais sur un terminal modeste ont montré où l’application ralentissait. Elle laisse maintenant plus de puissance à l’écran.",
+      },
+      {
+        title: "Au grand jour",
+        text: "La partie publique a rejoint GitHub\u00a0: ce site, les films avec le code qui les fabrique et l’identité visuelle. Le code du produit reste privé.",
+      },
+      {
+        title: "Un serveur en Go",
+        text: "Tout le serveur est passé de Rust à Go\u00a0: il est ainsi plus facile à étendre, à relier à d’autres systèmes et à développer.",
+      },
+      {
+        title: "Tout marche comme avant",
+        text: "Nous avons refait tout le parcours sur le nouveau serveur\u00a0: ajouter un visage, payer d’un sourire, annuler le paiement et effacer le visage. Une photo sur l’écran d’un téléphone a été refusée.",
       },
     ],
   },

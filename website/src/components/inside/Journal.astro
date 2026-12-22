@@ -1,11 +1,15 @@
 ---
 /**
- * The journal: short notes on one line, the newest on top. The line draws itself with the scroll
- * and every day hangs on it like a dot; the last one, today, smiles.
+ * The journal: the story of the project on one long receipt, the oldest line first. The terminal
+ * stays at the foot of the screen and the page feeds the paper out of it: that is plain CSS and needs
+ * no script. Beside every day stands how much code there was; the screen of the terminal counts
+ * along (src/scripts/journal.ts), and the bill at the end is one smile.
  */
+import markBlack from "../../assets/brand/celeste-mark-black.svg";
 import { SERVER } from "../../data/facts";
-import { JOURNAL } from "../../data/journal";
+import { JOURNAL, WORK } from "../../data/journal";
 import { longest, type I18n } from "../../i18n";
+import { barcode } from "../../lib/barcode";
 import Edge from "../ui/Edge.astro";
 
 interface Props {
@@ -13,19 +17,31 @@ interface Props {
 }
 
 const { i18n } = Astro.props;
-const { t } = i18n;
-const values = {
-  cores: SERVER.value.cores,
-  memory: SERVER.value.memoryGb,
-};
+const { t, num } = i18n;
+const values = { cores: SERVER.value.cores, memory: SERVER.value.memoryGb };
 const days = JOURNAL.map((day, i) => ({
   ...day,
+  when: day.date.length > 7 ? i18n.day(day.date) : t.journal.start,
   title: i18n.fill(t.journal.entries[i]?.title ?? "", values),
   text: i18n.fill(t.journal.entries[i]?.text ?? "", values),
 }));
+const months = [...new Set(days.map((day) => day.date.slice(0, 7)))].map((month) => ({
+  name: i18n.month(month),
+  days: days.filter((day) => day.date.startsWith(month)),
+}));
+const last = days.at(-1);
+const total = num(last?.lines ?? 0);
+const code = barcode(WORK);
 ---
 
-<section class="journal" id="journal" data-anchor aria-labelledby="journal-title">
+<section
+  class="journal"
+  id="journal"
+  data-anchor
+  data-journal
+  data-intl={i18n.intl}
+  aria-labelledby="journal-title"
+>
   <Edge color="var(--soft)" />
   <div class="wrap journal-grid">
     <div class="journal-head">
@@ -40,29 +56,98 @@ const days = JOURNAL.map((day, i) => ({
       </h2>
       <p data-lang-fade>{t.journal.text}</p>
     </div>
-    <div class="days">
-      <span class="thread" aria-hidden="true"></span>
-      <span class="thread ink" data-thread aria-hidden="true"></span>
-      <ol>
-        {days.map((day, i) => (
-          <li>
-            <span class="mark" aria-hidden="true">
-              {i === 0 ? (
-                <svg viewBox="-30 -24 60 42">
-                  <circle cx="-9" cy="-13" r="3.4" />
-                  <circle cx="9" cy="-13" r="3.4" />
-                  <path d="M-22 0 Q0 24 22 0" />
-                </svg>
-              ) : (
-                <i />
-              )}
-            </span>
-            <time datetime={day.date}>{i18n.date(day.date)}</time>
-            <h3>{day.title}</h3>
-            <p>{day.text}</p>
-          </li>
+
+    <div class="roll" data-roll>
+      <div class="paper" data-paper>
+        <div class="shop" aria-hidden="true">
+          <img src={markBlack.src} width="88" height="88" alt="" loading="lazy" />
+          <b translate="no">Celeste POS</b>
+          <p class="cols">
+            <span>{t.journal.link}</span>
+            <span>{t.inside.total}</span>
+          </p>
+        </div>
+        {months.map((month) => (
+          <div class="month">
+            <h3>{month.name}</h3>
+            <ol>
+              {month.days.map((day) => (
+                <li data-day data-lines={day.lines} data-when={day.when}>
+                  <p class="row">
+                    <time datetime={day.date}>{day.when}</time>
+                    <i aria-hidden="true" />
+                    <b>
+                      <span translate="no">{num(day.lines)}</span>
+                      <span class="sr-only">{t.inside.total}</span>
+                    </b>
+                  </p>
+                  <h4>{day.title}</h4>
+                  <p>{day.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         ))}
-      </ol>
+        <div class="bill">
+          <p class="row">
+            <span>{t.journal.sum}</span>
+            <i aria-hidden="true"></i>
+            <b>
+              <span translate="no">{total}</span>
+              <span class="sr-only">{t.inside.total}</span>
+            </b>
+          </p>
+          <p class="row due">
+            <span>{t.journal.due}</span>
+            <i aria-hidden="true"></i>
+            <b>{t.journal.smile}</b>
+          </p>
+        </div>
+        <div class="tail">
+          <svg viewBox={`0 0 ${code.width} 46`} aria-hidden="true">
+            {code.bars.map((bar) => (
+              <rect x={bar.x} width={bar.width} height="46" />
+            ))}
+          </svg>
+          <p>{t.journal.bars}</p>
+          <p class="more">{t.journal.more}</p>
+        </div>
+      </div>
+
+      <div class="printer" data-printer aria-hidden="true">
+        <span class="shade"></span>
+        <div class="hump">
+          <span class="slot"></span>
+        </div>
+        <div class="body">
+          <div class="plate">
+            <div class="brow">
+              <span class="led"></span>
+              <span class="ear"></span>
+              <span class="lens"></span>
+            </div>
+            <div class="display">
+              <p class="g-top">
+                <b translate="no">Celeste POS</b>
+                <span class="g-when">
+                  <span data-now>{last?.when}</span>
+                </span>
+              </p>
+              <p class="g-sum">
+                <b data-count translate="no">
+                  {total}
+                </b>
+                <span>{t.inside.total}</span>
+              </p>
+              <p class="g-due">
+                <span>{t.journal.due}</span>
+                <b>{t.journal.smile}</b>
+              </p>
+            </div>
+          </div>
+        </div>
+        <span class="fade"></span>
+      </div>
     </div>
   </div>
 </section>
@@ -70,13 +155,18 @@ const days = JOURNAL.map((day, i) => ({
 <style>
   .journal {
     position: relative;
-    padding: clamp(6.5rem, 11vw, 10rem) 0 clamp(5rem, 9vw, 8rem);
-    background: var(--bg);
+    padding: clamp(6.5rem, 11vw, 10rem) 0 0;
+    background: linear-gradient(
+      180deg,
+      var(--sky1),
+      var(--sky2) 60%,
+      var(--sky3) calc(100% - 9rem)
+    );
   }
 
   .journal-grid {
     display: grid;
-    gap: 3rem;
+    gap: clamp(2.5rem, 7vw, 4rem);
   }
 
   .journal-title {
@@ -88,87 +178,462 @@ const days = JOURNAL.map((day, i) => ({
     margin-top: 1.25rem;
   }
 
-  .days {
+  /* ---------- the paper ---------- */
+
+  /* --d is the width of the terminal, --p of the paper, --show how much of the terminal stands above
+     the foot of the screen, --tall all of it. */
+  .roll {
+    --d: min(100%, 42rem);
+    --p: min(76%, 32rem);
+    --show: 13.5rem;
+    --tall: 23rem;
+    /* The space between the edge of the terminal and the edge of the paper. */
+    --edge: 11.95%;
+    --paper: #ffffff;
+    --shade: #eef1f9;
     position: relative;
   }
 
-  .thread {
-    position: absolute;
-    left: 1.5rem;
-    top: 1rem;
-    bottom: 2.5rem;
-    width: clamp(5px, 0.45vw, 7px);
-    border-radius: 99px;
-    background: var(--hair);
-    transform: translateX(-50%);
+  .paper {
+    --side: clamp(1.125rem, 7%, 2.25rem);
+    position: relative;
+    z-index: 1;
+    width: var(--p);
+    margin: 0.75rem auto 2.25rem;
+    padding: 1.75rem var(--side) 2rem;
+    /* Paper from a roll never lies quite flat. */
+    background: linear-gradient(
+        180deg,
+        var(--shade),
+        var(--paper) 22%,
+        var(--paper) 64%,
+        var(--shade)
+      )
+      0 0 / 100% 27rem;
+    color: #1c2133;
+    box-shadow: 0 1.75rem 3.5rem -1.5rem #0b103873;
   }
 
-  .thread.ink {
-    background: var(--line);
+  /* Its torn edges. */
+  .paper::before,
+  .paper::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background: var(--shade);
+  }
+
+  .paper::before {
+    bottom: 100%;
+    margin-bottom: -0.5px;
+    mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+  }
+
+  .paper::after {
+    top: 100%;
+    margin-top: -0.5px;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+  }
+
+  .shop {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .shop img {
+    width: 5.5rem;
+    height: auto;
+  }
+
+  .shop > b {
+    margin-top: 0.5rem;
+    font-size: 1.75rem;
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+  }
+
+  .cols {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    margin-top: 1.25rem;
+    color: #59617f;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .month h3 {
+    margin: 0.875rem 0 1.5rem;
+    padding: 0.5rem 0;
+    border: 1px dashed #8a93ad;
+    border-width: 1px 0;
+    font-size: 1.125rem;
+    font-weight: 560;
+    letter-spacing: 0;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .month h3::first-letter {
+    text-transform: uppercase;
+  }
+
+  .month + .month h3 {
+    margin-top: 2rem;
   }
 
   ol {
     display: grid;
-    gap: 2.25rem;
+    gap: clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  li {
-    position: relative;
-    padding-left: 4.25rem;
+  .row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.4;
   }
 
-  .mark {
-    position: absolute;
-    left: 0;
-    top: -0.125rem;
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
+  /* The dots that lead from the day to its figure. */
+  .row i {
+    flex: 1;
+    min-width: 1rem;
+    height: 0.2em;
+    background: radial-gradient(circle, #a3abc4 0.0625rem, transparent 0.075rem) 0 50% / 0.4375rem
+      100% repeat-x;
   }
 
-  .mark i {
-    width: 1.375rem;
-    height: 1.375rem;
-    border: 5px solid var(--line);
-    border-radius: 50%;
-    background: var(--bg);
-  }
-
-  .mark svg {
-    width: 3rem;
-    padding: 0.375rem 0;
-    background: var(--bg);
-    fill: var(--line);
-  }
-
-  .mark path {
-    fill: none;
-    stroke: var(--line);
-    stroke-width: 5.5;
-    stroke-linecap: round;
+  .row b {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   time {
-    color: var(--tx2);
+    color: #4b5270;
+  }
+
+  h4 {
+    margin: 0.125rem 0 0;
+    font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.5rem);
+    font-weight: 620;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  li > p:last-child {
+    margin-top: 0.375rem;
+    color: #3a415e;
+    font-size: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
+    line-height: 1.45;
+  }
+
+  .bill {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 2.25rem;
+    padding: 1.125rem 0;
+    border: 1px dashed #8a93ad;
+    border-width: 1px 0;
+  }
+
+  .bill .row {
+    font-size: 1.125rem;
+  }
+
+  .bill .due {
+    flex-wrap: wrap;
+    font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+    font-weight: 620;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+
+  .tail {
+    display: grid;
+    justify-items: center;
+    margin-top: 1.75rem;
+    color: #59617f;
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  .tail svg {
+    width: min(100%, 23rem);
+    height: 3.75rem;
+    margin-bottom: 0.5rem;
+    fill: #1c2133;
+    /* A picture, not a sentence: it is never mirrored. */
+    direction: ltr;
+  }
+
+  .tail .more {
+    margin-top: 1.5rem;
+    color: #1c2133;
+    font-size: 1.125rem;
+    font-weight: 560;
+  }
+
+  /* ---------- the terminal ---------- */
+
+  .printer {
+    position: sticky;
+    bottom: calc(var(--show) - var(--tall));
+    z-index: 2;
+    width: var(--d);
+    height: var(--tall);
+    margin: 0 auto;
+    pointer-events: none;
+  }
+
+  /* The printer: a shoulder behind the top of the terminal, with its slot. */
+  .hump {
+    position: absolute;
+    inset: 0 5% auto;
+    height: 6rem;
+    border-radius: 1.75rem 1.75rem 0 0;
+    background: linear-gradient(
+      90deg,
+      #5d6680 0,
+      #2a3045 3%,
+      #1e2336 12%,
+      #1e2336 88%,
+      #2a3045 97%,
+      #6d7690 100%
+    );
+    box-shadow: inset 0 2px 2px #ffffff4d;
+  }
+
+  .slot {
+    position: absolute;
+    inset: 0 5% auto;
+    height: 0.75rem;
+    border-radius: 0 0 0.5rem 0.5rem;
+    background:
+      linear-gradient(#000000b3, transparent 70%),
+      repeating-linear-gradient(#4a5371 0 2px, #0a0c15 2px 5px) 0 var(--feed, 0) / 100% 5px;
+    box-shadow: 0 1px 0 #ffffff26;
+  }
+
+  .shade {
+    position: absolute;
+    inset: auto var(--edge) 100%;
+    height: 3rem;
+    background: linear-gradient(transparent, #0b103829);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .body {
+    position: absolute;
+    inset: 2.25rem 0 0;
+    padding: 0.625rem 0.625rem 0;
+    border-radius: 3.25rem 3.25rem 0 0;
+    background: linear-gradient(
+      90deg,
+      #6d7690 0,
+      #2b3146 1.6%,
+      #1c2133 6%,
+      #1c2133 94%,
+      #2b3146 98.4%,
+      #7d87a3 100%
+    );
+    box-shadow: inset 0 2px 2px #ffffff59;
+  }
+
+  .plate {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0 0.875rem;
+    border-radius: 2.75rem 2.75rem 0 0;
+    background: linear-gradient(160deg, #11141f, #05060b 60%, #0c0f19);
+    box-shadow: inset 0 0 0 1px #ffffff1c;
+  }
+
+  .brow {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    height: 2.125rem;
+  }
+
+  .ear {
+    width: 6rem;
+    height: 0.3125rem;
+    border-radius: 99px;
+    background: #2a3044;
+    box-shadow: inset 0 1px 1px #000000;
+  }
+
+  .lens {
+    width: 1.0625rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 36% 32%,
+      #8fb6ff 0 10%,
+      #27407f 26%,
+      #0a1024 58%,
+      #1d2438 70%
+    );
+    box-shadow: 0 0 0 0.1875rem #1d2336;
+  }
+
+  .led {
+    width: 0.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #3ddc84;
+    box-shadow: 0 0 0.625rem #3ddc84;
+  }
+
+  .display {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    padding: 0.875rem 1.5rem;
+    border-radius: 1.25rem 1.25rem 0 0;
+    background:
+      radial-gradient(120% 120% at 20% 0%, #1c3a78 0%, #0c1538 56%, transparent 80%),
+      linear-gradient(180deg, #0c1538, #1a1350);
+    color: #ffffff;
+    line-height: 1.25;
+  }
+
+  /* A reflection of the window across the glass. */
+  .display::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(112deg, #ffffff1c 0, #ffffff08 26%, transparent 26.3%);
+  }
+
+  .g-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
     font-size: 1rem;
   }
 
-  h3 {
-    margin-top: 0.125rem;
-    font-size: var(--fs-h3);
-    letter-spacing: -0.025em;
+  .g-top b {
+    letter-spacing: -0.03em;
+  }
+
+  .g-when {
+    overflow: hidden;
+    color: #b9c6f2;
+    white-space: nowrap;
+  }
+
+  .g-when span {
+    display: block;
+  }
+
+  .g-sum {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+    color: #b9c6f2;
+    font-size: 1.125rem;
+    white-space: nowrap;
+  }
+
+  .g-sum b {
+    color: #ffffff;
+    font-size: 3.25rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.045em;
     line-height: 1.15;
   }
 
-  li p {
-    max-width: 38rem;
-    margin-top: 0.375rem;
-    color: var(--tx2);
-    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  .g-due {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    margin-top: 0.75rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid #ffffff2e;
+    font-size: 1.375rem;
+  }
+
+  .g-due b {
+    color: var(--sun);
+  }
+
+  /* The rest of the terminal is lost in the haze above the next part of the page. */
+  .fade {
+    position: absolute;
+    inset: auto -1rem -1px;
+    height: 7rem;
+    background: linear-gradient(transparent, var(--sky3) 92%);
+  }
+
+  /* ---------- motion ---------- */
+
+  :global(html.js.motion) .roll.fed:not(.done) .shade {
+    opacity: 1;
+  }
+
+  /* The bill comes last. */
+  :global(html.js.motion) .g-due {
+    opacity: 0;
+    transform: translateY(0.75rem);
+    transition:
+      opacity 0.4s,
+      transform 0.6s var(--ease-out);
+  }
+
+  :global(html.js.motion) .roll.done .g-due {
+    opacity: 1;
+    transform: none;
+  }
+
+  :global(html.js.motion) .roll.feeding .led {
+    animation: led 0.16s steps(2) infinite;
+  }
+
+  @keyframes led {
+    50% {
+      background: #17512f;
+      box-shadow: none;
+    }
+  }
+
+  @media (hover: hover) {
+    :global(html.js.motion) .paper {
+      transition: transform 0.5s var(--ease-out);
+    }
+
+    /* The knife has cut it. */
+    :global(html.js.motion) .roll.done .paper {
+      transform: translateY(-0.625rem) rotate(-0.4deg);
+    }
+  }
+
+  /* ---------- sizes ---------- */
+
+  :global(html[data-theme="dark"]) .roll {
+    --paper: #f1f4fd;
+    --shade: #dde2f2;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme])) .roll {
+      --paper: #f1f4fd;
+      --shade: #dde2f2;
+    }
   }
 
   @media (min-width: 64rem) {
@@ -185,6 +650,117 @@ const days = JOURNAL.map((day, i) => ({
 
     .journal-title {
       --fit-width: calc((var(--inner) - clamp(3rem, 7vw, 8rem)) * 0.8 / 1.8);
+    }
+  }
+
+  /* A phone: the terminal is as wide as the screen, the paper almost. */
+  @media (max-width: 47.99rem) {
+    .roll {
+      --d: calc(100% + 1rem);
+      --p: calc(100% - 2.25rem);
+      --show: 9.25rem;
+      --tall: 16.5rem;
+      --edge: 1.625rem;
+      margin-inline: calc(-1 * var(--gutter));
+    }
+
+    .printer {
+      margin-inline: -0.5rem;
+    }
+
+    .hump {
+      inset-inline: 1rem;
+      height: 4rem;
+      border-radius: 1.25rem 1.25rem 0 0;
+    }
+
+    .slot {
+      inset-inline: 0.625rem;
+      height: 0.625rem;
+    }
+
+    .body {
+      inset-block-start: 1.375rem;
+      padding: 0.4375rem 0.4375rem 0;
+      border-radius: 2.25rem 2.25rem 0 0;
+    }
+
+    .plate {
+      padding-inline: 0.625rem;
+      border-radius: 1.875rem 1.875rem 0 0;
+    }
+
+    .brow {
+      gap: 0.875rem;
+      height: 1.5rem;
+    }
+
+    .ear {
+      width: 4rem;
+      height: 0.25rem;
+    }
+
+    .lens {
+      width: 0.75rem;
+      box-shadow: 0 0 0 0.125rem #1d2336;
+    }
+
+    .led {
+      width: 0.375rem;
+    }
+
+    .display {
+      padding: 0.625rem 1.125rem;
+      border-radius: 1rem 1rem 0 0;
+    }
+
+    .g-top {
+      font-size: 0.875rem;
+    }
+
+    .g-sum {
+      font-size: 0.9375rem;
+    }
+
+    .g-sum b {
+      font-size: 2.25rem;
+    }
+
+    .g-due {
+      margin-top: 0.5rem;
+      padding-top: 0.625rem;
+      font-size: 1.125rem;
+    }
+  }
+
+  /* A low window: a smaller head on the terminal. */
+  @media (max-height: 50rem) and (min-width: 48rem) {
+    .roll {
+      --show: 11.25rem;
+      --tall: 20rem;
+    }
+
+    .body {
+      inset-block-start: 1.5rem;
+    }
+
+    .brow {
+      height: 1.5rem;
+    }
+
+    .display {
+      padding-top: 0.625rem;
+    }
+
+    .g-sum b {
+      font-size: 2.5rem;
+    }
+  }
+
+  /* A phone on its side: only the edge of the terminal, the rest is for the paper. */
+  @media (max-height: 34rem) {
+    .roll {
+      --show: 3.5rem;
     }
   }
 </style>

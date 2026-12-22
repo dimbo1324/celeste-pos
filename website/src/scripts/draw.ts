@@ -11,19 +11,6 @@ export function initDraw(): void {
   document.fonts?.ready.then(layoutSteps);
   if (reducedMotion()) return;
 
-  // A long vertical thread (the journal): drawn down to the middle of the screen.
-  const thread = document.querySelector<HTMLElement>("[data-thread]");
-  if (thread) {
-    const pull = () => {
-      const r = thread.getBoundingClientRect();
-      const k = clamp((innerHeight * 0.62 - r.top) / Math.max(1, r.height));
-      thread.style.clipPath = `inset(0 0 ${((1 - k) * 100).toFixed(2)}% 0 round 99px)`;
-    };
-    addEventListener("scroll", pull, { passive: true });
-    addEventListener("resize", pull);
-    pull();
-  }
-
   const paths = [...document.querySelectorAll<SVGPathElement>("path[data-draw]")];
   if (!paths.length) return;
   const ink = (p: SVGPathElement, k: number) => (p.style.strokeDashoffset = (1 - k).toFixed(4));

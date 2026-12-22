@@ -381,40 +381,82 @@ const en = {
   },
   journal: {
     title: "Journal",
-    text: "What got done, and when. Every date comes straight from the commit history.",
+    text: "The whole story on one receipt: from the first conversations to a server in Go. From November on, every date comes from the commit history.",
     link: "Project journal",
+    start: "Early October",
+    sum: "Total",
+    due: "Amount due",
+    smile: "one smile",
+    bars: "One bar, one day of work.",
+    more: "To be continued",
     entries: [
       {
-        title: "One name: Celeste POS",
-        text: "The project has a single name now, and its public side is on GitHub: this site, the films and the brand. The product code stays private.",
+        title: "First, a conversation",
+        text: "We talked the project over with several customers and investors in South America. There was no code yet, only an idea: paying with your face.",
       },
       {
-        title: "This site",
-        text: "Made by the same team, around a single line that can smile.",
+        title: "The first code",
+        text: "A terminal app in Kotlin: find the face, make sure the person is real, send the payment.",
       },
       {
-        title: "Trial run",
-        text: "Celeste POS is running on real terminals, with the test server and a bank simulator.",
+        title: "A server in Rust",
+        text: "Research began, and with it the core logic: recognize the face, ask for consent, make the payment.",
       },
       {
-        title: "The server judges the smile",
-        text: "It reads a short series of frames and compares them with the neutral face. No smile, no charge.",
+        title: "The first charge",
+        text: "The terminal recognized a customer and showed the result of the payment. It was test money, and it still is.",
       },
       {
-        title: "The name Celeste",
-        text: "The project got its name and its emblem, a capybara inside a face-detection frame.",
-      },
-      {
-        title: "A small server is enough",
-        text: "Everything runs on {cores} cores and {memory} GB, with no graphics card.",
+        title: "Consent at the terminal",
+        text: "Customers turn on face payment right at the counter, and they agree to it first.",
       },
       {
         title: "A bank simulator with accounts",
         text: "Test customers got balances, so a payment can now be declined for insufficient funds.",
       },
       {
-        title: "Consent at the terminal",
-        text: "Customers turn Celeste POS on right at the counter, and they agree to it first.",
+        title: "A smile instead of a button",
+        text: "From now on, a smile confirms the payment. The same day brought a test stand: one command starts the whole server.",
+      },
+      {
+        title: "A web console",
+        text: "The health of the services, the logs, the terminals and the path of every payment, all in a browser. Written in TypeScript.",
+      },
+      {
+        title: "A hard look",
+        text: "We read all of the code again, looking for mistakes and for weak spots in the security.",
+      },
+      {
+        title: "A small server is enough",
+        text: "Everything runs on {cores} cores and {memory} GB, with no graphics card.",
+      },
+      {
+        title: "The name Celeste",
+        text: "The project got its name and its emblem, a capybara inside a face-detection frame.",
+      },
+      {
+        title: "The server judges the smile",
+        text: "It reads a short series of frames and compares them with the neutral face. No smile, no charge.",
+      },
+      {
+        title: "Trial run",
+        text: "Celeste POS went to work on real terminals, with the test server and a bank simulator.",
+      },
+      {
+        title: "Lighter on the terminal",
+        text: "Tests on a modest terminal showed where the app was slow. It now leaves more of the power to the screen.",
+      },
+      {
+        title: "Out in the open",
+        text: "The public side moved to GitHub: this site, the films with the code that makes them, and the brand. The product code stays private.",
+      },
+      {
+        title: "A server in Go",
+        text: "The whole server moved from Rust to Go: it’s easier to scale, easier to connect to other systems and easier to develop.",
+      },
+      {
+        title: "Everything still works",
+        text: "We went through it all again on the new server: added a face, paid with a smile, voided the payment and erased the face. A photo on a phone’s screen was turned away.",
       },
     ],
   },

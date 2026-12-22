@@ -9,6 +9,7 @@ import { initHeader } from "./header";
 import { initHero } from "./hero";
 import { initHow } from "./how";
 import { initInside } from "./inside";
+import { initJournal } from "./journal";
 import { initLangLinks } from "./lang";
 import { initLangs } from "./langs";
 import { initLeave } from "./leave";
@@ -58,6 +59,7 @@ const scenes: [string, (el: HTMLElement) => void][] = [
   ["[data-gates]", initSecurity],
   ["[data-morph]", initMorph],
   ["[data-ring]", initInside],
+  ["[data-journal]", initJournal],
   ["[data-sline]", initScrollLine],
   ["[data-demo]", initDemo],
   ["[data-tmode]", initTerminalMode],

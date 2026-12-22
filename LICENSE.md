@@ -17,6 +17,7 @@ licences. The name Celeste POS, its emblem and its characters are part of the pr
 | Lucide icons                            | `brand/icons/lucide/`                   | ISC, `brand/icons/lucide/LICENSE-lucide.txt`                     |
 | Geologica, JetBrains Mono               | `website/src/assets/fonts/`             | SIL OFL 1.1, `OFL.txt` next to each                              |
 | MediaPipe face landmarker               | `website/src/assets/models/`            | Apache 2.0                                                       |
-| Photos, the Rust logo, Ferris the crab  | `website/`                              | Listed in `website/README.md`, "Credits"                         |
+| Emblems of the programming languages    | `website/src/assets/langs/`             | Of their owners, listed in `website/README.md`, "Credits"        |
+| Photos                                  | `website/`                              | Listed in `website/README.md`, "Credits"                         |
 
 <!-- /own -->

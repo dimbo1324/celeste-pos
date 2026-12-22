@@ -8,7 +8,7 @@ const dict = {
       home: {
         title: "Celeste POS: pague com um sorriso",
         description:
-          "Com o Celeste POS, as pessoas pagam no caixa com o rosto e um sorriso. É um protótipo funcional, com servidor em Rust, criado por uma equipe pequena. O arquiteto-chefe é Dmitrii Prikhodko.",
+          "Com o Celeste POS, as pessoas pagam no caixa com o rosto e um sorriso. É um protótipo funcional, com servidor em Go, criado por uma equipe pequena. O arquiteto-chefe é Dmitrii Prikhodko.",
       },
       how: {
         title: "Como funciona · Celeste POS",
@@ -23,7 +23,7 @@ const dict = {
       inside: {
         title: "Por dentro · Celeste POS",
         description:
-          "O servidor é Rust de ponta a ponta. Do que o Celeste POS é feito e o que é preciso para fazê-lo rodar.",
+          "Quatro linguagens e o papel de cada uma. Do que o Celeste POS é feito e o que é preciso para fazê-lo rodar.",
       },
       contact: {
         title: "Fale comigo · Celeste POS",
@@ -69,29 +69,63 @@ const dict = {
   },
   hero: {
     title: ["Sem\u00a0cartão. Sem\u00a0celular.", "Só um\u00a0sorriso."],
-    sub: "Com o Celeste POS, as pessoas pagam no caixa com o rosto e um sorriso. Um protótipo funcional, com servidor em Rust, criado por uma equipe pequena.",
+    sub: "Com o Celeste POS, as pessoas pagam no caixa com o rosto e um sorriso. Um protótipo funcional, com servidor em Go, criado por uma equipe pequena.",
     hint: "Puxe a linha para baixo",
     handle: "Puxe a linha para baixo e pague com um sorriso",
     paid: "Pago. É só isso.",
     own: "Agora com o seu próprio sorriso",
     replay: "Trazer a noite de volta e ver de novo",
   },
-  rust: {
-    title: "Escrito em\u00a0Rust.",
-    lead: "Rust é uma linguagem moderna, segura e rápida ao mesmo tempo. É a principal linguagem do Celeste POS, e o servidor inteiro é escrito nela.",
-    facts: ["{lines} linhas de Rust", "Mais de {tests} testes", "Dois núcleos, sem placa de vídeo"],
-    figure: "Exemplo de código Rust escrito para esta página (não é o código-fonte do Celeste POS)",
-    comments: {
-      about: "**Rust** é uma linguagem moderna, segura e rápida.",
-      sample: "Escrito para esta página. Não é o código do Celeste POS.",
-      fast: "**Rápida**: código de máquina, sem coletor de lixo, sem pausas.",
-      safe: "**Segura**: sem null, sem corridas de dados, sem uso após liberação.",
-      modern: "**Moderna**: async, tipagem forte, uma ferramenta para tudo.",
-      compiler: "O compilador obriga a tratar cada resultado.",
+  langs: {
+    title: "Em que o Celeste POS é escrito",
+    sample: "Escrito para esta página, não é o código-fonte do Celeste POS",
+    lines: "linhas de código",
+    tests: "testes",
+    paid: "Pago.",
+    bye: "Tenha um ótimo dia.",
+    go: {
+      title: "O servidor é Go.",
+      lead: "Tudo o que fica por trás do terminal: o serviço que deixa as requisições entrarem, os que conferem o rosto e o sorriso e o que fala com o banco.",
+      third: "serviços",
+      notes: [
+        "**Simples**: 25 palavras-chave, e a linguagem é só isso.",
+        "**Prático**: um comando gera um único arquivo, pronto para rodar.",
+        "**Paralelo**: uma tarefa começa com só dois kilobytes de memória.",
+      ],
+      inner: "As três verificações rodam ao mesmo tempo.",
     },
-    output: {
-      paid: "Pago.",
-      bye: "Tenha um ótimo dia.",
+    kotlin: {
+      title: "O terminal é Kotlin.",
+      lead: "O app Android recebe o valor, encontra o rosto e filma o sorriso. A decisão é sempre do servidor.",
+      third: "idiomas na tela",
+      notes: [
+        "**Seguro**: um valor vazio não passa despercebido.",
+        "**Breve**: a tela é descrita, não desenhada passo a passo.",
+        "**Ilhéu**: tem o nome de uma ilha no golfo da Finlândia.",
+      ],
+      inner: "Se faltar uma tela, não compila.",
+    },
+    typescript: {
+      title: "O console é TypeScript.",
+      lead: "Um console web para quem opera o sistema: a saúde dos serviços, os logs, cada terminal e o caminho de um pagamento pelo servidor.",
+      third: "áreas de trabalho",
+      notes: [
+        "**Rigoroso**: acha o erro antes de a página abrir.",
+        "**Leve**: os tipos somem, o navegador recebe JavaScript puro.",
+        "**Amigável**: o JavaScript de sempre também é bem-vindo.",
+      ],
+      inner: "Aqui não existe resposta “talvez”.",
+    },
+    python: {
+      title: "Python prepara os modelos.",
+      lead: "Ele baixa os modelos de rosto, confere cada arquivo e os converte para o formato que o servidor lê. Quando o cliente paga, o trabalho dele já está feito.",
+      third: "modelos",
+      notes: [
+        "**Claro**: até o recuo faz parte da gramática.",
+        "**Adiantado**: os modelos ficam prontos antes do primeiro cliente.",
+        "**Com humor**: o nome vem do Monty Python, não da cobra.",
+      ],
+      inner: "Arquivo que não é nosso não passa daqui.",
     },
   },
   steps: {
@@ -203,7 +237,7 @@ const dict = {
       },
       {
         title: "Linguagens de programação",
-        text: "C++, Python e Rust. O Rust é o mais novo para mim e está tomando o lugar do C++.",
+        text: "C++ e Python. Já o Celeste POS é escrito em Go, Kotlin, TypeScript e Python.",
       },
       {
         title: "Formação",
@@ -488,11 +522,16 @@ const dict = {
     faceLabel: "Um rosto vira números sob um ID",
   },
   inside: {
-    title: "O servidor é Rust,\nde ponta a ponta.",
-    rust: "Rust, {lines} linhas",
-    rustNote: "sete serviços, ferramentas e testes",
-    kotlin: "Kotlin, {lines} linhas",
-    kotlinNote: "o app Android do terminal",
+    title: "Quatro linguagens,\num sorriso.",
+    ringLabel: "Linhas de código por linguagem",
+    total: "linhas de código",
+    note: "Estimativa aproximada: contadas em {date}, com os testes. Sem código gerado, bibliotecas, SQL e scripts de shell.",
+    jobs: {
+      go: "o servidor, suas ferramentas e testes",
+      kotlin: "o app Android do terminal",
+      typescript: "o console web dos operadores",
+      python: "os modelos e suas ferramentas",
+    },
     partsTitle: "Do que é feito",
     parts: [
       {
@@ -503,12 +542,12 @@ const dict = {
       {
         name: "Gateway",
         what: "A única porta de entrada. Cada requisição é criptografada e vale uma vez só",
-        tech: "Rust, TLS mútuo",
+        tech: "Go, TLS mútuo",
       },
       {
         name: "Quatro serviços",
         what: "Rostos, clientes, pagamentos e log de auditoria",
-        tech: "Rust, Tokio, NATS",
+        tech: "Go, NATS, Protocol Buffers",
       },
       {
         name: "Armazenamento",

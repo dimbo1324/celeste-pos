@@ -8,7 +8,7 @@ const dict = {
       home: {
         title: "Celeste POS\u00a0: payer d’un sourire",
         description:
-          "Avec Celeste POS, on paie en caisse avec son visage et un sourire. Un prototype qui fonctionne, avec un serveur en Rust, conçu par une petite équipe autour de son architecte en chef, Dmitrii Prikhodko.",
+          "Avec Celeste POS, on paie en caisse avec son visage et un sourire. Un prototype qui fonctionne, avec un serveur en Go, conçu par une petite équipe autour de son architecte en chef, Dmitrii Prikhodko.",
       },
       how: {
         title: "Fonctionnement · Celeste POS",
@@ -23,7 +23,7 @@ const dict = {
       inside: {
         title: "Coulisses · Celeste POS",
         description:
-          "Le serveur est en Rust de bout en bout. De quoi Celeste POS est fait, et ce qu’il faut pour le faire tourner.",
+          "Quatre langages et le rôle de chacun. De quoi Celeste POS est fait, et ce qu’il faut pour le faire tourner.",
       },
       contact: {
         title: "Me contacter · Celeste POS",
@@ -69,34 +69,63 @@ const dict = {
   },
   hero: {
     title: ["Ni\u00a0carte. Ni\u00a0téléphone.", "Juste un\u00a0sourire."],
-    sub: "Avec Celeste POS, on paie en caisse avec son visage et un sourire. Un prototype qui fonctionne, avec un serveur en Rust, conçu par une petite équipe.",
+    sub: "Avec Celeste POS, on paie en caisse avec son visage et un sourire. Un prototype qui fonctionne, avec un serveur en Go, conçu par une petite équipe.",
     hint: "Tirez la ligne vers le bas",
     handle: "Tirez la ligne vers le bas pour payer d’un sourire",
     paid: "Payé. C’est toute l’idée.",
     own: "Maintenant, avec votre sourire",
     replay: "Revenir à la nuit et rejouer",
   },
-  rust: {
-    title: "Écrit en\u00a0Rust.",
-    lead: "Rust est un langage moderne, à la fois sûr et rapide. C’est le langage principal de Celeste POS, et celui de tout le serveur.",
-    facts: [
-      "{lines}\u00a0lignes de Rust",
-      "Plus de {tests}\u00a0tests",
-      "Deux cœurs, pas de carte graphique",
-    ],
-    figure:
-      "Exemple de code Rust écrit pour cette page (ce n’est pas le code source de Celeste POS)",
-    comments: {
-      about: "**Rust** est un langage moderne, sûr et rapide.",
-      sample: "Écrit pour cette page. Pas le code de Celeste POS.",
-      fast: "**Rapide**\u00a0: code machine, pas de ramasse-miettes, pas de pauses.",
-      safe: "**Sûr**\u00a0: pas de null, pas de courses de données, pas d’accès après libération.",
-      modern: "**Moderne**\u00a0: async, typage fort, un seul outil pour tout.",
-      compiler: "Le compilateur nous oblige à traiter chaque cas.",
+  langs: {
+    title: "En quoi Celeste POS est écrit",
+    sample: "Écrit pour cette page, ce n’est pas le code source de Celeste POS",
+    lines: "lignes de code",
+    tests: "tests",
+    paid: "Payé.",
+    bye: "Bonne journée.",
+    go: {
+      title: "Le serveur est en Go.",
+      lead: "Tout ce qui se trouve derrière le terminal\u00a0: le service qui laisse entrer les requêtes, ceux qui vérifient le visage et le sourire, et celui qui parle à la banque.",
+      third: "services",
+      notes: [
+        "**Simple**\u00a0: 25 mots-clés, et c’est tout le langage.",
+        "**Pratique**\u00a0: une commande produit un seul fichier, prêt à tourner.",
+        "**Parallèle**\u00a0: une tâche démarre avec deux kilo-octets de mémoire.",
+      ],
+      inner: "Les trois contrôles tournent en même temps.",
     },
-    output: {
-      paid: "Payé.",
-      bye: "Bonne journée.",
+    kotlin: {
+      title: "Le terminal est en Kotlin.",
+      lead: "L’application Android reçoit le montant, trouve le visage et filme le sourire. La décision revient toujours au serveur.",
+      third: "langues à l’écran",
+      notes: [
+        "**Sûr**\u00a0: une valeur vide ne passe jamais inaperçue.",
+        "**Concis**\u00a0: on décrit l’écran au lieu de le dessiner.",
+        "**Insulaire**\u00a0: il porte le nom d’une île du golfe de Finlande.",
+      ],
+      inner: "Un seul écran oublié, et rien ne compile.",
+    },
+    typescript: {
+      title: "La console est en TypeScript.",
+      lead: "Une console web pour ceux qui font tourner le système\u00a0: la santé des services, les journaux, chaque terminal et le trajet d’un paiement dans le serveur.",
+      third: "espaces de travail",
+      notes: [
+        "**Strict**\u00a0: il trouve l’erreur avant l’ouverture de la page.",
+        "**Léger**\u00a0: les types disparaissent, il reste du JavaScript pur.",
+        "**Accueillant**\u00a0: le JavaScript ordinaire y a aussi sa place.",
+      ],
+      inner: "La réponse «\u00a0peut-être\u00a0» n’existe pas.",
+    },
+    python: {
+      title: "Python prépare les modèles.",
+      lead: "Il télécharge les modèles de visages, vérifie chaque fichier et les convertit au format que lit le serveur. Quand un client paie, son travail est déjà fait.",
+      third: "modèles",
+      notes: [
+        "**Clair**\u00a0: même les retraits font partie de la grammaire.",
+        "**En avance**\u00a0: les modèles sont prêts avant le premier client.",
+        "**Avec humour**\u00a0: il doit son nom aux Monty Python, pas au serpent.",
+      ],
+      inner: "Un fichier étranger ne va pas plus loin.",
     },
   },
   steps: {
@@ -208,7 +237,7 @@ const dict = {
       },
       {
         title: "Langages de programmation",
-        text: "C++, Python et Rust. Rust est le plus récent pour moi, et il prend peu à peu la place du C++ dans mon travail.",
+        text: "C++ et Python. Celeste POS, lui, est écrit en Go, Kotlin, TypeScript et Python.",
       },
       {
         title: "Formation",
@@ -493,11 +522,16 @@ const dict = {
     faceLabel: "Un visage devient des nombres sous un identifiant",
   },
   inside: {
-    title: "Le serveur est en Rust,\nde bout en bout.",
-    rust: "Rust, {lines}\u00a0lignes",
-    rustNote: "sept services, des outils et des tests",
-    kotlin: "Kotlin, {lines}\u00a0lignes",
-    kotlinNote: "l’application Android du terminal",
+    title: "Quatre langages,\nun sourire.",
+    ringLabel: "Lignes de code par langage",
+    total: "lignes de code",
+    note: "Estimation approximative\u00a0: lignes comptées le {date}, tests compris. Sans le code généré, les bibliothèques, le SQL ni les scripts shell.",
+    jobs: {
+      go: "le serveur, ses outils et ses tests",
+      kotlin: "l’application Android du terminal",
+      typescript: "la console web des opérateurs",
+      python: "les modèles et leurs outils",
+    },
     partsTitle: "De quoi c’est fait",
     parts: [
       {
@@ -508,12 +542,12 @@ const dict = {
       {
         name: "Passerelle",
         what: "La seule porte d’entrée. Chaque requête est chiffrée et ne sert qu’une fois",
-        tech: "Rust, TLS mutuel",
+        tech: "Go, TLS mutuel",
       },
       {
         name: "Quatre services",
         what: "Visages, clients, paiements et journal d’audit",
-        tech: "Rust, Tokio, NATS",
+        tech: "Go, NATS, Protocol Buffers",
       },
       {
         name: "Stockage",

@@ -1,6 +1,6 @@
 /**
  * On a phone the browser's own bar, or the status bar of the installed terminal, takes the colour of
- * what is at the top of the screen: night, sky, white, the soot of Rust. The small screen ends where the
+ * what is at the top of the screen: night, sky, white, the ground of a language. The small screen ends where the
  * phone does. A form, the terminal or a photo on the whole screen colours it as well.
  */
 import { ends, tint } from "../lib/tint";

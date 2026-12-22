@@ -1,0 +1,1147 @@
+---
+/**
+ * One shot of the languages (see Languages.astro): an editor at an angle in a dark studio, the emblem
+ * of the language in its corner like a lamp that lights the scene, the words under or over it.
+ * The camera looks from the corner of the emblem, so every shot has an angle of its own: from above
+ * or from below, from the left or from the right. In a language read from the right the start and the
+ * end change places, the code stays as code is.
+ * The editor is drawn in a frame of 1440 by 900 (a phone: 390 by 844) and scaled to the screen; the
+ * numbers in px below belong to that frame. What a shot does when it comes: src/scripts/langs.ts.
+ */
+import type { ImageMetadata } from "astro";
+import gopher from "../../assets/langs/gopher.svg";
+import gopherHead from "../../assets/langs/gopher-head.svg";
+import kodee from "../../assets/langs/kodee.svg";
+import kotlin from "../../assets/langs/kotlin.svg";
+import python from "../../assets/langs/python.svg";
+import typescript from "../../assets/langs/typescript.svg";
+import type { Lang } from "../../data/facts";
+import { SERVICES } from "../../data/facts";
+import { TYPE_ERROR, type LangSample } from "../../data/langs";
+import { escapeHtml, type I18n } from "../../i18n";
+import { columns, tokens, wrap } from "../../lib/code";
+import Device from "../terminal/Device.astro";
+
+interface Props {
+  i18n: I18n;
+  lang: LangSample;
+  /** The figures under the emblem, ready to be shown. */
+  figures: readonly string[];
+  /** Characters of the longest word in the four titles: they are of one size. */
+  longest: number;
+}
+
+const { i18n, lang, figures, longest } = Astro.props;
+const { t, locale } = i18n;
+const words = t.langs;
+const own = words[lang.id];
+
+/** The emblem in the corner, and the small one on the tab of the editor. */
+const EMBLEM: Record<Lang, { lamp: ImageMetadata; tab: ImageMetadata }> = {
+  go: { lamp: gopher, tab: gopherHead },
+  kotlin: { lamp: kodee, tab: kotlin },
+  typescript: { lamp: typescript, tab: typescript },
+  python: { lamp: python, tab: python },
+};
+const { lamp, tab } = EMBLEM[lang.id];
+
+interface Row {
+  html: string;
+  /** Only in a wide editor, or only in the narrow one of a phone. */
+  only?: "wide" | "slim";
+  part?: string | undefined;
+}
+
+/** Columns of a comment in the wide editor and in the narrow one, and of a line of the title. */
+const WIDE = 64;
+const SLIM = 34;
+const INNER = 40;
+const LINE = 13;
+
+const mark = (text: string) =>
+  escapeHtml(text).replace(/\*\*(.+?)\*\*/g, (_, bold: string) => `<b>${bold}</b>`);
+const note = (text: string) => `<span class="n">${lang.comment} <bdi>${mark(text)}</bdi></span>`;
+const notes = (text: string, only: "wide" | "slim", width: number, before = ""): Row[] => {
+  const lines = (columns: number) => wrap(text, columns, locale.code);
+  // Lines of about one length, not a full one and a single word under it.
+  let even = width;
+  while (even > 12 && lines(even - 1).length === lines(width).length) even--;
+  return lines(even).map((line) => ({ html: before + note(line), only }));
+};
+
+const paint = (line: string) =>
+  tokens(line)
+    .map(([kind, text]) =>
+      kind === "plain" ? escapeHtml(text) : `<span class="${kind}">${escapeHtml(text)}</span>`,
+    )
+    .join("");
+
+/** What a line of the sample does in its scene: the script finds it by this name. */
+const part = (line: string): string | undefined => {
+  if (/g\.Go\(/.test(line)) return "task";
+  if (/smile: "yes"/.test(line)) return "answer";
+  return line.match(/^\s+is (\w+)/)?.[1]?.toLowerCase();
+};
+
+const rows: Row[] = [
+  ...own.notes.flatMap((text) => notes(text, "wide", WIDE)),
+  ...notes(words.sample, "wide", WIDE),
+  ...notes(own.notes[2] ?? "", "slim", SLIM),
+  { html: "" },
+  ...lang.code.flatMap((line): Row | Row[] => {
+    if (line.includes("{inner}")) {
+      const before = line.replace("{inner}", "");
+      return [
+        ...notes(own.inner, "wide", INNER, before),
+        ...notes(own.inner, "slim", SLIM - before.length, before),
+      ];
+    }
+    if (part(line) === "answer")
+      return {
+        html: paint(line).replace('<span class="text">', '<span class="text answer" data-answer>'),
+        part: "answer",
+      };
+    return { html: paint(line), part: part(line) };
+  }),
+];
+
+const command = `<span class="word">$</span> ${escapeHtml(lang.run ?? "")}`;
+const output =
+  lang.id === "go"
+    ? `<b><bdi>${escapeHtml(words.paid)}</bdi></b> <bdi class="n">${escapeHtml(words.bye)}</bdi>`
+    : "<b>Ready.</b>";
+/** About how many lines the title takes: the more, the smaller it is, so that the emblem keeps its place. */
+const cjk = /[\u3040-\u30ff\u4e00-\u9fff]/.test(own.title);
+const high = cjk
+  ? Math.ceil(columns(own.title) / 9)
+  : own.title
+      .split(" ")
+      .reduce(
+        ({ lines, now }, word) =>
+          now && now + 1 + columns(word) > LINE
+            ? { lines: lines + 1, now: columns(word) }
+            : { lines, now: now + (now ? 1 : 0) + columns(word) },
+        { lines: 1, now: 0 },
+      ).lines;
+const title = escapeHtml(own.title).replace(lang.name, `<span class="name">${lang.name}</span>`);
+/** The server is seven programs: the editor and the panes behind it. */
+const panes = lang.id === "go" ? SERVICES.value - 1 : 0;
+---
+
+<article
+  class={`shot ${lang.id}`}
+  id={`langs-${lang.id}`}
+  data-shot={lang.id}
+  data-x={lang.corner.x}
+  data-y={lang.corner.y}
+  aria-labelledby={`langs-${lang.id}-title`}
+>
+  <div class="light" aria-hidden="true"></div>
+  <div class="stage" data-stage aria-hidden="true">
+    <div class="world">
+      <div class="rig" data-rig>
+        {Array.from({ length: panes }, (_, i) => (
+          <div class="pane" style={`--i: ${panes - i}`}>
+            <i></i>
+          </div>
+        ))}
+        <div class="win" data-win dir="ltr">
+          <div class="bar">
+            <i></i>
+            <i></i>
+            <i></i>
+            <img src={tab.src} width="24" height="24" alt="" loading="lazy" data-sign={lang.id} />
+            <span>{lang.file}</span>
+          </div>
+          <div class="code" translate="no">
+            {rows.map((row) => (
+              <div class:list={["row", row.only]} data-row data-part={row.part}>
+                <span class="ct" set:html={row.html || "&nbsp;"} />
+              </div>
+            ))}
+            <i class="caret" data-caret></i>
+          </div>
+          {lang.run && (
+            <div class="term" translate="no">
+              {[command, output].map((line) => (
+                <div class="row" data-row>
+                  <span class="ct" set:html={line} />
+                </div>
+              ))}
+            </div>
+          )}
+          <div class="dark"></div>
+        </div>
+        {lang.id === "typescript" && (
+          <p class="hint" data-hint translate="no">
+            {TYPE_ERROR}
+          </p>
+        )}
+        {lang.id === "kotlin" && (
+          <div class="till" data-till>
+            <Device i18n={i18n} mode="auto" state="paid" />
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+  <div class="veil" data-veil aria-hidden="true"></div>
+  <div class="column" data-column>
+    <div class="badge" data-badge>
+      <span class="lamp">
+        <img src={lamp.src} width={lamp.width} height={lamp.height} alt="" loading="lazy" />
+      </span>
+      <ul class="figures">
+        {figures.map((figure, i) => (
+          <li style={`--i: ${i}`}>
+            <span>{figure}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="words" data-words>
+      <h3
+        id={`langs-${lang.id}-title`}
+        class="title fit"
+        style={`--longest: ${longest}; --high: ${Math.max(2, high)}`}
+        set:html={title}
+      />
+      <p>{own.lead}</p>
+    </div>
+  </div>
+</article>
+
+<style>
+  /* ---------- the colours of the languages ---------- */
+
+  .shot {
+    --bar-h: clamp(28px, 7.2svh, 64px);
+    /* 1 where the words stand on the left and the editor on the right; -1 the other way round. */
+    --m: 1;
+    /* 1 where the camera looks from above, -1 from below. */
+    --v: 1;
+    /* The width of the editor and how far it stands from the middle. A line of code begins at its left
+       side: where that side is near the edge of the screen, the editor is narrower and nearer. */
+    --wide: 1040px;
+    --at: 330px;
+    /* The words: how far from the side, and how wide, so that they do not run into the code. */
+    --edge: max(var(--gutter), 5.5vw);
+    --col: 40vw;
+    /* How large the scene is; with motion langs.ts says it with --k, by the same rule. */
+    --own: min(
+      max(tan(atan2(100vw, 1440px)), min(tan(atan2(100svh, 900px)), tan(atan2(100vw, 1320px)))),
+      max(0.62, tan(atan2(100svh - 2 * var(--bar-h), 690px)))
+    );
+    position: relative;
+    overflow: clip;
+    min-height: 100svh;
+    background: #030305;
+    color: var(--ash);
+  }
+
+  .shot[data-x="end"] {
+    --m: -1;
+    --wide: 920px;
+    --at: calc(206px + max(0px, 47.1vw / var(--own) - 678px));
+  }
+
+  :global([dir="rtl"]) .shot {
+    --m: -1;
+    --wide: 920px;
+    --at: calc(206px + max(0px, 47.1vw / var(--own) - 678px));
+  }
+
+  :global([dir="rtl"]) .shot[data-x="end"] {
+    --m: 1;
+    --wide: 1040px;
+    --at: 330px;
+  }
+
+  .shot[data-y="bottom"] {
+    --v: -1;
+  }
+
+  .go {
+    --glow: #00add8;
+    --hot: #8fe8ff;
+    --ash: #eefbff;
+    --dim: #a9d3e0;
+    --rim: #b5f1ff #1f7791 #0b3140 #4fcbea;
+    --glass: #0d3341, #071820 58%, #040d12;
+    --word: #43cdf2;
+    --type: #a8edff;
+    --call: #e2f9ff;
+    --text: #ffd8a0;
+    --sign: #5c9fb3;
+    --note: #86bccd;
+  }
+
+  .kotlin {
+    --glow: #d816c9;
+    --hot: #ffa3df;
+    --ash: #fff2fb;
+    --dim: #dfb5d6;
+    --rim: #ffb0e4 #8b2b8f #35104a #d45bff;
+    --glass: #3a1046, #1c0827 58%, #0e0515;
+    --word: #ff6ec0;
+    --type: #dba6ff;
+    --call: #ffd6ef;
+    --text: #ffb884;
+    --sign: #a86bbd;
+    --note: #c79bd4;
+  }
+
+  .typescript {
+    --glow: #3178c6;
+    --hot: #a9d3ff;
+    --ash: #f1f7ff;
+    --dim: #b0c9e6;
+    --rim: #b7d8ff #2f66ab #0f2c52 #69a9ee;
+    --glass: #12345f, #0a1b34 58%, #060f1e;
+    --word: #6bb0ff;
+    --type: #9fe2ff;
+    --call: #d5e8ff;
+    --text: #ffce93;
+    --sign: #6389b8;
+    --note: #8fb0d6;
+  }
+
+  .python {
+    --glow: #4b8bbe;
+    --hot: #ffe27a;
+    --ash: #fffaea;
+    --dim: #c5d3df;
+    --rim: #ffe894 #4b83b4 #12304c #e2ba3c;
+    --glass: #15395a, #0a1e31 58%, #061220;
+    --word: #ffd43b;
+    --type: #8fcbf7;
+    --call: #cbe7ff;
+    --text: #ffeab0;
+    --sign: #7499b9;
+    --note: #97b9d3;
+  }
+
+  /* ---------- the light ---------- */
+
+  /* The lamp in its corner, and what it leaves on the floor. */
+  .light {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        75rem 52rem at var(--lx, 8%) var(--ly, 4%),
+        color-mix(in srgb, var(--glow) 46%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        70rem 34rem at calc(50% + var(--m) * 18%) 112%,
+        color-mix(in srgb, var(--glow) 34%, transparent),
+        transparent 70%
+      );
+  }
+
+  .shot[data-x="end"] {
+    --lx: 92%;
+  }
+
+  :global([dir="rtl"]) .shot {
+    --lx: 92%;
+  }
+
+  :global([dir="rtl"]) .shot[data-x="end"] {
+    --lx: 8%;
+  }
+
+  .shot[data-y="bottom"] {
+    --ly: 96%;
+  }
+
+  /* ---------- the studio, in the px of its own frame ---------- */
+
+  .stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    will-change: transform;
+  }
+
+  .world {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1440px;
+    height: 900px;
+    transform: translate(-50%, -50%) scale(var(--k, var(--own)));
+    perspective: 1900px;
+    perspective-origin: calc(50% + var(--m) * 10%) calc(50% - var(--v) * 16%);
+  }
+
+  .rig {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: translate3d(calc(var(--m) * var(--at)), calc(var(--v) * -34px), 0)
+      rotateX(calc(var(--v) * 25deg)) rotateY(calc(var(--m) * -24deg))
+      rotateZ(calc(var(--m) * var(--v) * 7deg));
+  }
+
+  .win,
+  .pane {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--wide);
+    margin-left: calc(var(--wide) / -2);
+    border: 3px solid;
+    border-color: var(--rim);
+    border-radius: 16px;
+  }
+
+  .win {
+    overflow: hidden;
+    background: linear-gradient(150deg, var(--glass));
+    box-shadow:
+      0 70px 160px #000000d0,
+      0 0 130px color-mix(in srgb, var(--glow) 26%, transparent);
+    font-family: var(--font-mono);
+    transform: translateY(-50%);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 54px;
+    padding: 0 22px;
+    border-bottom: 1px solid color-mix(in srgb, var(--hot) 20%, transparent);
+    color: var(--dim);
+    font-size: 16px;
+  }
+
+  .bar i {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--glow);
+  }
+
+  .bar i:nth-child(2) {
+    background: var(--hot);
+  }
+
+  .bar i:nth-child(3) {
+    background: var(--word);
+  }
+
+  .bar img {
+    width: 24px;
+    height: 24px;
+    margin-left: 14px;
+    object-fit: contain;
+  }
+
+  .code {
+    position: relative;
+    padding: 20px 0 16px;
+    counter-reset: row;
+  }
+
+  .row {
+    position: relative;
+    height: 31px;
+    padding-left: 78px;
+    color: var(--ash);
+    font-size: 20px;
+    line-height: 31px;
+    white-space: nowrap;
+  }
+
+  .row.slim {
+    display: none;
+  }
+
+  .code .row::before {
+    content: counter(row);
+    counter-increment: row;
+    position: absolute;
+    left: 0;
+    width: 52px;
+    color: var(--sign);
+    font-size: 16px;
+    text-align: right;
+    opacity: 0.7;
+  }
+
+  .ct {
+    display: inline-block;
+    white-space: pre;
+  }
+
+  .win :global(.word) {
+    color: var(--word);
+    font-weight: 600;
+  }
+
+  .win :global(.type) {
+    color: var(--type);
+  }
+
+  .win :global(.call) {
+    color: var(--call);
+  }
+
+  .win :global(.text) {
+    color: var(--text);
+  }
+
+  .win :global(.sign) {
+    color: var(--sign);
+  }
+
+  .win :global(.n) {
+    color: var(--note);
+  }
+
+  .win :global(.n b),
+  .term :global(b) {
+    color: var(--hot);
+    font-weight: 600;
+  }
+
+  .caret {
+    position: absolute;
+    left: 78px;
+    top: 24px;
+    width: 11px;
+    height: 23px;
+    opacity: 0;
+  }
+
+  .caret::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--hot);
+  }
+
+  .caret:global(.blink)::before {
+    animation: blink 1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .term {
+    padding: 14px 0 18px;
+    border-top: 1px solid color-mix(in srgb, var(--hot) 20%, transparent);
+  }
+
+  .term .row {
+    padding-left: 28px;
+  }
+
+  /* A line that works right now. */
+  .row::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--hot) 26%, transparent),
+      transparent 78%
+    );
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+
+  .row:global(.runs)::after {
+    opacity: 1;
+  }
+
+  /* The glass before its lamp is on. */
+  .dark {
+    position: absolute;
+    inset: 0;
+    background: #020203;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ---------- Go: the panes of a server that does many things at once ---------- */
+
+  .pane {
+    --far: calc(var(--i) * var(--open, 1));
+    height: 620px;
+    margin-top: -310px;
+    overflow: hidden;
+    border-width: 2px;
+    background: linear-gradient(150deg, #0d3341b0, #04111870 60%);
+    opacity: calc(0.92 - var(--i) * 0.12);
+    transform: translate3d(
+      calc(var(--far) * var(--m) * -128px),
+      calc(var(--far) * -60px),
+      calc(var(--far) * -92px)
+    );
+  }
+
+  .pane i {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, #00add859 70%, #8fe8ffa6 98%, transparent);
+    transform: translateX(-100%);
+  }
+
+  /* ---------- TypeScript: what the checker says ---------- */
+
+  .hint {
+    position: absolute;
+    left: calc(50% - var(--wide) / 2 + 366px);
+    top: 50%;
+    width: 372px;
+    margin: 0;
+    padding: 14px 20px;
+    border: 2px solid #ff6b6b;
+    border-radius: 12px;
+    background: #2a0a10;
+    box-shadow:
+      0 30px 60px #000000b0,
+      0 0 70px #ff3b3b66;
+    color: #ffd7d7;
+    font: 500 19px / 1.35 var(--font-mono);
+    opacity: 0;
+    transform: translate3d(calc(var(--m) * 22px), calc(var(--v) * 23px), 55px) scale(0.9);
+  }
+
+  /* ---------- Kotlin: the screen the code describes ---------- */
+
+  .till {
+    --d: 166px;
+    position: absolute;
+    left: calc(50% + 76px);
+    /* Its receipt ends under the comments: they are there to be read. */
+    top: calc(50% + 48px);
+    width: var(--d);
+    transform: translateZ(120px);
+  }
+
+  /* ---------- the words ---------- */
+
+  .veil {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        64% 80% at calc(50% - var(--m) * 50%) calc(50% + var(--v) * 50%),
+        #030305f5 26%,
+        #030305b3 54%,
+        #03030500 84%
+      ),
+      linear-gradient(calc(90deg - var(--v) * 90deg), #030305 7%, #03030573 17%, #03030500 34%);
+    pointer-events: none;
+  }
+
+  .column {
+    position: absolute;
+    inset-block: calc(var(--bar-h) + clamp(1.25rem, 4.4svh, 3.25rem));
+    /* The frame of a film, not a column of the page: on a wide screen everything grows with it. */
+    inset-inline-start: var(--edge);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: var(--col);
+  }
+
+  .shot[data-x="end"] .column {
+    inset-inline: auto var(--edge);
+    justify-items: end;
+    text-align: end;
+  }
+
+  .shot[data-x="end"] .words p {
+    margin-inline-start: auto;
+  }
+
+  .shot[data-x="end"] :is(.badge, .figures) {
+    justify-items: end;
+  }
+
+  .shot[data-y="bottom"] .column {
+    flex-direction: column-reverse;
+  }
+
+  .badge {
+    --lamp: clamp(4rem, 17svh, 19rem);
+    display: grid;
+    justify-items: start;
+    gap: clamp(0.75rem, 2.2svh, 1.5rem);
+  }
+
+  .lamp {
+    display: block;
+    height: var(--lamp);
+  }
+
+  .lamp img {
+    width: auto;
+    height: 100%;
+  }
+
+  /* The gopher looks into the picture. */
+  .go .lamp img {
+    transform: scaleX(calc(var(--m) * -1));
+  }
+
+  .figures {
+    display: grid;
+    gap: 0.28em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: clamp(0.9375rem, 2.1svh, 2.25rem);
+    font-weight: 480;
+    letter-spacing: -0.012em;
+    line-height: 1.3;
+  }
+
+  /* Polished metal with the light of the language in its lower half. */
+  .figures span {
+    background: linear-gradient(
+      180deg,
+      #ffffff 20%,
+      var(--ash) 46%,
+      color-mix(in srgb, var(--hot) 82%, #ffffff) 58%,
+      #ffffff 78%,
+      var(--hot) 98%
+    );
+    background-clip: text;
+    color: transparent;
+  }
+
+  .title {
+    --fit: min(1.9rem + 4.6vw, 25svh / var(--high));
+    --fit-width: var(--col);
+    font-weight: 620;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    text-wrap: balance;
+    margin-bottom: -0.24em;
+    padding-bottom: 0.24em;
+  }
+
+  .title :global(.name) {
+    white-space: nowrap;
+  }
+
+  .words p {
+    max-width: min(27em, 32vw);
+    margin-top: clamp(0.75rem, 2.4svh, 1.5rem);
+    color: var(--ash);
+    font-size: clamp(1rem, 0.86rem + 0.46vw, 2rem);
+    line-height: 1.48;
+  }
+
+  /* As at the end of a film: whose picture it is, in the black bar. */
+  @media (forced-colors: active) {
+    .figures span {
+      background: none;
+      color: inherit;
+    }
+  }
+
+  /* ---------- with motion: everything waits in the dark until the lamp is lit ---------- */
+
+  :global(html.js.motion .langs.walled) .light {
+    display: none;
+  }
+
+  :global(html.js.motion) .shot:not(:global(.near)) * {
+    animation-play-state: paused;
+  }
+
+  :global(html.js.motion) .shot:not(:global(.on)) :is(.lamp, .title, .words p) {
+    opacity: 0;
+  }
+
+  /* Nothing is written yet. */
+  :global(html.js.motion) .shot:not(:global(.typed)) .row {
+    opacity: 0;
+  }
+
+  :global(html.js.motion) .dark {
+    opacity: 0.93;
+  }
+
+  :global(html.js.motion) .shot:global(.on) .dark {
+    animation: dawn 1.25s 0.12s both;
+  }
+
+  :global(html.js.motion) .shot:global(.on) .lamp {
+    animation: lit 0.72s 0.12s both;
+  }
+
+  @keyframes lit {
+    0% {
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    16% {
+      opacity: 0.1;
+    }
+    28% {
+      opacity: 0.8;
+    }
+    36% {
+      opacity: 0.2;
+    }
+    50%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes dawn {
+    0% {
+      opacity: 0.93;
+    }
+    5% {
+      opacity: 0.45;
+    }
+    10% {
+      opacity: 0.88;
+    }
+    17% {
+      opacity: 0.5;
+    }
+    22% {
+      opacity: 0.82;
+    }
+    32% {
+      opacity: 0.3;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* A light runs over the title and leaves it lit. */
+  :global(html.js.motion) .shot:global(.on) .title {
+    mask: linear-gradient(105deg, #000000 42%, #00000000 58%) 100% 0 / 320% 100%;
+    animation: title-in 0.95s 0.12s cubic-bezier(0.35, 0.45, 0.35, 1) both;
+  }
+
+  :global(html[dir="rtl"].js.motion) .shot:global(.on) .title {
+    mask-image: linear-gradient(-105deg, #000000 42%, #00000000 58%);
+    mask-position: 0 0;
+    animation-name: title-in-rtl;
+  }
+
+  @keyframes title-in {
+    from {
+      mask-position: 100% 0;
+      text-shadow: 0 0 0.7em var(--hot);
+    }
+    to {
+      mask-position: 0 0;
+      text-shadow: 0 0 0.02em transparent;
+    }
+  }
+
+  @keyframes title-in-rtl {
+    from {
+      mask-position: 0 0;
+    }
+    to {
+      mask-position: 100% 0;
+    }
+  }
+
+  :global(html.js.motion) .shot:global(.on) .words p {
+    animation: rise 0.7s 0.5s var(--ease-out) both;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+
+  /* The figures are drawn one by one, like a blade. */
+  :global(html.js.motion) .figures li {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+
+  :global(html[dir="rtl"].js.motion) .figures li {
+    clip-path: inset(-20% 0 -20% 100%);
+  }
+
+  :global(html.js.motion) .shot:global(.on) .figures li {
+    clip-path: inset(-20% -2% -20% -2%);
+    transition: clip-path 0.5s calc(0.45s + var(--i) * 0.14s) var(--ease-io);
+  }
+
+  /* Go. */
+  :global(html.js.motion) .pane {
+    transition:
+      transform 1.2s calc(var(--i) * 55ms) cubic-bezier(0.18, 0.9, 0.26, 1),
+      opacity 0.5s calc(var(--i) * 55ms);
+  }
+
+  :global(html.js.motion) .shot:not(:global(.open)) .pane {
+    --open: 0;
+    opacity: 0;
+  }
+
+  :global(html.js.motion) .shot:global(.open) .pane i {
+    animation: errand 3.4s calc(var(--i) * 0.23s + 0.6s) linear infinite backwards;
+  }
+
+  @keyframes errand {
+    from {
+      transform: translateX(-100%);
+    }
+    45%,
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  /* Kotlin. */
+  :global(html.js.motion) .till {
+    transition:
+      transform 1.15s cubic-bezier(0.2, 0.9, 0.24, 1),
+      opacity 0.45s;
+  }
+
+  :global(html.js.motion) .shot:not(:global(.open)) .till {
+    opacity: 0;
+    transform: translate3d(-40px, 30px, 4px) scale(0.86);
+  }
+
+  /* TypeScript. */
+  .hint {
+    transition:
+      transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1),
+      opacity 0.22s;
+  }
+
+  .shot:global(.wrong) .hint {
+    opacity: 1;
+    transform: translate3d(calc(var(--m) * 45px), calc(var(--v) * 46px), 110px);
+  }
+
+  .shot:global(.wrong) .row[data-part="answer"]::after {
+    background: linear-gradient(90deg, #ff4d4d4d, transparent 78%);
+    opacity: 1;
+  }
+
+  .shot:global(.wrong) :global(.answer) {
+    color: #ff8080;
+    text-decoration: underline wavy #ff5c5c 2px;
+    text-underline-offset: 6px;
+  }
+
+  .win::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(80% 90% at 40% 80%, #ff2b2b3d, #ff2b2b14 70%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s;
+  }
+
+  .shot:global(.wrong) .win::after {
+    opacity: 1;
+  }
+
+  /* A low window: the figures stand beside the emblem. */
+  @media (max-height: 44rem) and (min-aspect-ratio: 4/5) {
+    .badge {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .shot[data-x="end"] .badge {
+      flex-direction: row-reverse;
+    }
+  }
+
+  /* ---------- a phone on its side ---------- */
+
+  @media (max-height: 34rem) and (min-aspect-ratio: 4/5) {
+    .column {
+      inset-block: calc(var(--bar-h) + 0.75rem);
+    }
+
+    .badge {
+      --lamp: clamp(3rem, 17svh, 5rem);
+      gap: 0.75rem;
+    }
+
+    .figures {
+      gap: 0.1em;
+      font-size: 0.8125rem;
+    }
+
+    .title {
+      --fit: min(1.4rem + 2.6vw, 21svh / var(--high));
+    }
+
+    .hint {
+      margin-top: -66px;
+    }
+
+    .words p {
+      margin-top: 0.5rem;
+      font-size: 0.875rem;
+      line-height: 1.38;
+    }
+  }
+
+  /* ---------- a phone, or a tablet held upright ---------- */
+
+  @media (max-aspect-ratio: 4/5) {
+    .world {
+      width: 390px;
+      height: 844px;
+      perspective: 1100px;
+    }
+
+    .rig {
+      transform: translate3d(calc(var(--m) * var(--at)), calc(var(--v) * -66px), 0)
+        rotateX(calc(var(--v) * 22deg)) rotateY(calc(var(--m) * -21deg))
+        rotateZ(calc(var(--m) * var(--v) * 6deg)) scale3d(0.66, 0.66, 0.66);
+    }
+
+    .shot,
+    .shot[data-x="end"],
+    :global([dir="rtl"]) .shot,
+    :global([dir="rtl"]) .shot[data-x="end"] {
+      --wide: 600px;
+      --at: 26px;
+      /* Standing still, the editor keeps to its place between the emblem and the words. */
+      --own: tan(atan2(max(100svh, 47rem), 844px));
+    }
+
+    .row.slim {
+      display: block;
+    }
+
+    .row.wide {
+      display: none;
+    }
+
+    /* Over the word, as in an editor. */
+    .hint {
+      left: calc(50% - 150px);
+      width: 336px;
+      margin-top: -78px;
+      padding: 10px 16px;
+      font-size: 17px;
+    }
+
+    .till {
+      --d: 150px;
+      left: calc(50% + 134px);
+      top: calc(50% - 74px);
+    }
+
+    .words p {
+      max-width: 34rem;
+    }
+
+    .column,
+    .shot[data-x="end"] .column {
+      inset-inline: var(--gutter);
+      inset-block: calc(var(--bar-h) + 0.875rem) calc(var(--bar-h) + 1.25rem);
+      width: auto;
+    }
+
+    .badge {
+      --lamp: clamp(3.75rem, 11.5svh, 6.5rem);
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+    }
+
+    .shot[data-x="end"] .badge {
+      flex-direction: row-reverse;
+    }
+
+    .shot[data-x="end"] .column {
+      text-align: start;
+    }
+
+    .shot[data-x="end"] .words p {
+      margin-inline-start: 0;
+    }
+
+    .shot[data-x="end"] .figures {
+      text-align: end;
+    }
+
+    .badge,
+    .words {
+      position: relative;
+    }
+
+    :is(.badge, .words)::before {
+      content: "";
+      position: absolute;
+      /* Wider than the screen and soft at its sides: it moves with the words. */
+      inset: -4rem -40vw -8rem;
+      z-index: -1;
+      mask: linear-gradient(90deg, transparent, #000000 24vw calc(100% - 24vw), transparent);
+      background: linear-gradient(
+        0deg,
+        #030305 calc(100% - 5.5rem),
+        #030305c4 calc(100% - 3rem),
+        #03030500
+      );
+      pointer-events: none;
+    }
+
+    .shot[data-y="bottom"] .words::before,
+    .shot[data-y="top"] .badge::before {
+      inset-block: -8rem -4rem;
+      background: linear-gradient(
+        180deg,
+        #030305 calc(100% - 5.5rem),
+        #030305c4 calc(100% - 3rem),
+        #03030500
+      );
+    }
+
+    /* The lamp is a light: the dark round it is thin. */
+    .badge::before {
+      opacity: 0.55;
+    }
+
+    .figures {
+      font-size: clamp(0.8125rem, 1.9svh, 1.375rem);
+    }
+
+    .title {
+      --fit: min(clamp(2.375rem, 11.4vw, 5rem), 8.4svh);
+      --fit-width: var(--inner);
+    }
+
+    .veil {
+      display: none;
+    }
+
+    /* Without motion the shots stand one under another: on a small phone each is taller than the
+       screen, so that the editor has its place. */
+    .shot {
+      min-height: max(100svh, 47rem);
+    }
+  }
+</style>

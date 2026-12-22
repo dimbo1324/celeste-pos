@@ -1,0 +1,225 @@
+---
+/**
+ * What Celeste POS is written in, told as a film of four shots: Go, Kotlin, TypeScript, Python. A dark
+ * studio, an editor at an angle, and in one corner of every shot the emblem of the language, which
+ * lights the scene with its own colours. The block pins to the screen and the scroll moves the camera
+ * sideways from one editor to the next; behind them stands one long wall of lamps, as in a film
+ * studio, and every language has its own picture on it (src/scripts/wall.ts).
+ * When a shot comes, its lamp is lit, the code types itself, and then it does what it is about: Go
+ * opens into the seven programs of the server, the lines of Kotlin run a terminal, TypeScript turns
+ * the light red over a "maybe", Python makes numbers out of a face.
+ * The wheel is never captured. Without JavaScript or with reduced motion the four shots stand one
+ * under another, each finished.
+ */
+import {
+  CONSOLE_PAGES,
+  LINES,
+  MODELS,
+  SCREEN_LANGS,
+  SERVICES,
+  TESTS,
+  type Lang,
+} from "../../data/facts";
+import { LANGS } from "../../data/langs";
+import { longest, type I18n } from "../../i18n";
+import Shot from "../langs/Shot.astro";
+import Edge from "../ui/Edge.astro";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+const { t, num } = i18n;
+const words = t.langs;
+
+const THIRD: Record<Lang, number> = {
+  go: SERVICES.value,
+  kotlin: SCREEN_LANGS.value,
+  typescript: CONSOLE_PAGES.value,
+  python: MODELS.value,
+};
+
+const figures = (id: Lang) => [
+  `${num(LINES.value[id])} ${words.lines}`,
+  `${num(TESTS.value[id])}+ ${words.tests}`,
+  `${num(THIRD[id])} ${words[id].third}`,
+];
+
+/** The four titles are of one size: that of the one with the longest word. */
+const widest = Math.max(...LANGS.map(({ id }) => longest(words[id].title)));
+---
+
+<section
+  class="langs"
+  id="langs"
+  data-langs
+  data-anchor
+  data-night
+  data-one-look
+  data-now="go"
+  aria-labelledby="langs-title"
+>
+  <Edge color="var(--band2)" />
+  <h2 id="langs-title" class="sr-only">
+    {words.title}
+  </h2>
+  <p class="sr-only">{words.sample}</p>
+  <div class="pin" data-pin>
+    <canvas class="wall" data-wall aria-hidden="true"></canvas>
+    {LANGS.map((lang) => (
+      <Shot i18n={i18n} lang={lang} figures={figures(lang.id)} longest={widest} />
+    ))}
+    <i class="seam" aria-hidden="true"></i>
+    <i class="bars" data-bar aria-hidden="true"></i>
+    <i class="bars low" data-bar aria-hidden="true"></i>
+  </div>
+</section>
+
+<style>
+  .langs {
+    --bar-h: clamp(28px, 7.2svh, 64px);
+    position: relative;
+    background: #030305;
+  }
+
+  .wall,
+  .seam,
+  .bars {
+    display: none;
+  }
+
+  /* With motion the block is tall, its frame stays pinned and the scroll plays it. */
+  :global(html.js.motion) .langs {
+    height: 520svh;
+  }
+
+  :global(html.js.motion) .pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 19rem;
+    overflow: hidden;
+    background: #030305;
+    contain: strict;
+    /* A swipe sideways goes to another language: the browser must not take it for "back". */
+    touch-action: pan-y pinch-zoom;
+  }
+
+  :global(html.js.motion) .pin > :global(.shot) {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    background: none;
+  }
+
+  :global(html.js.motion) .pin > :global(.shot:not(.near)) {
+    visibility: hidden;
+  }
+
+  /* Parts of the terminal turn themselves on: far away it is not drawn at all. */
+  :global(html.js.motion) .pin > :global(.shot:not(.near) .till) {
+    display: none;
+  }
+
+  :global(html.js.motion) .wall {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The hot seam along the floor, over the lower bar. */
+  :global(html.js.motion) .seam {
+    position: absolute;
+    inset: auto 0 var(--bar-h);
+    z-index: 3;
+    display: block;
+    height: 3px;
+    background: var(--seam);
+    box-shadow: 0 -5px 34px 3px color-mix(in srgb, var(--seam) 45%, transparent);
+    mask: linear-gradient(90deg, transparent, #000000 30% 86%, transparent);
+    opacity: 0.8;
+    pointer-events: none;
+    transition: background-color 0.6s;
+  }
+
+  .langs[data-now="go"] {
+    --seam: #5fdcff;
+  }
+
+  .langs[data-now="kotlin"] {
+    --seam: #ff7fd0;
+  }
+
+  .langs[data-now="typescript"] {
+    --seam: #6bb0ff;
+  }
+
+  .langs[data-now="python"] {
+    --seam: #ffd43b;
+  }
+
+  .langs:global(.wrong) {
+    --seam: #ff4d4d;
+  }
+
+  /* The line of the page in the colours of the language that is on the screen. */
+  :global(html[data-shot="go"]) {
+    --ink-1: #04303d;
+    --ink-2: #00add8;
+    --ink-3: #6fe0ff;
+    --ink-4: #ffffff;
+  }
+
+  :global(html[data-shot="kotlin"]) {
+    --ink-1: #24104f;
+    --ink-2: #7f52ff;
+    --ink-3: #c711e1;
+    --ink-4: #ff7a66;
+  }
+
+  :global(html[data-shot="typescript"]) {
+    --ink-1: #0c2445;
+    --ink-2: #3178c6;
+    --ink-3: #6bb0ff;
+    --ink-4: #e3f0ff;
+  }
+
+  :global(html[data-shot="python"]) {
+    --ink-1: #12304c;
+    --ink-2: #3776ab;
+    --ink-3: #ffd43b;
+    --ink-4: #ffe873;
+  }
+
+  :global(html[data-shot][data-wrong]) {
+    --ink-1: #3d0709;
+    --ink-2: #c01f24;
+    --ink-3: #ff4d4d;
+    --ink-4: #ffb3ad;
+  }
+
+  /* The bars of the cinema. */
+  :global(html.js.motion) .bars {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 5;
+    display: block;
+    height: var(--bar-h);
+    background: #000000;
+    transform: translateY(-101%);
+  }
+
+  :global(html.js.motion) .bars.low {
+    inset: auto 0 0;
+    transform: translateY(101%);
+  }
+
+  @media (max-width: 47.99rem) {
+    :global(html.js.motion) .langs {
+      height: 440svh;
+    }
+  }
+</style>

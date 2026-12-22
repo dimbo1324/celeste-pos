@@ -82,15 +82,17 @@ template.
 
 | | |
 | ---: | --- |
-| **7** | services on the server, all in Rust |
-| **~115,000** | lines of Rust |
-| **~50,000** | lines of Kotlin in the terminal app |
-| **1,250+** | tests in Rust |
+| **7** | services on the server, all in Go |
+| **~143,000** | lines of Go: the server, its tools and tests |
+| **~50,500** | lines of Kotlin in the terminal app |
+| **~18,000** | lines of TypeScript in the operators' console |
+| **~3,300** | lines of Python that get the models ready |
+| **1,600+** | tests in Go, 1,100+ more in Kotlin |
 | **128** | numbers that a face turns into |
 | **2 cores, 4 GB** | the test server, with no graphics card |
 | **Android 10** | or newer is enough for the terminal |
 
-<sub>Counted in the private source repository in December 2026.</sub>
+<sub>Counted in the private source repository on 22 December 2026, without generated code and libraries.</sub>
 
 ## Under the hood
 
@@ -99,7 +101,9 @@ template.
 | Part      | Built with                                                                       |
 | --------- | -------------------------------------------------------------------------------- |
 | Terminal  | Kotlin, Jetpack Compose, CameraX, ONNX Runtime                                   |
-| Server    | Rust and Tokio, seven services, mutual TLS between the terminal and the gateway   |
+| Server    | Go, seven services, mutual TLS between the terminal and the gateway              |
+| Console   | TypeScript, for the people who run the system                                    |
+| Models    | Python fetches, checks and converts them before the server starts                |
 | Messaging | NATS JetStream with Protocol Buffers                                             |
 | Data      | PostgreSQL with a hash-chained audit trail, Qdrant for face templates            |
 

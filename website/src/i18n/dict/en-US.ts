@@ -11,7 +11,7 @@ const en = {
       home: {
         title: "Celeste POS: pay with a smile",
         description:
-          "Celeste POS lets people pay at the counter with their face and a smile. It’s a working prototype with a Rust server, built by a small team. The chief architect is Dmitrii Prikhodko.",
+          "Celeste POS lets people pay at the counter with their face and a smile. It’s a working prototype with a Go server, built by a small team. The chief architect is Dmitrii Prikhodko.",
       },
       how: {
         title: "How it works · Celeste POS",
@@ -26,7 +26,7 @@ const en = {
       inside: {
         title: "Inside · Celeste POS",
         description:
-          "The server is Rust from end to end. What Celeste POS is made of, and what it takes to run it.",
+          "Four languages and what each of them does. What Celeste POS is made of, and what it takes to run it.",
       },
       contact: {
         title: "Say hello · Celeste POS",
@@ -72,29 +72,63 @@ const en = {
   },
   hero: {
     title: ["No\u00a0card. No\u00a0phone.", "Just a\u00a0smile."],
-    sub: "Celeste POS lets people pay at the counter with their face and a smile. A working prototype with a Rust server, built by a small team.",
+    sub: "Celeste POS lets people pay at the counter with their face and a smile. A working prototype with a Go server, built by a small team.",
     hint: "Pull the line down",
     handle: "Pull the line down to pay with a smile",
     paid: "Paid. That’s the whole idea.",
     own: "Now with your own smile",
     replay: "Bring the night back and play it again",
   },
-  rust: {
-    title: "Written in\u00a0Rust.",
-    lead: "Rust is a modern language that’s both safe and fast. It’s the main language behind Celeste POS, and the whole server is written in it.",
-    facts: ["{lines} lines of Rust", "More than {tests} tests", "Two CPU cores, no graphics card"],
-    figure: "Sample Rust written for this page (it isn’t the Celeste POS source code)",
-    comments: {
-      about: "**Rust** is a modern, safe and fast language.",
-      sample: "Written for this page. Not the Celeste POS source.",
-      fast: "**Fast**: machine code, no garbage collector, no pauses.",
-      safe: "**Safe**: no null, no data races, no use after free.",
-      modern: "**Modern**: async, strong types, one tool for everything.",
-      compiler: "The compiler makes us handle every outcome.",
+  langs: {
+    title: "What Celeste POS is written in",
+    sample: "Written for this page, not the Celeste POS source code",
+    lines: "lines of code",
+    tests: "tests",
+    paid: "Paid.",
+    bye: "Have a nice day.",
+    go: {
+      title: "The server is Go.",
+      lead: "Everything behind the terminal: the service that lets requests in, the ones that check the face and the smile, and the one that talks to the bank.",
+      third: "services",
+      notes: [
+        "**Simple**: 25 keywords, and that’s the whole language.",
+        "**Easy to ship**: one command makes one file, ready to run.",
+        "**Parallel**: a task starts with just two kilobytes of memory.",
+      ],
+      inner: "All three checks run at once.",
     },
-    output: {
-      paid: "Paid.",
-      bye: "Have a nice day.",
+    kotlin: {
+      title: "The terminal is Kotlin.",
+      lead: "The Android app takes the amount, finds the face and films the smile. The decision always belongs to the server.",
+      third: "languages on the screen",
+      notes: [
+        "**Safe**: an empty value can’t slip through unnoticed.",
+        "**Brief**: you describe a screen, not how to draw it.",
+        "**From an island**: it’s named after one in the Gulf of Finland.",
+      ],
+      inner: "Forget one of them, and it won’t compile.",
+    },
+    typescript: {
+      title: "The console is TypeScript.",
+      lead: "A web console for the people who run the system: the health of the services, the logs, every terminal, and the path of a payment through the server.",
+      third: "workspaces",
+      notes: [
+        "**Strict**: it finds the mistake before the page opens.",
+        "**Weightless**: types vanish, the browser gets plain JavaScript.",
+        "**Sociable**: ordinary JavaScript is welcome too.",
+      ],
+      inner: "There’s no “maybe” in the answer.",
+    },
+    python: {
+      title: "Python gets the models ready.",
+      lead: "It downloads the face models, checks every file and converts them to the format the server reads. By the time a customer pays, its work is done.",
+      third: "models",
+      notes: [
+        "**Clear**: even the indents are part of the grammar.",
+        "**Early**: the models are ready before the first customer.",
+        "**With humor**: named after Monty Python, not the snake.",
+      ],
+      inner: "A file that isn’t ours goes no further.",
     },
   },
   steps: {
@@ -206,7 +240,7 @@ const en = {
       },
       {
         title: "Programming languages",
-        text: "C++, Python and Rust. Rust is the newest of them, and it’s taking over from C++ for me.",
+        text: "C++ and Python. Celeste POS itself is written in Go, Kotlin, TypeScript and Python.",
       },
       {
         title: "Education",
@@ -491,11 +525,16 @@ const en = {
     faceLabel: "A face becomes numbers under an ID",
   },
   inside: {
-    title: "The server is Rust,\nend to end.",
-    rust: "Rust, {lines} lines",
-    rustNote: "seven services, tools and tests",
-    kotlin: "Kotlin, {lines} lines",
-    kotlinNote: "the Android app on the terminal",
+    title: "Four languages,\none smile.",
+    ringLabel: "Lines of code by language",
+    total: "lines of code",
+    note: "A rough estimate, counted on {date}, tests included. Generated code, libraries, SQL and shell scripts are left out.",
+    jobs: {
+      go: "the server, its tools and tests",
+      kotlin: "the Android app on the terminal",
+      typescript: "the operators’ web console",
+      python: "the models and their tools",
+    },
     partsTitle: "What it’s made of",
     parts: [
       {
@@ -506,12 +545,12 @@ const en = {
       {
         name: "Gateway",
         what: "The only way in. Every request is encrypted and works only once",
-        tech: "Rust, mutual TLS",
+        tech: "Go, mutual TLS",
       },
       {
         name: "Four services",
         what: "Faces, customers, payments and the audit log",
-        tech: "Rust, Tokio, NATS",
+        tech: "Go, NATS, Protocol Buffers",
       },
       {
         name: "Storage",

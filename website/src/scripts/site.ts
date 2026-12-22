@@ -10,12 +10,12 @@ import { initHero } from "./hero";
 import { initHow } from "./how";
 import { initInside } from "./inside";
 import { initLangLinks } from "./lang";
+import { initLangs } from "./langs";
 import { initLeave } from "./leave";
 import { initLost } from "./lost";
 import { initMe } from "./me";
 import { initMorph } from "./morph";
 import { initReveal } from "./reveal";
-import { initRust } from "./rust";
 import { initScrollLine } from "./scrollline";
 import { initSecurity } from "./security";
 import { initStack } from "./stack";
@@ -49,7 +49,7 @@ const scenes: [string, (el: HTMLElement) => void][] = [
   // Not just [data-hero]: <html> carries data-hero="day" once the visitor has smiled.
   ["section[data-hero]", initHero],
   ["[data-steps]", initWalk],
-  ["[data-rust]", initRust],
+  ["[data-langs]", initLangs],
   ["#video", initVideo],
   ["[data-stack]", initStack],
   ["[data-me]", initMe],
@@ -57,7 +57,7 @@ const scenes: [string, (el: HTMLElement) => void][] = [
   ["[data-how]", initHow],
   ["[data-gates]", initSecurity],
   ["[data-morph]", initMorph],
-  ["[data-bars]", initInside],
+  ["[data-ring]", initInside],
   ["[data-sline]", initScrollLine],
   ["[data-demo]", initDemo],
   ["[data-tmode]", initTerminalMode],

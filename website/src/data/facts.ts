@@ -11,32 +11,55 @@ export interface Fact<T> {
   readonly date: string;
 }
 
-/** Lines of Rust in the Celeste POS source code: about 115,000, across seven services, shared crates and tools. */
-export const RUST_LINES: Fact<number> = {
-  value: 115_000,
-  source: "Line count of the private source repository",
-  date: "2026-12-18",
+/** The languages of the source code, in the order of their share. */
+export type Lang = "go" | "kotlin" | "typescript" | "python";
+
+/**
+ * Lines of the project's own code, tests included, rounded. Left out: generated code, copies of
+ * other people's libraries, configuration, SQL, shell scripts, styles and markup.
+ */
+export const LINES: Fact<Readonly<Record<Lang, number>>> = {
+  value: { go: 143_000, kotlin: 50_500, typescript: 18_000, python: 3_300 },
+  source: "Line count of the private source code, the version with the Go server",
+  date: "2026-12-22",
 };
 
-/** Services of the Rust server. */
+/** Test functions, rounded down: every language has more than this. */
+export const TESTS: Fact<Readonly<Record<Lang, number>>> = {
+  value: { go: 1_600, kotlin: 1_100, typescript: 200, python: 60 },
+  source: "Count of test functions in the private source code",
+  date: "2026-12-22",
+};
+
+/** Services of the server. */
 export const SERVICES: Fact<number> = {
   value: 7,
-  source: "Line count of the private source repository",
-  date: "2026-12-18",
+  source: "The programs of the server in the private source code",
+  date: "2026-12-22",
 };
 
-/** Rust tests: more than 1,250. */
-export const RUST_TESTS: Fact<number> = {
-  value: 1_250,
-  source: "Count of test functions in the private source repository",
-  date: "2026-12-18",
+/** Workspaces of the operators' web console: health, logs, live pipeline, terminals, commands. */
+export const CONSOLE_PAGES: Fact<number> = {
+  value: 5,
+  source: "The guide of the web console in the private source code",
+  date: "2026-12-22",
 };
 
-/** Lines of Kotlin in the Android terminal app: about 50,000. */
-export const KOTLIN_LINES: Fact<number> = {
-  value: 50_000,
-  source: "Line count of the private source repository",
-  date: "2026-12-18",
+/** Languages of the terminal's screen: Uruguayan Spanish, English, Russian. */
+export const SCREEN_LANGS: Fact<number> = {
+  value: 3,
+  source: "The language switch of the terminal app",
+  date: "2026-12-22",
+};
+
+/**
+ * Face models that Python fetches, checks and converts: YuNet, SFace, two of MiniFASNet, Face Mesh
+ * and Blendshapes.
+ */
+export const MODELS: Fact<number> = {
+  value: 6,
+  source: "The register of the models in the private source code",
+  date: "2026-12-22",
 };
 
 /** The test server: 2 CPU cores, 4 GB of memory, no graphics card. */

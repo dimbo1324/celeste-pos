@@ -1,0 +1,288 @@
+---
+/**
+ * How much of the source code is in which language: a ring that starts as a flat line, smiles and
+ * closes (src/scripts/inside.ts). Every figure is in the list beside it; a mouse on a part or on
+ * its line in the list puts that language into the middle. Without motion the ring is simply there.
+ */
+import { LINES } from "../../data/facts";
+import { LANGS } from "../../data/langs";
+import type { I18n } from "../../i18n";
+import { ring } from "../../lib/ring";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+const { t, num } = i18n;
+const SHAPE = { radius: 150, width: 380, gap: 4 };
+
+const all = LANGS.reduce((sum, { id }) => sum + LINES.value[id], 0);
+const arcs = ring(
+  LANGS.map(({ id }) => LINES.value[id]),
+  1,
+  SHAPE,
+);
+let from = 0;
+const parts = LANGS.map(({ id, name }, i) => {
+  const share = LINES.value[id] / all;
+  const a = (from + share / 2 - 0.5) * 2 * Math.PI;
+  from += share;
+  return {
+    id,
+    name,
+    share,
+    d: arcs[i],
+    x: SHAPE.radius * Math.sin(a),
+    y: SHAPE.radius * Math.cos(a),
+    percent: num(share, { style: "percent", maximumFractionDigits: 1 }),
+    lines: num(LINES.value[id]),
+    job: t.inside.jobs[id],
+  };
+});
+/** The whole, to the nearest thousand: its parts are rounded as well. */
+const total = num(Math.round(all / 1000) * 1000);
+---
+
+<figure class="parts" data-ring data-shape={JSON.stringify(SHAPE)} aria-label={t.inside.ringLabel}>
+  <div class="dial" aria-hidden="true">
+    <svg viewBox="-190 -190 380 380">
+      {parts.map((part) => (
+        <path class={`arc ${part.id}`} data-arc={part.id} data-share={part.share} d={part.d} />
+      ))}
+      <g class="on-ring" data-on-ring>
+        {parts
+          .filter((part) => part.share > 0.05)
+          .map((part) => (
+            <text class={part.id} x={part.x.toFixed(1)} y={part.y.toFixed(1)}>
+              {num(part.share, { style: "percent", maximumFractionDigits: 0 })}
+            </text>
+          ))}
+      </g>
+    </svg>
+    <p class="middle" data-middle data-whole={total} data-whole-label={t.inside.total}>
+      <b translate="no">{total}</b>
+      <span>{t.inside.total}</span>
+    </p>
+  </div>
+  <ul class="legend">
+    {parts.map((part) => (
+      <li data-row={part.id} data-percent={part.percent} data-name={part.name}>
+        <i class={`dot ${part.id}`}></i>
+        <h2 translate="no">{part.name}</h2>
+        <b class="percent" translate="no">
+          {part.percent}
+        </b>
+        <p class="job">{part.job}</p>
+        <p class="lines">
+          <span translate="no">{part.lines}</span> {t.inside.total}
+        </p>
+      </li>
+    ))}
+  </ul>
+  <figcaption>{i18n.fill(t.inside.note, { date: i18n.date(LINES.date) })}</figcaption>
+</figure>
+
+<style>
+  /* The colours of the languages, chosen to stay apart for every eye on both skies. */
+  .parts {
+    --go: #00a0c8;
+    --kotlin: #e0368c;
+    --typescript: #3a5fc8;
+    --python: #dba000;
+    display: grid;
+    gap: clamp(2rem, 6vw, 3.5rem) clamp(3rem, 7vw, 7.5rem);
+    align-items: center;
+    margin: clamp(2.5rem, 6vw, 5rem) 0 0;
+  }
+
+  :global(html[data-theme="dark"]) .parts {
+    --go: #0fa5cb;
+    --kotlin: #e0459b;
+    --typescript: #4f7fe6;
+    --python: #c79200;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme])) .parts {
+      --go: #0fa5cb;
+      --kotlin: #e0459b;
+      --typescript: #4f7fe6;
+      --python: #c79200;
+    }
+  }
+
+  .go {
+    --of: var(--go);
+  }
+
+  .kotlin {
+    --of: var(--kotlin);
+  }
+
+  .typescript {
+    --of: var(--typescript);
+  }
+
+  .python {
+    --of: var(--python);
+  }
+
+  .dial {
+    position: relative;
+    width: min(100%, 27rem);
+    margin-inline: auto;
+  }
+
+  .dial svg {
+    display: block;
+    width: 100%;
+  }
+
+  .arc {
+    fill: none;
+    stroke: var(--of);
+    stroke-width: 60;
+    transition: opacity 0.2s;
+  }
+
+  .on-ring text {
+    fill: #ffffff;
+    font-size: 18px;
+    font-weight: 640;
+    letter-spacing: -0.03em;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .on-ring .go {
+    fill: #04222c;
+  }
+
+  .middle {
+    position: absolute;
+    inset: 24%;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .middle b {
+    font-size: clamp(1.875rem, 1.4rem + 2vw, 3.125rem);
+    font-weight: 640;
+    letter-spacing: -0.05em;
+    line-height: 1.05;
+  }
+
+  .middle span {
+    color: var(--tx2);
+    font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1.125rem);
+    line-height: 1.25;
+  }
+
+  .legend {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .legend li {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr) auto;
+    gap: 0.2rem 0.9rem;
+    align-items: baseline;
+    padding: clamp(0.9rem, 1.6vw, 1.35rem) 0;
+    border-top: 1px solid var(--hair);
+    transition: opacity 0.2s;
+  }
+
+  .legend li:first-child {
+    border-top: 0;
+  }
+
+  .dot {
+    align-self: center;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--of);
+  }
+
+  .legend h2,
+  .percent {
+    font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.875rem);
+    font-weight: 580;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  /* The name and the percent are always left to right, their places are not. */
+  .legend h2 {
+    text-align: left;
+  }
+
+  .percent {
+    text-align: right;
+  }
+
+  :global([dir="rtl"]) .legend h2 {
+    text-align: right;
+  }
+
+  :global([dir="rtl"]) .percent {
+    text-align: left;
+  }
+
+  .job,
+  .lines {
+    color: var(--tx2);
+    font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1.125rem);
+    line-height: 1.35;
+  }
+
+  .job {
+    grid-column: 2;
+  }
+
+  .lines {
+    text-align: end;
+  }
+
+  figcaption {
+    color: var(--tx2);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+  }
+
+  .parts[data-on] .arc:not(.on),
+  .parts[data-on] .legend li:not(.on) {
+    opacity: 0.32;
+  }
+
+  @media (max-width: 30rem) {
+    .job,
+    .lines {
+      grid-column: 2 / -1;
+      text-align: start;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .parts {
+      grid-template-columns: minmax(20rem, 27rem) minmax(0, 1fr);
+    }
+
+    figcaption {
+      grid-column: 2;
+      margin-top: -1.5rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .arc,
+    .dot {
+      forced-color-adjust: none;
+    }
+  }
+</style>

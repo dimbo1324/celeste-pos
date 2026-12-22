@@ -9,7 +9,7 @@ const dict = {
       home: {
         title: "Celeste POS：微笑支付",
         description:
-          "有了 Celeste POS，顾客在收银台刷脸、微笑就能付款。这是一个可运行的原型，服务器用 Rust 编写，由一个小团队打造，首席架构师是德米特里·普里霍季科。",
+          "有了 Celeste POS，顾客在收银台刷脸、微笑就能付款。这是一个可运行的原型，服务器用 Go 编写，由一个小团队打造，首席架构师是德米特里·普里霍季科。",
       },
       how: {
         title: "工作原理 · Celeste POS",
@@ -23,7 +23,7 @@ const dict = {
       },
       inside: {
         title: "技术 · Celeste POS",
-        description: "服务器从头到尾都用 Rust 编写。Celeste POS 由哪些部分组成，运行它需要什么。",
+        description: "四种语言，各有分工。Celeste POS 由哪些部分组成，运行它需要什么。",
       },
       contact: {
         title: "联系我 · Celeste POS",
@@ -68,29 +68,63 @@ const dict = {
   },
   hero: {
     title: ["不用卡，不用手机。", "只需一个微笑。"],
-    sub: "有了 Celeste POS，顾客在收银台刷脸、微笑，就能完成付款。这是一个可运行的原型，服务器用 Rust 编写，由一个小团队打造。",
+    sub: "有了 Celeste POS，顾客在收银台刷脸、微笑，就能完成付款。这是一个可运行的原型，服务器用 Go 编写，由一个小团队打造。",
     hint: "向下拉这条线",
     handle: "向下拉这条线，用微笑付款",
     paid: "已付款。就是这么简单。",
     own: "现在用你自己的微笑试试",
     replay: "回到夜晚，再看一遍",
   },
-  rust: {
-    title: "用 Rust 编写。",
-    lead: "Rust 是一门现代编程语言，既安全又快速。它是 Celeste POS 的主要语言，整个服务器都用它编写。",
-    facts: ["{lines} 行 Rust 代码", "超过 {tests} 个测试", "两个 CPU 核心，不用显卡"],
-    figure: "为本页编写的 Rust 示例代码（并非 Celeste POS 的源代码）",
-    comments: {
-      about: "**Rust** 是一门现代、安全、快速的语言。",
-      sample: "为本页编写的示例，并非 Celeste POS 源代码。",
-      fast: "**快**：编译成机器码，没有垃圾回收，没有停顿。",
-      safe: "**安全**：没有 null，没有数据竞争，没有释放后使用。",
-      modern: "**现代**：async、强类型，一个工具搞定一切。",
-      compiler: "编译器逼着我们处理每一种结果。",
+  langs: {
+    title: "Celeste POS 用什么语言编写",
+    sample: "为本页编写的示例，并非 Celeste POS 源代码",
+    lines: "行代码",
+    tests: "个测试",
+    paid: "已付款。",
+    bye: "祝你今天愉快。",
+    go: {
+      title: "服务器用 Go 编写。",
+      lead: "终端背后的一切都用它编写：接收请求的服务、检查人脸和微笑的服务，以及与银行通信的服务。",
+      third: "个服务",
+      notes: [
+        "**简单**：整门语言只有 25 个关键字。",
+        "**省事**：一条命令，生成一个可直接运行的文件。",
+        "**并行**：一个任务起步只需约 2 KB 内存。",
+      ],
+      inner: "三项检查同时进行。",
     },
-    output: {
-      paid: "已付款。",
-      bye: "祝你今天愉快。",
+    kotlin: {
+      title: "终端用 Kotlin 编写。",
+      lead: "Android 应用接收金额、找到人脸、拍下微笑。做决定的始终是服务器。",
+      third: "种界面语言",
+      notes: [
+        "**安全**：空值不会悄悄溜过去。",
+        "**简洁**：只描述界面，不必一步步去画。",
+        "**有来历**：名字取自芬兰湾里的一座岛。",
+      ],
+      inner: "漏掉一个界面，就无法编译。",
+    },
+    typescript: {
+      title: "控制台用 TypeScript 编写。",
+      lead: "给运维人员用的网页控制台：服务的健康状况、日志、每一台终端，以及一笔付款在服务器中的路径。",
+      third: "个工作区",
+      notes: [
+        "**严格**：页面还没打开，错误就已经找到。",
+        "**轻盈**：类型会消失，浏览器收到的是纯 JavaScript。",
+        "**友好**：普通的 JavaScript 在这里同样受欢迎。",
+      ],
+      inner: "答案里没有“也许”。",
+    },
+    python: {
+      title: "模型由 Python 准备。",
+      lead: "它下载人脸模型，逐个核对文件，再转换成服务器能读的格式。顾客付款时，它的工作早已完成。",
+      third: "个模型",
+      notes: [
+        "**清晰**：连缩进都是语法的一部分。",
+        "**提前**：第一位顾客到来之前，模型已经就绪。",
+        "**幽默**：名字来自 Monty Python，而不是蟒蛇。",
+      ],
+      inner: "不是我们的文件，到此为止。",
     },
   },
   steps: {
@@ -201,7 +235,7 @@ const dict = {
       },
       {
         title: "编程语言",
-        text: "C++、Python 和 Rust。其中 Rust 是我最近才开始用的，它正在慢慢取代 C++，成为我的主力语言。",
+        text: "C++ 和 Python。Celeste POS 本身则用 Go、Kotlin、TypeScript 和 Python 编写。",
       },
       {
         title: "教育背景",
@@ -484,11 +518,16 @@ const dict = {
     faceLabel: "一张脸变成编号下的一组数字",
   },
   inside: {
-    title: "服务器从头到尾\n都是 Rust。",
-    rust: "Rust，{lines} 行",
-    rustNote: "七个服务、工具和测试",
-    kotlin: "Kotlin，{lines} 行",
-    kotlinNote: "终端上的 Android 应用",
+    title: "四种语言，\n一个微笑。",
+    ringLabel: "各语言的代码行数",
+    total: "行代码",
+    note: "粗略估算，统计于 {date}，包含测试。不含生成的代码、第三方库、SQL 和 shell 脚本。",
+    jobs: {
+      go: "服务器及其工具和测试",
+      kotlin: "终端上的 Android 应用",
+      typescript: "运维用的网页控制台",
+      python: "模型及相关工具",
+    },
     partsTitle: "由什么组成",
     parts: [
       {
@@ -499,12 +538,12 @@ const dict = {
       {
         name: "网关",
         what: "唯一的入口。每个请求都经过加密，而且只能用一次",
-        tech: "Rust，双向 TLS",
+        tech: "Go，双向 TLS",
       },
       {
         name: "四个服务",
         what: "人脸、顾客、付款和审计日志",
-        tech: "Rust、Tokio、NATS",
+        tech: "Go、NATS、Protocol Buffers",
       },
       {
         name: "存储",

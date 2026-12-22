@@ -1,0 +1,83 @@
+---
+/**
+ * A drawing in neon: every line is a lit tube with its light around it. The light is wide pale strokes,
+ * not a blur, so it costs nothing while something crawls past it. `skin` is what hides the wall behind
+ * the drawing.
+ */
+interface Props {
+  /** The lines, or the id of a shape that is drawn elsewhere and may move. */
+  lines?: readonly string[];
+  shape?: string;
+  skin?: string | undefined;
+  colour: string;
+  /** How much the drawing is scaled where it stands: its tubes stay as thick as all the others. */
+  scale?: number;
+  /** The tubes of the sign itself are thicker, with a white core. */
+  sign?: boolean;
+}
+
+const { lines = [], shape, skin, colour, scale = 1, sign = false } = Astro.props;
+/** The light around a big tube fades in small steps, or one would see its edge. */
+const LIGHT = [66, 55, 45, 36, 28, 21];
+const LAYERS = sign ? ["tube", "core"] : ["halo", "glow", "tube"];
+---
+
+<g class:list={["neon", { sign }]} style={`--c: ${colour}; --k: ${scale}`}>
+  {skin && <path class="skin" d={skin} />}
+  {skin === undefined && shape && <use class="skin" href={`#${shape}`} />}
+  {sign &&
+    LIGHT.map((width) => (
+      <g class="light" stroke-width={width}>
+        {lines.map((d) => (
+          <path d={d} />
+        ))}
+      </g>
+    ))}
+  {LAYERS.map((layer) => (
+    <g class={layer}>{shape ? <use href={`#${shape}`} /> : lines.map((d) => <path d={d} />)}</g>
+  ))}
+</g>
+
+<style>
+  .neon {
+    --w: 1;
+    fill: none;
+    stroke: var(--c);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sign {
+    --w: 3;
+  }
+
+  .skin {
+    fill: #060920;
+    stroke: #060920;
+    stroke-width: calc(15px / var(--k));
+  }
+
+  .halo {
+    stroke-width: calc(var(--w) * 21px / var(--k));
+    opacity: 0.09;
+  }
+
+  .glow {
+    stroke-width: calc(var(--w) * 11px / var(--k));
+    opacity: 0.2;
+  }
+
+  .light {
+    opacity: 0.055;
+  }
+
+  .tube {
+    stroke-width: calc(var(--w) * 4.4px / var(--k));
+  }
+
+  .core {
+    stroke: #ffffff;
+    stroke-width: calc(var(--w) * 2px / var(--k));
+    opacity: 0.92;
+  }
+</style>

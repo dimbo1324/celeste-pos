@@ -1,0 +1,71 @@
+---
+/**
+ * The Go gopher in neon, drawn for this page after the character of Renée French (CC BY 4.0). In a box
+ * of 300 by 400, cut off below: it looks out of the zero (scripts/lost.ts moves it and its eyes).
+ */
+import Neon from "./Neon.astro";
+
+interface Props {
+  scale: number;
+}
+
+const { scale } = Astro.props;
+const BODY =
+  "M32 420 L32 290 C30 226 40 178 42 124 C44 58 84 14 150 14 C216 14 256 58 258 124 C260 178 270 226 268 290 L268 420";
+const LINES = [
+  BODY,
+  "M52 74 C30 72 24 54 36 40 C46 28 66 30 78 44",
+  "M248 74 C270 72 276 54 264 40 C254 28 234 30 222 44",
+  "M150 164 C128 158 112 170 114 184 C116 198 134 202 150 196 C166 202 184 198 186 184 C188 170 172 158 150 164",
+  "M139 199 V216 Q139 221 144 221 H156 Q161 221 161 216 V199 M150 200 V219",
+];
+const EYES = [
+  "M145 112 a47 47 0 1 1 -94 0 a47 47 0 1 1 94 0",
+  "M249 112 a47 47 0 1 1 -94 0 a47 47 0 1 1 94 0",
+];
+---
+
+<g>
+  <Neon lines={LINES} skin={`${BODY}Z`} colour="#4fdcff" scale={scale} />
+  <g class="eyes">
+    <Neon lines={EYES} skin={EYES.join("")} colour="#e9fbff" scale={scale} />
+    <g data-lost-pupils>
+      <circle cx="98" cy="112" r="17"></circle>
+      <circle cx="202" cy="112" r="17"></circle>
+      <circle class="spark" cx="104" cy="105" r="5.5"></circle>
+      <circle class="spark" cx="208" cy="105" r="5.5"></circle>
+    </g>
+  </g>
+  <ellipse class="nose" cx="150" cy="157" rx="17" ry="11"></ellipse>
+</g>
+
+<style>
+  circle,
+  .nose {
+    fill: #bff3ff;
+  }
+
+  .spark {
+    fill: #060920;
+  }
+
+  .eyes {
+    transform-origin: 150px 112px;
+  }
+
+  :global(html.motion) .eyes {
+    animation: lost-blink 5.3s linear infinite;
+  }
+
+  @keyframes lost-blink {
+    0%,
+    94.5%,
+    97.5%,
+    100% {
+      transform: none;
+    }
+    96% {
+      transform: scaleY(0.08);
+    }
+  }
+</style>

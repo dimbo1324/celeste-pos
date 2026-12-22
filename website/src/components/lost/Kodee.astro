@@ -1,0 +1,84 @@
+---
+/**
+ * Kodee, the character of Kotlin, in neon: drawn for this page after the original of JetBrains s.r.o.
+ * (CC BY 4.0). In a box of 260 by 270; it waves from its window.
+ */
+import Neon from "./Neon.astro";
+
+interface Props {
+  scale: number;
+}
+
+const { scale } = Astro.props;
+const BODY =
+  "M44 46 C44 28 62 20 76 32 L122 74 Q130 81 138 74 L184 32 C198 20 216 28 216 46 L216 192 C216 214 200 230 178 230 L82 230 C60 230 44 214 44 192Z";
+---
+
+<g>
+  <Neon
+    lines={["M100 230 V262 H86", "M160 230 V262 H174", "M44 150 C24 160 18 178 20 196"]}
+    colour="#a06bff"
+    scale={scale}
+  />
+  <g class="arm">
+    <Neon lines={["M216 150 C236 140 246 120 244 98"]} colour="#ff5fb0" scale={scale} />
+  </g>
+  <Neon lines={[BODY]} skin={BODY} colour="#e24bff" scale={scale} />
+  <Neon lines={["M112 176 Q130 192 148 176"]} colour="#ff8fd0" scale={scale} />
+  <g class="eyes">
+    <rect x="82" y="118" width="22" height="38" rx="11"></rect>
+    <rect x="156" y="118" width="22" height="38" rx="11"></rect>
+  </g>
+</g>
+
+<style>
+  rect {
+    fill: #ffd9f2;
+  }
+
+  .eyes {
+    transform-origin: 130px 137px;
+  }
+
+  .arm {
+    transform-origin: 216px 150px;
+  }
+
+  :global(html.motion) .eyes {
+    animation: lost-blink 6.1s 1.4s linear infinite;
+  }
+
+  :global(html.motion) .arm {
+    animation: lost-wave 7.4s 2s ease-in-out infinite;
+  }
+
+  @keyframes lost-blink {
+    0%,
+    94.5%,
+    97.5%,
+    100% {
+      transform: none;
+    }
+    96% {
+      transform: scaleY(0.08);
+    }
+  }
+
+  @keyframes lost-wave {
+    0%,
+    22%,
+    100% {
+      transform: none;
+    }
+    3%,
+    9%,
+    15% {
+      transform: rotate(-20deg);
+    }
+    6%,
+    12%,
+    18% {
+      transform: rotate(16deg);
+    }
+  }
+</style>

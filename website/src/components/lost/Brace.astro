@@ -1,0 +1,75 @@
+---
+/**
+ * TypeScript has no character of its own, so this one was made for the page: a key whose eyes are the
+ * colon that every type is written after, and whose arms are the braces. It believes nobody: its mouth
+ * is a flat line. In a box of 320 by 260.
+ */
+import Neon from "./Neon.astro";
+
+interface Props {
+  scale: number;
+}
+
+const { scale } = Astro.props;
+const KEY =
+  "M110 34 H210 Q244 34 244 68 V176 Q244 210 210 210 H110 Q76 210 76 176 V68 Q76 34 110 34Z";
+const ARMS = [
+  "M52 88 C34 88 36 104 36 114 C36 128 30 134 18 136 C30 138 36 144 36 158 C36 168 34 184 52 184",
+  "M268 88 C286 88 284 104 284 114 C284 128 290 134 302 136 C290 138 284 144 284 158 C284 168 286 184 268 184",
+];
+---
+
+<g>
+  <g class="arms">
+    <Neon lines={ARMS} colour="#9fd0ff" scale={scale} />
+  </g>
+  <Neon lines={[KEY]} skin={KEY} colour="#4d9bff" scale={scale} />
+  <Neon lines={["M126 160 H194"]} colour="#d6eaff" scale={scale} />
+  <g class="eyes">
+    <circle cx="128" cy="104" r="14"></circle>
+    <circle cx="192" cy="104" r="14"></circle>
+  </g>
+</g>
+
+<style>
+  circle {
+    fill: #d6eaff;
+  }
+
+  .eyes {
+    transform-origin: 160px 104px;
+  }
+
+  .arms {
+    transform-origin: 160px 136px;
+  }
+
+  :global(html.motion) .eyes {
+    animation: lost-blink 4.7s 0.6s linear infinite;
+  }
+
+  :global(html.motion) .arms {
+    animation: lost-hold 3.1s ease-in-out infinite alternate;
+  }
+
+  @keyframes lost-blink {
+    0%,
+    94.5%,
+    97.5%,
+    100% {
+      transform: none;
+    }
+    96% {
+      transform: scaleY(0.08);
+    }
+  }
+
+  @keyframes lost-hold {
+    from {
+      transform: none;
+    }
+    to {
+      transform: scaleX(0.93);
+    }
+  }
+</style>

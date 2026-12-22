@@ -1,0 +1,290 @@
+---
+/**
+ * The house with the number 404: a neon sign on a wall at night. Somebody lives in each digit (the
+ * characters of the four languages, in neon as well), and two snakes crawl around the tubes, over some
+ * and under others. When one of them comes through the nought, the gopher ducks (src/scripts/lost.ts).
+ * What is drawn here is a finished picture for a page without scripts or with less motion.
+ */
+import { SNAKES } from "../../data/snakes";
+import { guide, snake, trail } from "../../lib/snake";
+import Brace from "./Brace.astro";
+import Gopher from "./Gopher.astro";
+import Kodee from "./Kodee.astro";
+import Neon from "./Neon.astro";
+
+const FOUR = (x: number) => `M${x + 184} 96 L${x} 372 H${x + 256} M${x + 184} 96 V508`;
+const NOUGHT =
+  "M480 96 C558 96 608 176 608 302 C608 428 558 508 480 508 C402 508 352 428 352 302 C352 176 402 96 480 96Z";
+const DIGITS = [
+  { d: FOUR(52), colour: "#8ea6ff", name: "a" },
+  { d: NOUGHT, colour: "#ffc83d", name: "b" },
+  { d: FOUR(652), colour: "#8ea6ff", name: "c" },
+];
+const HEAD =
+  "M-34 0 C-34 -14 -24 -24 -8 -26 C10 -28 24 -22 36 -13 C46 -8 52 -5 52 0 C52 5 46 8 36 13 C24 22 10 28 -8 26 C-24 24 -34 14 -34 0Z";
+const snakes = SNAKES.map((one) => ({
+  ...one,
+  now: snake(guide(one.way), one.start, trail(one.start, one.shape), one.shape),
+}));
+---
+
+<svg class="house" viewBox="0 0 960 600" aria-hidden="true" data-lost>
+  <defs>
+    <pattern id="bricks" width="96" height="56" patternUnits="userSpaceOnUse">
+      <path d="M0 0 H96 M0 28 H96 M24 0 V28 M72 28 V56"></path>
+    </pattern>
+    <radialGradient id="lit" gradientUnits="userSpaceOnUse" cx="480" cy="300" r="780">
+      <stop offset="0" stop-color="#fff"></stop>
+      <stop offset="0.45" stop-color="#fff" stop-opacity="0.5"></stop>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id="cold">
+      <stop offset="0" stop-color="#4a5dff" stop-opacity="0.42"></stop>
+      <stop offset="1" stop-color="#4a5dff" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id="warm">
+      <stop offset="0" stop-color="#ffb63d" stop-opacity="0.34"></stop>
+      <stop offset="1" stop-color="#ffb63d" stop-opacity="0"></stop>
+    </radialGradient>
+    <mask id="wall" maskUnits="userSpaceOnUse" x="-1400" y="-500" width="3760" height="1100">
+      <rect x="-1400" y="-500" width="3760" height="1100" fill="url(#lit)"></rect>
+    </mask>
+    <linearGradient id="wet" gradientUnits="userSpaceOnUse" x1="0" y1="526" x2="0" y2="690">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.34"></stop>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+    </linearGradient>
+    <mask id="ground" maskUnits="userSpaceOnUse" x="-200" y="526" width="1360" height="180">
+      <rect x="-200" y="526" width="1360" height="180" fill="url(#wet)"></rect>
+    </mask>
+    <clipPath id="burrow">
+      <path d={NOUGHT}></path>
+    </clipPath>
+    {snakes.map((one, i) => (
+      <Fragment>
+        <path id={`snake-${i}`} data-lost-body={i} d={one.now.body} />
+        <clipPath id={`over-${i}`}>
+          {one.over.map(([x, y, w, h]) => (
+            <rect x={x} y={y} width={w} height={h} rx="20" />
+          ))}
+        </clipPath>
+      </Fragment>
+    ))}
+  </defs>
+
+  <g mask="url(#wall)">
+    <rect class="bricks" x="-1400" y="-500" width="3760" height="1020" fill="url(#bricks)"></rect>
+  </g>
+  <ellipse cx="180" cy="300" rx="430" ry="330" fill="url(#cold)"></ellipse>
+  <ellipse cx="780" cy="300" rx="430" ry="330" fill="url(#cold)"></ellipse>
+  <ellipse cx="480" cy="300" rx="330" ry="340" fill="url(#warm)"></ellipse>
+
+  <g transform="translate(130 271) scale(0.3)">
+    <Brace scale={0.3} />
+  </g>
+  <g transform="translate(739 270) scale(0.33)">
+    <Kodee scale={0.33} />
+  </g>
+  <g clip-path="url(#burrow)">
+    <rect x="340" y="90" width="280" height="430" fill="#060920"></rect>
+    <g data-lost-gopher>
+      <g transform="translate(384 226) scale(0.64)">
+        <Gopher scale={0.64} />
+      </g>
+    </g>
+  </g>
+
+  {snakes.map((one, i) => (
+    <g id={`crawler-${i}`} class="snake">
+      <Neon shape={`snake-${i}`} colour={one.colour} />
+      <path class="back" data-lost-back={i} d={one.now.back} stroke={one.colour} />
+      <g
+        data-lost-head={i}
+        transform={`translate(${one.now.x.toFixed(1)} ${one.now.y.toFixed(1)}) rotate(${one.now.angle.toFixed(1)})`}
+      >
+        <path class="tongue" d="M52 0 H72 L82 -8 M72 0 L82 8" />
+        <Neon lines={[HEAD]} skin={HEAD} colour={one.colour} />
+        <path class="slit" d="M6 -19 Q16 -20 24 -13 M6 19 Q16 20 24 13" />
+      </g>
+    </g>
+  ))}
+
+  <g id="digits">
+    {DIGITS.map(({ d, colour, name }) => (
+      <Fragment>
+        <path class="glass" d={d} />
+        <g class={`lamp ${name}`}>
+          <Neon lines={[d]} colour={colour} sign />
+        </g>
+      </Fragment>
+    ))}
+  </g>
+
+  {snakes.map((_, i) => (
+    <g clip-path={`url(#over-${i})`}>
+      <use href={`#crawler-${i}`} />
+    </g>
+  ))}
+
+  <g class="paws" data-lost-paws>
+    <Neon
+      lines={[
+        "M400 492 C396 474 408 464 420 468 C432 462 446 472 444 490",
+        "M516 490 C514 472 528 462 540 468 C552 464 564 474 560 492",
+      ]}
+      skin="M400 492 C396 474 408 464 420 468 C432 462 446 472 444 490Z M516 490 C514 472 528 462 540 468 C552 464 564 474 560 492Z"
+      colour="#4fdcff"
+    />
+  </g>
+
+  <path class="line" d="M-4000 520 H5000"></path>
+  <g mask="url(#ground)">
+    <use href="#digits" transform="translate(0 1040) scale(1 -1)"></use>
+  </g>
+</svg>
+
+<style>
+  .house {
+    display: block;
+    width: min(100%, 60rem, 84svh);
+    margin-inline: auto;
+    overflow: visible;
+  }
+
+  .bricks {
+    opacity: 0.16;
+  }
+
+  #bricks path {
+    fill: none;
+    stroke: #9db0ff;
+    stroke-width: 2;
+  }
+
+  /* The flat line of the site is the ground here: a flat line means no. */
+  .line {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 9;
+  }
+
+  /* A tube that is not lit. */
+  .glass {
+    fill: none;
+    stroke: #232c6b;
+    stroke-width: 15;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .back {
+    fill: none;
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-dasharray: 0.1 21;
+    opacity: 0.75;
+  }
+
+  .slit {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+
+  .tongue {
+    fill: none;
+    stroke: #ff5470;
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform-origin: 50px 0;
+  }
+
+  :global(html.motion) .tongue {
+    animation: lost-tongue 3.7s linear infinite;
+  }
+
+  @keyframes lost-tongue {
+    0%,
+    8%,
+    17%,
+    100% {
+      transform: scaleX(0);
+    }
+    3%,
+    6%,
+    12%,
+    15% {
+      transform: none;
+    }
+  }
+
+  /* It is switched on: a tube catches, goes out, catches again. The last one has a loose contact. */
+  :global(html.motion) .lamp {
+    animation: lost-on 1.5s linear both;
+  }
+
+  :global(html.motion) .lamp.b {
+    animation-delay: 0.28s;
+  }
+
+  :global(html.motion) .lamp.c {
+    animation:
+      lost-on 1.9s 0.5s linear both,
+      lost-loose 11s 5s linear infinite;
+  }
+
+  @keyframes lost-on {
+    0%,
+    11% {
+      opacity: 0;
+    }
+    12%,
+    15% {
+      opacity: 0.8;
+    }
+    16%,
+    31% {
+      opacity: 0.06;
+    }
+    32%,
+    34% {
+      opacity: 1;
+    }
+    35%,
+    40% {
+      opacity: 0.2;
+    }
+    41%,
+    55% {
+      opacity: 0.9;
+    }
+    56%,
+    59% {
+      opacity: 0.35;
+    }
+    60%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes lost-loose {
+    0%,
+    2.4%,
+    4.1%,
+    7%,
+    8.1%,
+    100% {
+      opacity: 1;
+    }
+    2.5%,
+    4% {
+      opacity: 0.25;
+    }
+    7.1%,
+    8% {
+      opacity: 0.12;
+    }
+  }
+</style>

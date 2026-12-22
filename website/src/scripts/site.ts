@@ -11,6 +11,7 @@ import { initHow } from "./how";
 import { initInside } from "./inside";
 import { initLangLinks } from "./lang";
 import { initLeave } from "./leave";
+import { initLost } from "./lost";
 import { initMe } from "./me";
 import { initMorph } from "./morph";
 import { initReveal } from "./reveal";
@@ -60,6 +61,7 @@ const scenes: [string, (el: HTMLElement) => void][] = [
   ["[data-sline]", initScrollLine],
   ["[data-demo]", initDemo],
   ["[data-tmode]", initTerminalMode],
+  ["[data-lost]", initLost],
 ];
 for (const [selector, init] of scenes) {
   const el = document.querySelector<HTMLElement>(selector);

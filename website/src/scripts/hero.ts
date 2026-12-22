@@ -1,29 +1,30 @@
 /**
- * The first screen: the line is a string you pull, then a smile that springs.
+ * The first screen: the line is a string you pull like a slingshot, the coin on it is what it throws.
  *
- * States: idle (night, flat line) → drag (the line follows the pointer, the coin rolls towards the
- * lowest point) → yes (let go: the line springs into a smile, the coin rolls to the middle, pops
- * into the sun with a tick, the day comes) → day. A short pull springs back flat ("no"). In the
- * day, the coin is a button that brings the night back. The keyboard runs the same pull. On a phone
- * a button stands under the words of the day, and the line hangs high enough to leave it room; the
- * coin rolls to the lower side when the phone is tilted (src/lib/roll.ts).
+ * Night: a flat line, the coin shows a price. Pull the line down anywhere (the dot in the middle, the
+ * line itself, or the coin): the coin rolls into the fold and starts to spin, the harder the line is
+ * pulled the faster. Let go: the line throws the coin, it turns over in the air, the line under it
+ * bends into a smile and catches it with the tick up, and the day comes. A short pull only makes it hop:
+ * "no". By day the same slingshot works again; a click on the coin brings the night back, and the line
+ * throws it back to its place. The keyboard, a tap and "Less motion" get there as well. On a phone a
+ * button stands under the words of the day, and the coin rolls to the lower side when the phone is tilted.
+ *
+ * What moves by itself is src/lib/sling.ts; here is what the hand does, and the drawing.
  */
 import { SUN } from "../lib/palette";
-import { type Ball, STICK, roll, slopeOf } from "../lib/roll";
+import { STICK, slopeOf } from "../lib/roll";
+import { sling } from "../lib/sling";
 import { buzz } from "./buzz";
 import { glide } from "./glide";
 import {
   animate,
   clamp,
   easeInOut,
-  easeOut,
   lerp,
   mix,
   reducedMotion,
   smooth,
   smoothSpan,
-  span,
-  spring,
   touchScreen,
 } from "./motion";
 
@@ -32,8 +33,14 @@ const BLUE = "#2E8BFF";
 const KEY = "celeste-hero";
 const FOOT = 34; // px at the bottom of a phone that belong to the line of the scroll
 const LEAD = 450; // ms after the day has come before the page leads on to the button
+const NEAR = 34; // px from the line at which a mouse can take hold of it
+const LEAST = 0.22; // of the depth of the smile: a shorter pull says "no"
+const RESTLESS = 6500; // ms of stillness after which the coin hops once by itself
+const HOPS = 3; // so many times, then it lies still
 
-type State = "idle" | "drag" | "yes" | "no" | "day" | "reset";
+/** Night, the line in the hand, the coin on its way, day. */
+type State = "night" | "drag" | "air" | "day";
+type Time = "night" | "day";
 
 export function initHero(root: HTMLElement): void {
   const q = <T extends Element>(sel: string) => root.querySelector<T>(sel) as T;
@@ -42,8 +49,7 @@ export function initHero(root: HTMLElement): void {
   const line = q<SVGPathElement>("[data-line]");
   const ground = q<SVGPathElement>("[data-ground]");
   const coin = q<HTMLButtonElement>("[data-coin]");
-  const label = q<HTMLElement>("[data-coin-label]");
-  const check = q<SVGElement>("[data-coin-check]");
+  const body = q<HTMLElement>("[data-coin-body]");
   const glow = q<HTMLElement>("[data-glow]");
   const hint = q<HTMLElement>("[data-hint]");
   const paid = q<HTMLElement>("[data-paid]");
@@ -53,33 +59,44 @@ export function initHero(root: HTMLElement): void {
   const announce = q<HTMLElement>("[data-announce]");
   const html = document.documentElement;
   const reduce = reducedMotion();
+  const touch = touchScreen();
   const dark = () => html.dataset.theme === "dark";
 
   // Geometry of the stage, in CSS pixels.
   let W = 1;
   let H = 1;
-  let y0 = 0;
-  let dF = 1;
+  let y0 = 0; // the flat line
+  let dF = 1; // how deep the smile is
   let r = 40;
-  let x0 = 0;
+  let high = 1; // how far up the coin may fly
+  let thick = 8; // the line
 
-  const s = {
-    d: 0, // depth of the line under its apex
-    ax: 0, // apex x
-    tent: 0, // 1 while held at a point, 0 for a round smile
-    pluck: 0, // a vibration of the whole string
-    cx: 0, // coin x
-    angle: 0, // coin rotation, radians
-    lift: 0, // coin above the line (the drop at the start)
-    done: 0, // the tick replaces the price
-    pop: 1,
-    day: 0,
-    hint: 1,
-    handle: 1,
+  const it = sling();
+  let state: State = html.dataset.hero === "day" ? "day" : "night";
+  /** What the coin is on its way to. */
+  let next: Time = state === "day" ? "day" : "night";
+
+  /** How far the picture is, 0 to 1, and where it goes. */
+  const look = { day: 0, paid: 0, hint: 1, handle: 1 };
+  const goal = { ...look };
+  const PACE = { day: 0.62, paid: 4, hint: 4, handle: 6 }; // a second
+  const lookAt = (time: Time) =>
+    Object.assign(
+      goal,
+      time === "day"
+        ? { day: 1, paid: 1, hint: 0, handle: 0 }
+        : { day: 0, paid: 0, hint: 1, handle: 1 },
+    );
+  const homeOf = (time: Time) => (time === "day" ? W / 2 : W * 0.75);
+
+  /** Everything stands where it belongs, at once. */
+  const settle = (time: Time) => {
+    it.calm();
+    it.shape(time === "day" ? dF : 0, true);
+    it.put(homeOf(time));
+    it.coin.flip = time === "day" ? Math.PI : 0;
+    Object.assign(look, lookAt(time));
   };
-
-  let state: State = html.dataset.hero === "day" ? "day" : "idle";
-  let stop: (() => void) | null = null;
 
   const measure = () => {
     W = Math.max(1, stage.clientWidth);
@@ -95,39 +112,34 @@ export function initHero(root: HTMLElement): void {
       const air = parseFloat(getComputedStyle(stage).marginTop) || 0;
       y0 = Math.round(clamp(H - below - dF, 2 * r - air + 4, y0));
     }
-    x0 = W * 0.75;
+    line.style.strokeWidth = "";
+    thick = parseFloat(getComputedStyle(line).strokeWidth) || 8;
+    const top = stage.getBoundingClientRect().top + scrollY;
+    high = clamp((top + y0 - 2 * r - 16) * 0.86, r * 2.5, innerHeight * 0.62);
+    it.size({ width: W, level: y0, r, deep: dF * 1.2, high });
     scene.setAttribute("viewBox", `0 0 ${W} ${H}`);
     hint.style.top = `${y0 + 28}px`;
     paid.style.top = `${y0 + dF + r * (button ? 0.45 : 0.6)}px`;
     if (button) own.style.top = `${y0 + dF + r * 0.45 + paid.offsetHeight + 12}px`;
-    if (state === "day") Object.assign(s, { d: dF, ax: W / 2, cx: W / 2 });
-    if (state === "idle") Object.assign(s, { ax: W / 2, cx: x0 });
+    strip.style.top = `${y0 - NEAR}px`;
+    strip.style.height = `${dF + 2 * NEAR}px`;
   };
-
-  const shape = (x: number) => {
-    const left = x < s.ax;
-    const u = Math.min(
-      1.2,
-      left ? (s.ax - x) / Math.max(1, s.ax) : (x - s.ax) / Math.max(1, W - s.ax),
-    );
-    const round = 1 - u * u;
-    const point = Math.pow(Math.max(0, 1 - u), 1.12);
-    return lerp(round, point, s.tent * 0.85);
-  };
-  const lineY = (x: number) => y0 + s.d * shape(x) + s.pluck * Math.sin((Math.PI * x) / W);
 
   const render = () => {
-    const n = 72;
+    const n = 80;
     let d = "";
     for (let i = 0; i <= n; i++) {
       // A little past both edges, so the round caps never show.
       const x = -12 + (i / n) * (W + 24);
-      d += `${i ? "L" : "M"}${x.toFixed(1)} ${lineY(x).toFixed(2)}`;
+      d += `${i ? "L" : "M"}${x.toFixed(1)} ${it.line(x).toFixed(2)}`;
     }
     line.setAttribute("d", d);
     ground.setAttribute("d", `${d} L${W + 12} ${H + 4} L-12 ${H + 4}Z`);
+    // A band that is stretched gets thinner.
+    const pull = (it.held?.deep ?? 0) / (dF * 1.35);
+    line.style.strokeWidth = `${(thick * (1 - 0.34 * pull)).toFixed(2)}px`;
 
-    const day = s.day;
+    const day = state === "drag" ? look.day : smooth(look.day);
     const isDark = dark();
     root.style.setProperty("--day", day.toFixed(3));
     root.style.setProperty(
@@ -139,29 +151,52 @@ export function initHero(root: HTMLElement): void {
       ? mix("#080C30", "#0A0E2E", day)
       : mix(mix("#080C30", "#3D3B86", smoothSpan(0, 0.5, day)), "#FFFFFF", smoothSpan(0.5, 1, day));
 
-    const cy = lineY(s.cx) - r - s.lift;
-    coin.style.transform = `translate(${(s.cx - r).toFixed(1)}px, ${(cy - r).toFixed(1)}px) scale(${s.pop.toFixed(3)})`;
-    label.style.opacity = String(1 - s.done);
-    label.style.transform = `rotate(${(s.angle * (1 - s.done)).toFixed(3)}rad)`;
-    check.style.opacity = String(s.done);
-    glow.style.transform = `translate(${s.cx.toFixed(1)}px, ${cy.toFixed(1)}px)`;
+    const { x, y, angle, flip, spin, press } = it.coin;
+    coin.style.transform = `translate(${(x - r).toFixed(1)}px, ${(y - r).toFixed(1)}px) scale(${(1 + press * 0.55).toFixed(3)}, ${(1 - press).toFixed(3)})`;
+    body.style.transform = `rotateY(${spin.toFixed(3)}rad) rotateX(${flip.toFixed(3)}rad) rotateZ(${angle.toFixed(3)}rad)`;
+    // The light comes from above: a face that turns up shines, one that turns down gets darker.
+    const face = Math.sign(Math.cos(flip) * Math.cos(spin)) || 1;
+    const shine = face * (Math.sin(flip) * Math.cos(spin) * 0.8 + Math.sin(spin) * 0.6);
+    coin.style.setProperty("--shine", clamp(shine).toFixed(3));
+    coin.style.setProperty("--shade", clamp(-shine).toFixed(3));
+    coin.classList.toggle("turns", Math.abs(Math.sin(flip)) + Math.abs(Math.sin(spin)) > 0.01);
+    glow.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     glow.style.opacity = String(smoothSpan(0.3, 1, day) * (isDark ? 0.62 : 1));
-    hint.style.opacity = String(s.hint);
-    paid.style.opacity = String(s.done);
-    paid.style.transform = `translateY(${(14 * (1 - s.done)).toFixed(1)}px)`;
-    const hy = lineY(s.ax);
-    handle.style.transform = `translate(${s.ax.toFixed(1)}px, ${hy.toFixed(1)}px) scale(${s.handle.toFixed(3)})`;
-    handle.style.opacity = String(s.handle);
+    hint.style.opacity = String(smooth(look.hint));
+    paid.style.opacity = String(smooth(look.paid));
+    paid.style.transform = `translateY(${(14 * (1 - look.paid)).toFixed(1)}px)`;
+    const at = it.held ? it.held.at * W : W / 2;
+    handle.style.transform = `translate(${at.toFixed(1)}px, ${it.line(at).toFixed(1)}px) scale(${look.handle.toFixed(3)})`;
+    handle.style.opacity = String(look.handle);
     html.dataset.top = day > 0.76 ? "sky" : "night";
   };
 
-  const play = (frame: (t: number) => boolean) => {
-    stop?.();
-    stop = animate((t) => {
-      const going = frame(t);
+  // ---- the clock: it runs while anything moves ----
+
+  let running = false;
+  let pull: ((t: number) => void) | null = null; // the pull that plays by itself
+  const wake = () => {
+    if (running) return;
+    running = true;
+    let before = -1;
+    animate((t) => {
+      const dt = before < 0 ? 1 / 60 : clamp(t - before, 0.001, 0.05);
+      before = t;
+      pull?.(dt);
+      const flying = !it.coin.on;
+      it.step(dt);
+      if (state === "air" && flying && it.coin.on) land();
+      let going = false;
+      for (const key of ["day", "paid", "hint", "handle"] as const) {
+        const away = goal[key] - look[key];
+        const most = (state === "drag" ? 9 : PACE[key]) * dt;
+        look[key] += clamp(away, -most, most);
+        if (look[key] !== goal[key]) going = true;
+      }
       render();
-      if (!going) stop = null;
-      return going;
+      running = going || !it.still || state === "drag";
+      if (!running) restless();
+      return running;
     });
   };
 
@@ -174,20 +209,11 @@ export function initHero(root: HTMLElement): void {
     if (on) coin.setAttribute("aria-label", coin.dataset.labelReplay ?? "");
     else coin.removeAttribute("aria-label");
   };
+  let keys = false; // the last pull came from the keyboard
 
-  const finishDay = (fromKeyboard: boolean) => {
+  const isDay = () => {
+    const again = html.dataset.hero === "day";
     state = "day";
-    Object.assign(s, {
-      d: dF,
-      ax: W / 2,
-      cx: W / 2,
-      tent: 0,
-      done: 1,
-      pop: 1,
-      day: 1,
-      hint: 0,
-      handle: 0,
-    });
     html.dataset.hero = "day";
     try {
       sessionStorage.setItem(KEY, "day");
@@ -195,96 +221,20 @@ export function initHero(root: HTMLElement): void {
       /* private mode: the day just isn't remembered */
     }
     setReplay(true);
+    lookAt("day");
+    if (again) return;
     announce.textContent = paid.textContent ?? "";
-    if (fromKeyboard) coin.focus({ preventScroll: true });
-    render();
+    if (keys) coin.focus({ preventScroll: true });
     // On a low screen the button comes up under its edge: the page leads there, just far enough.
     const hidden = own.offsetHeight ? own.getBoundingClientRect().bottom + 20 - innerHeight : 0;
     if (hidden > 0 && hidden < innerHeight * 0.3) setTimeout(() => glide(hidden), LEAD);
   };
-
-  const yes = (fromKeyboard = false) => {
-    if (reduce) return finishDay(fromKeyboard);
-    buzz("yes");
-    state = "yes";
-    const d0 = s.d;
-    const ax0 = s.ax;
-    const cx0 = s.cx;
-    const day0 = s.day;
-    const a0 = s.angle;
-    const wobble = 0.032 * W;
-    play((t) => {
-      s.tent = Math.exp(-7 * t);
-      s.d = lerp(d0, dF, spring(t / 1.15, 2.6, 4.6));
-      s.ax = lerp(ax0, W / 2, easeOut(clamp(t / 0.5)));
-      const wob = t > 0.2 ? wobble * Math.exp(-2.6 * (t - 0.2)) * Math.sin((t - 0.2) * 6.4) : 0;
-      s.cx = lerp(cx0, W / 2, easeOut(clamp(t / 0.6))) + wob;
-      s.angle = a0 + (s.cx - cx0) / r;
-      s.done = smooth(span(t, 0.55, 0.85));
-      s.pop = 1 + 0.22 * Math.sin(Math.PI * span(t, 0.5, 0.95));
-      s.day = lerp(day0, 1, smooth(span(t, 0, 1.5)));
-      s.hint = Math.min(s.hint, 1 - span(t, 0, 0.25));
-      s.handle = 1 - span(t, 0, 0.2);
-      if (t < 2.3) return true;
-      finishDay(fromKeyboard);
-      return false;
-    });
+  const isNight = () => {
+    state = "night";
+    lookAt("night");
+    if (keys) handle.focus({ preventScroll: true });
   };
-
-  const no = () => {
-    buzz("no");
-    state = "no";
-    const d0 = s.d;
-    const cx0 = s.cx;
-    const day0 = s.day;
-    const a0 = s.angle;
-    if (reduce) {
-      Object.assign(s, { d: 0, tent: 0, cx: x0, day: 0, hint: 1, angle: 0 });
-      state = "idle";
-      render();
-      return;
-    }
-    play((t) => {
-      s.tent = Math.exp(-7 * t);
-      s.d = d0 * (1 - spring(t / 0.9, 2.4, 5));
-      s.cx = lerp(cx0, x0, easeOut(clamp(t / 0.7)));
-      s.angle = a0 + (s.cx - cx0) / r;
-      s.day = lerp(day0, 0, smooth(span(t, 0, 0.6)));
-      s.hint = Math.max(s.hint, span(t, 0.3, 0.6));
-      if (t < 1.3) return true;
-      Object.assign(s, { d: 0, tent: 0, hint: 1 });
-      state = "idle";
-      return false;
-    });
-  };
-
-  const release = (fromKeyboard = false) => (s.d < dF * 0.22 ? no() : yes(fromKeyboard));
-
-  /** The keyboard, a tap or a click on the handle: the same pull, played by itself. */
-  const autoPull = (fromKeyboard: boolean) => {
-    if (state !== "idle") return;
-    if (reduce) return finishDay(fromKeyboard);
-    state = "drag";
-    s.pluck = 0;
-    const cx0 = s.cx;
-    const a0 = s.angle;
-    play((t) => {
-      s.tent = 1;
-      s.ax = W / 2;
-      s.d = easeInOut(clamp(t / 0.75)) * dF * 1.22;
-      s.cx = lerp(cx0, W / 2, smooth(span(t, 0.1, 0.85)) * 0.78);
-      s.angle = a0 + (s.cx - cx0) / r;
-      s.day = 0.34 * clamp(s.d / dF);
-      s.hint = 1 - span(t, 0, 0.25);
-      if (t < 0.8) return true;
-      release(fromKeyboard);
-      return false;
-    });
-  };
-
-  const replay = () => {
-    if (state !== "day") return;
-    state = "reset";
+  const forgetDay = () => {
     delete html.dataset.hero;
     try {
       sessionStorage.removeItem(KEY);
@@ -293,192 +243,259 @@ export function initHero(root: HTMLElement): void {
     }
     setReplay(false);
     announce.textContent = "";
-    const after = () => {
-      Object.assign(s, {
-        d: 0,
-        tent: 0,
-        cx: x0,
-        angle: 0,
-        done: 0,
-        pop: 1,
-        day: 0,
-        hint: 1,
-        handle: 1,
-        ax: W / 2,
-      });
-      state = "idle";
-      handle.focus({ preventScroll: true });
-    };
+  };
+
+  /** The coin is back on the line for the first time after a throw. */
+  const land = () => {
+    if (next === "day") {
+      buzz("yes");
+      root.classList.remove("lands");
+      void root.offsetWidth; // so that the rays start anew
+      root.classList.add("lands");
+      isDay();
+    } else isNight();
+  };
+
+  /** Throws the coin: where to, how high at least, and which side it shows then. */
+  const shoot = (to: Time, low: number, top: number) => {
+    next = to;
+    state = "air";
+    it.home(homeOf(to));
+    // The flat line throws and only then bends to catch; a smile throws by falling flat.
+    if (to === "night") it.shape(0);
+    it.release({
+      x: homeOf(to),
+      low: high * low,
+      high: high * top,
+      side: to === "day" ? 1 : 0,
+      deep: to === "day" ? dF : 0,
+    });
+    Object.assign(goal, { day: to === "day" ? 1 : 0, paid: 0, hint: 0, handle: 0 });
+    wake();
+  };
+
+  const release = (from: Time) => {
+    const deep = it.held?.deep ?? 0;
+    // The harder it is pulled, the higher the coin flies.
+    if (deep >= dF * LEAST)
+      return shoot("day", lerp(0.32, 0.96, clamp(deep / (dF * 1.15)) ** 1.4), 1);
+    // Too short: the line falls flat again, the coin hops and rolls back.
+    it.release(null);
+    it.hop(clamp(deep * 0.9, 3, r));
+    if (from === "day") return isDay();
+    buzz("no");
+    isNight();
+  };
+
+  /** The keyboard, a tap or a click on the handle: the same pull, played by itself. */
+  const autoPull = (from: Time, fromKeyboard: boolean) => {
+    if (state !== from) return;
+    keys = fromKeyboard;
     if (reduce) {
-      after();
+      settle("day");
+      isDay();
       render();
       return;
     }
-    const d0 = s.d;
-    const cx0 = s.cx;
-    play((t) => {
-      s.done = 1 - smooth(span(t, 0, 0.3));
-      s.pop = 1 + 0.12 * Math.sin(Math.PI * span(t, 0, 0.3));
-      s.day = 1 - smooth(span(t, 0.1, 1.2));
-      s.tent = 0;
-      s.d = d0 * (1 - spring(span(t, 0.15, 1.45), 2.4, 5));
-      s.cx = lerp(cx0, x0, easeInOut(span(t, 0.2, 1.1)));
-      s.angle = (s.cx - cx0) / r;
-      s.hint = span(t, 1, 1.3);
-      s.handle = span(t, 1, 1.3);
-      if (t < 1.5) return true;
-      after();
-      return false;
-    });
+    state = "drag";
+    Object.assign(goal, { hint: 0 });
+    let t = 0;
+    pull = (dt) => {
+      t += dt;
+      const k = easeInOut(clamp(t / 0.85));
+      it.hold(W / 2, k * dF * 1.24);
+      if (from === "night") goal.day = 0.34 * k;
+      if (t < 0.95) return;
+      pull = null;
+      release(from);
+    };
+    wake();
   };
 
-  // ---- pointer: drag the line ----
+  const replay = () => {
+    if (state !== "day") return;
+    keys = document.activeElement === coin;
+    forgetDay();
+    if (!reduce) return shoot("night", 0.3, 0.62);
+    settle("night");
+    isNight();
+    render();
+  };
 
-  let drag: { id: number; x: number; y: number; t: number; moved: number } | null = null;
-  let follow: (() => void) | null = null;
+  // ---- the hand ----
+
+  let drag: { id: number; y: number; t: number; moved: number; from: Time; on: Element } | null =
+    null;
   let suppressClick = false;
-
-  const localX = (clientX: number) => clientX - stage.getBoundingClientRect().left;
+  let notch = 0; // how far the line has clicked, like the band of a crossbow
+  const local = (e: PointerEvent) => {
+    const box = stage.getBoundingClientRect();
+    return { x: e.clientX - box.left, y: e.clientY - box.top };
+  };
 
   const onDown = (e: PointerEvent) => {
-    if (e.button !== 0 || (state !== "idle" && state !== "no")) return;
-    e.preventDefault();
+    if (e.button !== 0 || (state !== "night" && state !== "day")) return;
+    const { x, y } = local(e);
+    const on = e.currentTarget as Element;
+    if (on === strip && Math.abs(y - it.line(x)) > NEAR) return;
+    // A finger on the coin may only want to scroll: it takes the line once it moves down.
+    if (on !== coin || e.pointerType === "mouse") e.preventDefault();
     suppressClick = true;
-    stop?.();
-    (e.currentTarget as Element).setPointerCapture(e.pointerId);
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 };
+    drag = { id: e.pointerId, y: e.clientY, t: performance.now(), moved: 0, from: state, on };
+    if (reduce) return;
+    on.setPointerCapture(e.pointerId);
     state = "drag";
+    notch = 0;
     root.classList.add("dragging");
-    s.pluck = 0;
-    s.tent = 1;
-    s.ax = clamp(e.currentTarget === handle ? W / 2 : localX(e.clientX), W * 0.2, W * 0.8);
-    const a0 = s.angle;
-    const cx0 = s.cx;
-    // The coin follows the slope with a little lag, from where it stood; the hint fades.
-    follow = animate(() => {
-      const target = lerp(cx0, s.ax, smooth(clamp(s.d / (dF * 0.9))));
-      s.cx += (target - s.cx) * 0.12;
-      s.angle = a0 + (s.cx - cx0) / r;
-      s.day = 0.34 * clamp(s.d / dF);
-      s.hint = Math.max(0, s.hint - 0.08);
-      render();
-      return drag !== null;
-    });
+    const at = on === handle ? W / 2 : on === coin ? it.coin.x : x;
+    it.hold(clamp(at, W * 0.12, W * 0.88), 0);
+    wake();
   };
 
   const onMove = (e: PointerEvent) => {
     if (!drag || e.pointerId !== drag.id) return;
     const dy = e.clientY - drag.y;
-    drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.x, dy));
-    const max = dF * 1.35;
-    const raw = Math.max(0, dy);
-    s.d = max * (1 - Math.exp(-raw / max));
-    s.ax = lerp(s.ax, clamp(localX(e.clientX), W * 0.2, W * 0.8), 0.35);
+    drag.moved = Math.max(drag.moved, Math.abs(dy));
+    if (reduce || !it.held) return;
+    // By day the line hangs low already: it stops above the edge of the screen.
+    const max = drag.from === "day" ? clamp(H - y0 - dF - 16, dF * 0.45, dF * 1.35) : dF * 1.35;
+    const deep = max * (1 - Math.exp(-Math.max(0, dy) / max));
+    const to = clamp(local(e).x, W * 0.12, W * 0.88);
+    it.hold(lerp(it.held.at * W, to, 0.35), deep);
+    // The band clicks as it is drawn, and the coin on it jumps every time.
+    const step = Math.floor(deep / (dF * 0.24));
+    if (step > notch) it.hop(r * lerp(0.3, 0.6, clamp(deep / dF)));
+    notch = step;
+    if (drag.from === "night") {
+      goal.day = 0.34 * clamp(deep / dF);
+      goal.hint = 1 - clamp(deep / (dF * 0.2));
+    } else goal.paid = deep > 6 ? 0 : 1;
   };
 
   const onUp = (e: PointerEvent) => {
     if (!drag || e.pointerId !== drag.id) return;
+    const { from, on } = drag;
     const tap = drag.moved < 8 && performance.now() - drag.t < 450;
     drag = null;
-    follow?.();
-    follow = null;
     root.classList.remove("dragging");
-    if (tap) {
-      state = "idle";
-      autoPull(false);
-    } else release(false);
+    if (!tap) return void (it.held ? release(from) : 0);
+    if (state === "drag") {
+      it.release(null);
+      state = from;
+    }
+    keys = false;
+    if (e.type === "pointercancel") lookAt(from);
+    else if (on === coin && from === "day") replay();
+    else if (from === "night" && on === coin) it.hop(r * 1.4);
+    else autoPull(from, false);
+    wake();
   };
 
-  for (const el of [handle, strip]) {
+  for (const el of [handle, strip, coin]) {
     el.addEventListener("pointerdown", onDown);
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerup", onUp);
     el.addEventListener("pointercancel", onUp);
   }
+  // Safari does not know `touch-action: pan-down`: a finger that pulls the coin down keeps the page still.
+  coin.addEventListener(
+    "touchmove",
+    (e) => {
+      const y = e.touches[0]?.clientY ?? 0;
+      if (drag && y > drag.y && e.cancelable) e.preventDefault();
+    },
+    { passive: false },
+  );
 
-  handle.addEventListener("click", (e) => {
+  const byKey = (from: Time) => (e: MouseEvent) => {
     if (suppressClick) {
       suppressClick = false;
       return;
     }
     e.preventDefault();
-    autoPull(true);
-  });
-  handle.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      autoPull(true);
-    }
-  });
-  coin.addEventListener("click", () => replay());
-
-  // ---- a tilted phone ----
-
-  /** How steep the line is on the screen because of the hand, above zero down to the right. */
-  let tilt = 0;
-  let rolling = false;
-  const free = () => state === "idle" || state === "day";
-  /** The line under the coin as the coin feels it: its own bend and the tilt together. */
-  const slope = () => tilt + (lineY(s.cx + 1) - lineY(s.cx - 1)) / 2;
-  /** On the flat line it takes a real tilt to move; in the smile the coin finds the lowest point. */
-  const stick = () => (state === "day" ? 0.015 : STICK);
-  const rollOn = () => {
-    if (rolling || !free() || s.lift || Math.abs(slope()) < stick()) return;
-    rolling = true;
-    let ball: Ball = { x: s.cx, v: 0 };
-    let before = 0;
-    animate((t) => {
-      const next = roll(ball, slope(), Math.min(0.032, t - before), [r + 6, W - r - 6], stick());
-      rolling = free() && (t === 0 || next.x !== ball.x || next.v !== 0);
-      if (!free()) return false;
-      before = t;
-      s.angle += (next.x - ball.x) / r;
-      s.cx = next.x;
-      ball = next;
-      render();
-      return rolling;
-    });
+    if (from === "night") autoPull("night", true);
+    else replay();
   };
+  handle.addEventListener("click", byKey("night"));
+  coin.addEventListener("click", byKey("day"));
+  for (const [el, from] of [
+    [handle, "night"],
+    [coin, "day"],
+  ] as const)
+    el.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowDown") return;
+      e.preventDefault();
+      autoPull(from, true);
+    });
+
+  // A mouse that runs over the line plucks it, and near it the hand opens.
+  if (!touch && !reduce) {
+    let last: { above: boolean; y: number; t: number } | null = null;
+    stage.addEventListener("pointermove", (e) => {
+      const { x, y } = local(e);
+      const away = y - it.line(x);
+      strip.style.cursor = Math.abs(away) < NEAR ? "" : "default";
+      const now = { above: away < 0, y, t: e.timeStamp };
+      if (last && last.above !== now.above && !drag && (state === "night" || state === "day")) {
+        const speed = ((now.y - last.y) / Math.max(8, now.t - last.t)) * 1000;
+        it.flick(x, clamp(speed * 0.9, -620, 620));
+        wake();
+      }
+      last = now;
+    });
+    stage.addEventListener("pointerleave", () => (last = null));
+  }
+
+  // ---- by itself ----
+
+  let seen = true;
+  let wait = 0;
+  let hops = 0;
+  /** After a while without anybody the coin hops once: it is not a picture. */
+  const restless = () => {
+    clearTimeout(wait);
+    if (reduce || !seen || hops >= HOPS) return;
+    wait = window.setTimeout(() => {
+      if (state !== "night" && state !== "day") return;
+      hops++;
+      it.hop(r * 0.55);
+      wake();
+    }, RESTLESS);
+  };
+
   const onTilt = ({ beta, gamma }: DeviceOrientationEvent) => {
     // Held upright a phone does not know which way it leans.
     if (beta === null || gamma === null || Math.abs(beta) > 80) return;
     const turned = screen.orientation?.angle ?? 0;
     const lean = turned === 90 ? beta : turned === 270 ? -beta : gamma;
     tilt = lerp(tilt, slopeOf(lean), 0.25);
-    rollOn();
+    // A hand is never level: what is less than that does not count.
+    it.lean(Math.abs(tilt) < STICK ? 0 : tilt);
+    if (!it.still) wake();
   };
+  let tilt = 0;
   // An iPhone keeps silent until a page asks for the permission: too much to ask for a coin.
-  const tilts = touchScreen() && !reduce;
+  const tilts = touch && !reduce;
 
   // ---- start ----
 
   measure();
-  if (state === "day") {
-    Object.assign(s, { d: dF, ax: W / 2, cx: W / 2, done: 1, day: 1, hint: 0, handle: 0 });
-    setReplay(true);
-  } else {
-    Object.assign(s, { ax: W / 2, cx: x0, day: 0 });
-  }
+  settle(next);
+  if (next === "day") setReplay(true);
   root.classList.add("live");
   render();
-
-  // The coin drops onto the line and the string trembles. Whoever pulls the line at once does not stop
-  // the fall: the coin lands all the same.
-  if (state === "idle" && !reduce) {
-    animate((t) => {
-      const falls = t < 2.4;
-      s.lift = t < 0.55 ? lerp(r * 7.2, 0, (t / 0.55) ** 2) : 0;
-      s.lift += t >= 0.55 && t < 1 ? r * 0.6 * Math.sin(Math.PI * span(t, 0.55, 1)) : 0;
-      if (state !== "idle") return falls;
-      s.pluck =
-        falls && t > 0.55 ? r * 0.17 * Math.exp(-3.2 * (t - 0.55)) * Math.sin((t - 0.55) * 22) : 0;
-      render();
-      return falls;
-    });
+  // The coin drops onto the line, and the string trembles.
+  if (state === "night" && !reduce) {
+    it.put(homeOf("night"), Math.min(high, r * 7.2));
+    wake();
   }
 
   new ResizeObserver(() => {
     measure();
+    if (state === "night" || state === "day") {
+      const falls = running && !it.coin.on;
+      if (!falls) settle(state);
+    }
     render();
   }).observe(stage);
   new MutationObserver(() => render()).observe(html, {
@@ -488,9 +505,10 @@ export function initHero(root: HTMLElement): void {
 
   // Rest the pulse, and the feeling for the tilt, while the first screen is out of sight.
   new IntersectionObserver(([entry]) => {
-    const seen = Boolean(entry?.isIntersecting);
+    seen = Boolean(entry?.isIntersecting);
     root.classList.toggle("still", !seen);
     if (tilts && seen) addEventListener("deviceorientation", onTilt);
     else removeEventListener("deviceorientation", onTilt);
+    if (!running) restless();
   }).observe(root);
 }

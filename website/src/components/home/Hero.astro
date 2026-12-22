@@ -1,8 +1,8 @@
 ---
 /**
- * The first screen. Night, the horizon, a coin on it. Pull the line down and let go: it springs
- * into a smile, the coin rolls to the middle and becomes the sun with a tick, and the day comes.
- * A phone then offers to do the same with the visitor's own smile: it is a terminal itself.
+ * The first screen. Night, the horizon, a coin on it. The line is a slingshot: pull it down and let go,
+ * and it throws the coin. The coin turns over in the air, the line bends into a smile and catches it
+ * with the tick up, as the sun, and the day comes. A phone then offers to do the same with the visitor's own smile: it is a terminal itself.
  * The markup is the night; without JavaScript the page shows the finished day instead.
  */
 import { longest, type I18n } from "../../i18n";
@@ -81,13 +81,30 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
       aria-hidden="true"
       style={`--coin-scale: ${coinScale}`}
     >
-      <span class="coin-face">
-        <span class="coin-label" data-coin-label translate="no">
-          {coin}
+      <svg class="coin-rays" viewBox="-2 -2 4 4" aria-hidden="true">
+        {Array.from({ length: 14 }, (_, i) => (
+          <path
+            d={i % 2 ? "M0 -1.22V-1.44" : "M0 -1.22V-1.62"}
+            transform={`rotate(${(i * 360) / 14})`}
+          />
+        ))}
+      </svg>
+      <span class="coin-body" data-coin-body>
+        <span class="coin-rim">
+          {[-3, -2, -1, 0, 1, 2, 3].map((i) => (
+            <i style={`--i: ${i}`} />
+          ))}
         </span>
-        <svg class="coin-check" data-coin-check viewBox="-1 -1 2 2" aria-hidden="true">
-          <path d="M-0.36 0.02 L-0.08 0.3 L0.4 -0.28"></path>
-        </svg>
+        <span class="coin-side">
+          <span class="coin-label" data-coin-label translate="no">
+            {coin}
+          </span>
+        </span>
+        <span class="coin-side coin-back">
+          <svg class="coin-check" data-coin-check viewBox="-1 -1 2 2" aria-hidden="true">
+            <path d="M-0.36 0.02 L-0.08 0.3 L0.4 -0.28"></path>
+          </svg>
+        </span>
       </span>
     </button>
     <p class="hint" data-hint aria-hidden="true">
@@ -98,10 +115,8 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
     </p>
     <a class="btn btn-chip own" href={pathFor(locale, "pay")} data-hero-own data-open-terminal>
       {t.hero.own}
-      <svg viewBox="-30 -22 60 38" aria-hidden="true">
-        <circle cx="-9" cy="-13" r="3.4"></circle>
-        <circle cx="9" cy="-13" r="3.4"></circle>
-        <path d="M-22 0 Q0 24 22 0"></path>
+      <svg class="fwd" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6"></path>
       </svg>
     </a>
     <p class="sr-only" data-announce aria-live="polite"></p>
@@ -392,16 +407,20 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: var(--sun);
+    background: none;
     color: var(--ink);
     font: inherit;
-    cursor: default;
+    cursor: grab;
+    perspective: calc(var(--r) * 13);
+    transform-origin: 50% 100%;
     will-change: transform;
+    /* A finger that goes up scrolls the page, one that goes down pulls the coin. */
+    touch-action: pan-down;
     -webkit-tap-highlight-color: transparent;
   }
 
-  .coin[data-replay] {
-    cursor: pointer;
+  :global(.hero.dragging) .coin {
+    cursor: grabbing;
   }
 
   :global(html:not(.js)) .hero .coin,
@@ -410,15 +429,102 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
     top: calc(69% - var(--r) * 2);
   }
 
-  .coin-face {
+  /* A real coin: two sides and an edge between them. */
+  .coin-body {
     position: absolute;
     inset: 0;
+    transform-style: preserve-3d;
+  }
+
+  .coin-side,
+  .coin-rim i {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+
+  .coin-side {
     display: grid;
     place-items: center;
+    background: var(--sun);
+    backface-visibility: hidden;
+    transform: translateZ(calc(var(--r) * 0.085));
+  }
+
+  .coin-back {
+    transform: rotateX(180deg) translateZ(calc(var(--r) * 0.085));
+  }
+
+  /* The light on it as it turns: `--shine` and `--shade` come from scripts/hero.ts. */
+  .coin-side::before,
+  .coin-side::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .coin-side::before {
+    background: #8a4b00;
+    opacity: calc(var(--shade, 0) * 0.5);
+  }
+
+  .coin-side::after {
+    background: linear-gradient(160deg, #ffffff, #ffffff66 45%, #ffffff00 70%);
+    opacity: calc(var(--shine, 0) * 0.95);
+  }
+
+  .coin-rim i {
+    background: #c4820c;
+    transform: translateZ(calc(var(--r) * var(--i) * 0.025));
+  }
+
+  .coin-rim {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    transform-style: preserve-3d;
+  }
+
+  .coin:global(.turns) .coin-rim {
+    visibility: visible;
+  }
+
+  /* The coin has landed with the tick up: it is the sun now, for a moment with rays. */
+  .coin-rays {
+    position: absolute;
+    left: -50%;
+    top: -50%;
+    width: 200%;
+    height: 200%;
+    fill: none;
+    stroke: var(--sun);
+    stroke-width: 0.1;
+    stroke-linecap: round;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :global(.hero.lands) .coin-rays {
+    animation: rays 0.95s var(--ease-out);
+  }
+
+  @keyframes rays {
+    0% {
+      opacity: 1;
+      transform: scale(0.72) rotate(-14deg);
+    }
+    45% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.22) rotate(10deg);
+    }
   }
 
   .coin-label {
-    grid-area: 1 / 1;
     font-size: calc(var(--r) * var(--coin-scale));
     font-weight: 640;
     letter-spacing: -0.04em;
@@ -427,7 +533,6 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
   }
 
   .coin-check {
-    grid-area: 1 / 1;
     width: 100%;
     height: 100%;
     fill: none;
@@ -435,17 +540,11 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
     stroke-width: 0.14;
     stroke-linecap: round;
     stroke-linejoin: round;
-    opacity: 0;
   }
 
-  :global(html:not(.js)) .hero .coin-label,
-  :global(html[data-hero="day"]) .hero:not(.live) .coin-label {
-    opacity: 0;
-  }
-
-  :global(html:not(.js)) .hero .coin-check,
-  :global(html[data-hero="day"]) .hero:not(.live) .coin-check {
-    opacity: 1;
+  :global(html:not(.js)) .hero .coin-body,
+  :global(html[data-hero="day"]) .hero:not(.live) .coin-body {
+    transform: rotateX(180deg);
   }
 
   .hint,
@@ -547,18 +646,6 @@ const coinScale = coin.length <= 2 ? 0.8 : coin.length <= 3 ? 0.64 : 0.54;
 
     :global(html[data-hero="day"]) .own:active {
       transform: translate(-50%, 0) scale(0.96);
-    }
-
-    .own svg {
-      width: 2.125rem;
-      fill: var(--sun);
-    }
-
-    .own path {
-      fill: none;
-      stroke: var(--sun);
-      stroke-width: 5;
-      stroke-linecap: round;
     }
   }
 

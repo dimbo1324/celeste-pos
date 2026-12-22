@@ -145,7 +145,7 @@ function initForm(root: HTMLElement, scroller: HTMLElement | null): FormHandle |
     form.addEventListener(event, (e) => {
       keepDraft();
       steps.refresh();
-      mate?.wrote(fields.every(check));
+      mate?.wrote(fields.every(check), e);
       const input = e.target;
       if (event !== "change") return;
       if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) return;

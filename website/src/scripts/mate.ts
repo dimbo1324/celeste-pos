@@ -1,12 +1,17 @@
 /**
- * The little company in the form (see Mate.astro): two dots and a line.
+ * The smiley in the form: what it thinks, what it says and where it stands. How it does it is told
+ * elsewhere: the face in face.ts, the gestures in data/acts.ts, the bubble in say.ts.
  *
- * Its mood: a smile and a hello when the form opens; a smile while something is being written; a
- * flat line a second and a half after the last letter; sad after that, then tears. Somebody who only
- * reads gets more time. A form with nothing left to fill keeps it smiling.
+ * Its mood: a smile and a hello when the form opens; a smile while something is being written, the
+ * wider the faster; a flat line a second and a half after the last letter; sad after that, then tears.
+ * Then it wipes them, whistles, yawns and falls asleep, and starts up when somebody comes back.
+ * Somebody who only reads gets more time. A form with nothing left to fill keeps it smiling.
  *
- * Its words: a bubble, as in a comic. It asks to fill the form in, has a word and a gesture for every
- * field that is filled, says when all is ready and where something is missing.
+ * Its eyes follow the letters as they are written, the pointer when it comes near, the button when all
+ * is ready. At a phone number it covers them.
+ *
+ * Its words: it asks to fill the form in, has a word and a gesture for every field that is filled, says
+ * when all is ready and where something is missing. It is ticklish, and too much of that makes it dizzy.
  *
  * Its fright: a pointer goes to the cross, out of the form or out of the window. It jumps out onto the
  * page and runs after it wherever it goes (mate-loose.ts), and sighs with relief when the hand comes
@@ -24,9 +29,9 @@
  * of the ground paints over what it stands on. It never stands on the field in use, nor on the cross,
  * and it steps aside for a pointer that comes for what is under it.
  */
+import type { ActName, Manner } from "../data/acts";
 import type { Dictionary } from "../i18n/types";
-import { parseJson } from "../lib/json";
-import { REACH, type Voice, hand, ink, scrap } from "../lib/bubble";
+import { type Voice, hand, scrap } from "../lib/bubble";
 import {
   type Cover,
   type Box,
@@ -36,8 +41,11 @@ import {
   clearance,
   pickPair,
 } from "../lib/room";
+import { caretOf } from "./caret";
+import { makeFace } from "./face";
 import { type Loose, canRun, makeLoose } from "./mate-loose";
 import { clamp, reducedMotion } from "./motion";
+import { makeBubble } from "./say";
 
 /** A phone: the form asks one thing at a time there, and the smiley has a seat. The same query as in
  * the styles of ContactForm.astro. */
@@ -47,6 +55,8 @@ const FLAT = 1500; // ms without writing until the line goes flat
 const SAD = 4500; // and until it turns down
 const TEARS = 6500; // and until it cries
 const READING = { flat: 8000, sad: 16000, tears: 25000 }; // the same for somebody who only reads
+/** After the tears, ms: it wipes them, whistles to itself, yawns, and is asleep. */
+const ALONE = { sniff: 5500, hum: 8500, yawn: 21_000, sleep: 24_500 };
 const HELLO_AFTER = 650; // ms: the sheet has slid in by then
 const W = 120; // px, its full size (as in Mate.astro)
 const H = 95;
@@ -66,6 +76,11 @@ const ON_PAGE_BIG = 1.45;
 const HOPE = 7000; // ms it begs while nobody moves; then it gives up
 const ENOUGH = 260_000; // px² of visible form where nothing has to be made smaller
 const ASIDE = 3500; // ms it keeps away from the place a pointer came for
+const NEAR = 240; // px: a pointer this near is looked at
+const MANY = 180; // letters: such a message impresses it
+const RUBBED = 12; // letters rubbed out in a row: somebody starts afresh
+const FAST = 4.5; // keys in a hurry, each a little forgotten in the next second
+const TICKLES = 2400; // ms: touched again within this time, it is still laughing
 
 /** The price of covering a px² of each thing; a field costs more than words. */
 const PRICE = { side: 0.45, text: 1, thing: 1.6, field: 2.6, area: 0.7, send: 4 };
@@ -76,72 +91,59 @@ const VOICES: Partial<Record<string, Voice>> = {
   typo: "thought",
   waiting: "thought",
   other: "thought",
+  hum: "thought",
+  dizzy: "thought",
 };
 
 type Line = keyof Dictionary["form"]["mate"];
 
 /** How it moves with a line. */
-const HOP: Keyframe[] = [
-  { transform: "none" },
-  { transform: "translateY(-11px) scale(0.97, 1.05)", offset: 0.3 },
-  { transform: "translateY(0) scale(1.06, 0.93)", offset: 0.55 },
-  { transform: "translateY(-5px)", offset: 0.76 },
-  { transform: "none" },
-];
-const NOD: Keyframe[] = [
-  { transform: "none" },
-  { transform: "translateY(6px)", offset: 0.25 },
-  { transform: "translateY(-2px)", offset: 0.5 },
-  { transform: "translateY(5px)", offset: 0.75 },
-  { transform: "none" },
-];
-const TILT: Keyframe[] = [
-  { transform: "none" },
-  { transform: "rotate(-13deg)", offset: 0.3 },
-  { transform: "rotate(-13deg)", offset: 0.75 },
-  { transform: "none" },
-];
-const SWAY: Keyframe[] = [
-  { transform: "none" },
-  { transform: "rotate(9deg)", offset: 0.25 },
-  { transform: "rotate(-9deg)", offset: 0.5 },
-  { transform: "rotate(6deg)", offset: 0.75 },
-  { transform: "none" },
-];
-const GESTURES: Partial<Record<Line, Keyframe[]>> = {
-  met: NOD,
-  email: NOD,
-  consent: NOD,
-  org: TILT,
-  other: TILT,
-  typo: TILT,
-  invest: HOP,
-  integrate: HOP,
-  message: HOP,
-  quick: HOP,
-  ready: HOP,
-  work: SWAY,
-  tickle: SWAY,
+const GESTURES: Partial<Record<Line, ActName>> = {
+  hello: "wave",
+  back: "wave",
+  met: "nod",
+  org: "wow",
+  email: "nod",
+  phone: "wink",
+  message: "clap",
+  long: "wow",
+  erase: "shrug",
+  consent: "bow",
+  quick: "wow",
+  invest: "music",
+  integrate: "clap",
+  work: "listen",
+  other: "wonder",
+  typo: "doubt",
+  missed: "shake",
+  ready: "cheer",
+  phew: "wipe",
+  hum: "whistle",
+  woke: "start",
+  tickle: "giggle",
+  laugh: "roar",
+  dizzy: "dizzy",
+  sent: "cheer",
+  bye: "wave",
 };
 /** Lines said with a wide open smile. */
 const GRINS: ReadonlySet<Line> = new Set([
   "hello",
-  "invest",
+  "back",
   "integrate",
   "message",
-  "quick",
   "ready",
-  "phew",
-  "tickle",
+  "sent",
 ]);
 /** Lines that make no sense any more once something is being written. */
-const STALE: ReadonlySet<Line> = new Set(["hello", "waiting", "missed", "typo"]);
+const STALE: ReadonlySet<Line> = new Set(["hello", "back", "waiting", "hum", "missed", "typo"]);
 /** Nothing it says about a field lasts longer. */
 const WORD = 2800; // ms
 
 export interface Mate {
-  /** Something was written; `whole` when nothing is left to fill in. */
-  wrote: (whole: boolean) => void;
+  /** Something was written; `whole` when nothing is left to fill in. `what` is the event of the field:
+   * from it one knows a letter from one that is rubbed out. */
+  wrote: (whole: boolean, what?: Event) => void;
   /** A field was filled (or a topic chosen, or "quick": the browser filled several at once), and
    * whether what stands in it can be right. */
   heard: (field: string, right: boolean) => void;
@@ -171,75 +173,65 @@ const TEXTS = "h1, h2, h3, p, legend, .field > label:not(.check), dt, dd, a";
 export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate | null {
   const layer = root.querySelector<HTMLElement>("[data-mate-layer]");
   const el = root.querySelector<HTMLElement>("[data-mate]");
-  const mouth = el?.querySelectorAll<SVGPathElement>("[data-mate-mouth]") ?? [];
-  const look = [...(el?.querySelectorAll<SVGGElement>("[data-mate-look]") ?? [])];
-  const cheeks = el?.querySelector<SVGGElement>("[data-mate-cheeks]");
-  const dimples = el?.querySelector<SVGPathElement>("[data-mate-dimples]");
+  const body = el?.querySelector<HTMLElement>("[data-mate-body]");
   const patch = el?.querySelector<SVGPathElement>("[data-mate-patch]");
-  const brows = [...(el?.querySelectorAll<SVGPathElement>("[data-mate-brow]") ?? [])];
-  const say = root.querySelector<HTMLElement>("[data-mate-say]");
-  const words = say?.querySelector<HTMLElement>("[data-mate-words]");
-  const comic = say?.querySelector<SVGSVGElement>("[data-mate-comic]");
-  const body = el?.querySelector<SVGSVGElement>("[data-mate-face]");
-  if (!layer || !el || !cheeks || !dimples || !patch || !say || !words || !comic || !body)
-    return null;
+  const bubble = makeBubble(root);
+  const face = el && body && makeFace(el, body);
+  if (!layer || !el || !body || !patch || !bubble || !face) return null;
+  const say = bubble.el;
   const phone = matchMedia(PHONE);
   const reduce = reducedMotion();
-  const lines = parseJson<Partial<Record<Line, string>>>(say.dataset.lines, {});
+  const lines = bubble.lines as Partial<Record<Line, string>>;
 
   // ---- the mood ----
-  let bend = 0;
-  let speed = 0;
-  let aim = 0;
-  let frame = 0;
-  const shape = () => {
-    const ends = 8 - 5 * bend;
-    const line = `M-21 ${ends.toFixed(2)} Q0 ${(8 + 21 * bend).toFixed(2)} 21 ${ends.toFixed(2)}`;
-    mouth.forEach((m) => m.setAttribute("d", line));
-    const joy = clamp(bend, 0, 1.2);
-    const grief = clamp(-bend, 0, 1);
-    // A smile pushes up the cheeks; the corners of the mouth get their little folds.
-    cheeks.style.opacity = clamp(joy * 1.3 - 0.35).toFixed(2);
-    cheeks.style.transform = `translateY(${(3 - 3 * joy).toFixed(2)}px)`;
-    dimples.style.opacity = clamp(joy * 1.6 - 0.6).toFixed(2);
-    const y = ends - 1;
-    dimples.setAttribute(
-      "d",
-      `M-25.5 ${(y + 1.5).toFixed(1)} Q-23.6 ${(y - 3.4).toFixed(1)} -19.6 ${(y - 4).toFixed(1)} M25.5 ${(y + 1.5).toFixed(1)} Q23.6 ${(y - 3.4).toFixed(1)} 19.6 ${(y - 4).toFixed(1)}`,
-    );
-    // Brows: an arch when it is glad, the inner ends up when it is sad.
-    const outer = -19.6 - joy * 0.8 + grief * 2.8;
-    const inner = -19.6 - joy * 0.8 - grief * 3.4;
-    const top = -21.4 - joy * 4.4 - grief * 0.6;
-    brows.forEach((brow, i) => {
-      const s = i ? 1 : -1;
-      brow.setAttribute(
-        "d",
-        `M${19.5 * s} ${outer.toFixed(1)} Q${12.5 * s} ${top.toFixed(1)} ${5.5 * s} ${inner.toFixed(1)}`,
-      );
-    });
+  let asleep = false;
+  let peeking = false;
+  /** What it does all the time: whatever is the strongest reason. */
+  const stance = (): Manner | null => {
+    if (frightened) return phone.matches ? "clings" : "scared";
+    if (asleep) return "sleep";
+    if (peeking) return "peek";
+    return phone.matches ? "grips" : null;
   };
-  const swing = () => {
-    speed = (speed + (aim - bend) * 0.14) * 0.78;
-    bend += speed;
-    const still = Math.abs(aim - bend) < 0.004 && Math.abs(speed) < 0.004;
-    if (still) bend = aim;
-    shape();
-    frame = still ? 0 : requestAnimationFrame(swing);
-  };
+  const pose = () => face.keep(stance());
   const feel = (to: number, tears = false) => {
-    aim = to;
     el.classList.toggle("crying", tears);
-    if (reduce) {
-      bend = aim;
-      shape();
-    } else if (!frame) frame = requestAnimationFrame(swing);
+    face.feel(to);
   };
 
   let timers: number[] = [];
   const calm = () => {
     timers.forEach(clearTimeout);
     timers = [];
+  };
+  /** Nobody comes for a long time: it pulls itself together, passes the time, and nods off. */
+  const alone = (from: number) => {
+    const then = (ms: number, what: () => void) =>
+      timers.push(window.setTimeout(() => !document.hidden && what(), from + ms));
+    then(ALONE.sniff, () => {
+      face.act("sniff");
+      feel(0.3);
+    });
+    then(ALONE.hum, () => {
+      feel(0.55);
+      tell("hum", 4200);
+      face.act("whistle");
+    });
+    then(ALONE.yawn, () => face.act("yawn"));
+    then(ALONE.sleep, () => {
+      hush();
+      asleep = true;
+      pose();
+    });
+  };
+  /** Somebody is back. */
+  const rouse = () => {
+    if (!asleep) return;
+    asleep = false;
+    pose();
+    feel(1);
+    face.act("start");
+    tell("woke", 2600, true);
   };
   const miss = (after = { flat: FLAT, sad: SAD, tears: TEARS }) => {
     calm();
@@ -251,20 +243,21 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
       }, after.sad),
       window.setTimeout(() => feel(-1, true), after.tears),
     ];
+    alone(after.tears);
   };
 
   // ---- the words ----
   let speaking: Line | null = null;
   let quiet = 0;
-  let ticket = 1;
   /** What was said already: only the cry and the sigh may be heard twice. */
   const said = new Set<Line>();
   const hush = () => {
     clearTimeout(quiet);
-    el.classList.remove("grins", "waves", "puzzled");
+    el.classList.remove("puzzled");
+    face.grin(false);
     if (!speaking) return;
     speaking = null;
-    say.classList.remove("here");
+    bubble.show(false);
     if (!loose.on()) later();
   };
   /** Says a line for `ms`, or until it is told to stop. */
@@ -274,29 +267,10 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     said.add(line);
     clearTimeout(quiet);
     speaking = line;
-    // Word by word; a language without spaces is cut by the browser's own knowledge of its words.
-    const parts =
-      typeof Intl.Segmenter === "function"
-        ? [
-            ...new Intl.Segmenter(document.documentElement.lang, { granularity: "word" }).segment(
-              text,
-            ),
-          ].map((s) => s.segment)
-        : [text];
-    words.replaceChildren(
-      ...parts.map((part, i) => {
-        const word = document.createElement("span");
-        word.textContent = part;
-        word.style.setProperty("--i", String(i));
-        return word;
-      }),
-    );
-    say.classList.remove("here");
-    say.dataset.voice = VOICES[line] ?? "speech";
-    // Every bubble is drawn anew.
-    ticket = Math.floor(Math.random() * 1e6);
-    el.classList.toggle("grins", GRINS.has(line));
-    el.classList.toggle("waves", line === "hello" || line === "bye");
+    const time = bubble.write(text, VOICES[line]);
+    face.grin(GRINS.has(line));
+    // A thought is not said aloud.
+    if (bubble.voice !== "thought") face.talk(time);
     el.classList.toggle("puzzled", line === "typo" || line === "missed");
     if (frightened && loose.on()) {
       // Out on the page: the window is its room, and the script that moves it finds the place.
@@ -306,23 +280,11 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
       say.style.setProperty("--room", `${Math.round(room)}px`);
       loose.reword();
       void say.offsetWidth;
-      say.classList.toggle("here", !phone.matches);
+      bubble.show(!phone.matches);
     } else place();
     if (ms) quiet = window.setTimeout(hush, ms);
-    if (reduce) return;
     const move = GESTURES[line];
-    if (move) body.animate(move, { duration: 720, delay: 120, easing: "ease-in-out" });
-    // The phone number is a secret between the two of them: a wink.
-    if (line === "phone")
-      el.querySelector('[data-mate-eye="right"]')?.animate(
-        [
-          { transform: "scaleY(1)" },
-          { transform: "scaleY(0.12)", offset: 0.25 },
-          { transform: "scaleY(0.12)", offset: 0.75 },
-          { transform: "scaleY(1)" },
-        ],
-        { duration: 900, delay: 250, easing: "ease-in-out" },
-      );
+    if (move) face.act(move);
   };
 
   // ---- the place ----
@@ -441,31 +403,14 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     spot = next;
     el.classList.add("here");
   };
-  /** Draws the bubble for where it stands now; `along`: how far from the middle of its side the tail is. */
-  const draw = (side: Side, along = 0) => {
-    const voice = (say.dataset.voice ?? "speech") as Voice;
-    const [w, h] = [say.offsetWidth, say.offsetHeight];
-    const tail = REACH[voice] + BETWEEN - 3;
-    const shape = [w, h, side, voice, ticket, Math.round(along)].join();
-    if (comic.dataset.shape === shape) return;
-    comic.dataset.shape = shape;
-    comic.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    // Inside the border box, whatever the padding is.
-    comic.style.cssText = `left:0;top:0;width:${w}px;height:${h}px`;
-    const drawn = ink(voice, w, h, side, tail, ticket, along);
-    const again = ink(voice, w, h, side, tail, ticket + 1, along);
-    const lines = { outline: drawn.outline, again: again.outline, apart: drawn.apart };
-    for (const path of comic.querySelectorAll<SVGPathElement>("[data-ink]"))
-      path.setAttribute("d", lines[path.dataset.ink as keyof typeof lines]);
-  };
-  /** `at` is the corner of the bubble with the reach of its ink. */
+  /** `at` is the corner of the bubble with the reach of its ink; `along`: how far from the middle of its
+   * side the tail is. */
   const speak = (at: Spot, side: Side, along = 0) => {
-    const out = REACH[(say.dataset.voice ?? "speech") as Voice];
-    say.dataset.side = side;
-    draw(side, along);
+    const out = bubble.reach;
+    bubble.draw(side, BETWEEN - 3, along);
     says = { x: at.x + out, y: at.y + out };
     if (!loose.on()) say.style.translate = `${says.x.toFixed(1)}px ${says.y.toFixed(1)}px`;
-    say.classList.add("here");
+    bubble.show(true);
   };
   /** The corner of the words in the form, once they have a place there. */
   let says: Spot | null = null;
@@ -488,13 +433,12 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     const m = clamp(Math.sqrt((width * height) / ENOUGH), 0.62, 1);
     say.style.setProperty("--m", m.toFixed(3));
     say.style.setProperty("--room", `${Math.round(width * 0.72)}px`);
-    const out = 2 * REACH[(say.dataset.voice ?? "speech") as Voice];
-    const bubble = { w: say.offsetWidth + out, h: say.offsetHeight + out };
+    const cloud = bubble.size();
     const need = narrow ? PAIR_NEED_NARROW : PAIR_NEED;
     const step = narrow ? STEP / 2 : STEP;
     for (const k of frightened ? BIG : ROOMY) {
       const who = { w: W * k, h: H * k };
-      const pair = pickPair(seen, who, bubble, BETWEEN, boxes, spot, need, step);
+      const pair = pickPair(seen, who, cloud, BETWEEN, boxes, spot, need, step);
       if (!pair) continue;
       el.classList.remove("over");
       stand({ ...pair.who, k });
@@ -507,10 +451,9 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
       if (less < 1) {
         // The words give way too, but stay readable.
         say.style.setProperty("--m", Math.max(0.6, m * less).toFixed(3));
-        bubble.w = say.offsetWidth + out;
-        bubble.h = say.offsetHeight + out;
+        Object.assign(cloud, bubble.size());
       }
-      const pair = cheapestPair(all, who, bubble, BETWEEN, boxes, spot, STEP);
+      const pair = cheapestPair(all, who, cloud, BETWEEN, boxes, spot, STEP);
       if (!pair) continue;
       cover(base, pair.who, k, pair.toll);
       stand({ ...pair.who, k });
@@ -529,12 +472,12 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     const k = Math.min(0.86, base.width / 440, (base.height + 4) / H);
     const x = rtl ? base.width - 12 - W * k : 12;
     stand({ x, y: base.height - H * k, k });
-    el.classList.add("grips");
     el.classList.remove("over");
+    pose();
     if (speaking) {
       const coin = root.querySelector("[data-cf-next]")?.getBoundingClientRect();
       const end = coin?.width ? (rtl ? base.right - coin.right : coin.left - base.left) : 0;
-      const out = REACH[(say.dataset.voice ?? "speech") as Voice];
+      const out = bubble.reach;
       // With the whole screen to itself it talks over its head, across the dock; above a keyboard
       // there is only the place beside it, up to the coin.
       const tall = base.height > 120;
@@ -547,35 +490,35 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
       const word = say.offsetWidth;
       say.style.width = "";
       if (word > room) say.style.setProperty("--m", clamp(room / word, 0.72, 1).toFixed(3));
-      const bubble = { w: say.offsetWidth + 2 * out, h: say.offsetHeight + 2 * out };
+      const cloud = bubble.size();
       if (tall) {
-        const left = rtl ? base.width - 18 - bubble.w : 18;
-        const face = x + (W * k) / 2;
-        const end = bubble.w / 2 - out - 34;
+        const left = rtl ? base.width - 18 - cloud.w : 18;
+        const mouth = x + (W * k) / 2;
+        const end = cloud.w / 2 - out - 34;
         speak(
-          { x: left, y: base.height - H * k - bubble.h - 6 },
+          { x: left, y: base.height - H * k - cloud.h - 6 },
           "above",
-          clamp(face - left - bubble.w / 2, -end, end),
+          clamp(mouth - left - cloud.w / 2, -end, end),
         );
       } else {
         // A word or two beside the eyes; more lines grow upwards, over what is above the dock.
-        const low = base.height - bubble.h + out - 6;
+        const low = base.height - cloud.h + out - 6;
         speak(
           {
-            x: rtl ? x - bubble.w - 2 : x + W * k + 2,
-            y: Math.min(low, base.height - (H * k) / 2 - bubble.h / 2 - 8),
+            x: rtl ? x - cloud.w - 2 : x + W * k + 2,
+            y: Math.min(low, base.height - (H * k) / 2 - cloud.h / 2 - 8),
           },
           rtl ? "left" : "right",
         );
       }
-    } else say.classList.remove("here");
-    watch(base);
+    } else bubble.show(false);
+    watch();
   };
 
   const place = () => {
     if (!awake || !root.offsetWidth || (frightened && loose.on())) return;
     if (phone.matches) return sit();
-    el.classList.remove("grips");
+    pose();
     find();
     settle();
   };
@@ -591,13 +534,13 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
       y: base.top + here.y + (H * here.k) / 2,
     };
     const word = speaking && says;
-    const bubble = word
+    const cloud = word
       ? {
           x: base.left + word.x + say.offsetWidth / 2,
           y: base.top + word.y + say.offsetHeight / 2,
         }
       : null;
-    loose.bring(middle, here.k, bubble, () => {
+    loose.bring(middle, here.k, cloud, () => {
       loose.home();
       el.style.transition = "none";
       stand(here);
@@ -621,10 +564,10 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
         cost: Infinity,
       });
     if (speaking && placePair(base, seen, boxes)) {
-      watch(base);
+      watch();
       return;
     }
-    say.classList.remove("here");
+    bubble.show(false);
     const active = document.activeElement;
     const near =
       active && root.contains(active) && active.matches("input, textarea")
@@ -678,48 +621,51 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     }
     if (next && next !== spot) stand(next);
     el.classList.toggle("here", Boolean(next));
-    watch(base);
+    watch();
   };
 
-  /** The eyes: on the cross when it is frightened, on the button when all is ready, else on the field
-   * in use. */
-  const watch = (base: DOMRect) => {
-    const active = document.activeElement;
+  /** Where a pointer was seen last, on the screen. */
+  let pointer: Spot | null = null;
+  const middleOf = (thing: Element | null | undefined): Spot | null => {
+    const r = thing?.getBoundingClientRect();
+    return r?.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+  };
+  /** The eyes: on the cross when it is frightened, on the button when all is ready, else where somebody
+   * writes, or on a pointer that comes near. With nothing to look at they wander. */
+  const watch = () => {
+    if (!spot || loose.on()) return;
+    const base = (phone.matches ? layer : root).getBoundingClientRect();
+    const me = {
+      x: base.left + spot.x + (W * spot.k) / 2,
+      y: base.top + spot.y + H * spot.k * 0.36,
+    };
+    const field = document.activeElement;
+    const writes =
+      field && root.contains(field) && field.matches("input:not([type=radio]), textarea")
+        ? caretOf(field as HTMLInputElement)
+        : null;
+    const near =
+      pointer && Math.hypot(pointer.x - me.x, pointer.y - me.y) < NEAR * (writes ? 0.45 : 1)
+        ? pointer
+        : null;
     const at = frightened
-      ? scroller?.parentElement?.querySelector("[data-sheet-close]")
+      ? middleOf(scroller?.parentElement?.querySelector("[data-sheet-close]"))
       : speaking === "ready"
-        ? root.querySelector("[data-cf-send]")
-        : active && root.contains(active) && active.matches("input, textarea")
-          ? active
-          : null;
-    if (!at || !spot) {
-      look.forEach((l) => (l.style.transform = ""));
-      return;
-    }
-    const r = at.getBoundingClientRect();
-    const a = Math.atan2(
-      r.top + r.height / 2 - base.top - spot.y - (H * spot.k) / 2,
-      r.left + r.width / 2 - base.left - spot.x - (W * spot.k) / 2,
-    );
-    const turn = `translate(${(Math.cos(a) * 2.3).toFixed(1)}px, ${(Math.sin(a) * 2.9).toFixed(1)}px)`;
-    look.forEach((l) => (l.style.transform = turn));
+        ? middleOf(root.querySelector("[data-cf-send]"))
+        : (near ?? writes);
+    face.look(at && { x: at.x - me.x, y: at.y - me.y });
   };
 
   const loose: Loose = makeLoose({
     layer,
     el,
     say,
-    look,
+    look: face.look,
+    reach: face.reach,
     size: { w: W, h: H },
     between: BETWEEN,
-    bubble: () => {
-      const out = 2 * REACH[(say.dataset.voice ?? "speech") as Voice];
-      return { w: say.offsetWidth + out, h: say.offsetHeight + out };
-    },
-    draw: (side) => {
-      say.dataset.side = side;
-      draw(side);
-    },
+    bubble: bubble.size,
+    draw: (side) => bubble.draw(side, BETWEEN - 3),
   });
 
   let soon = 0;
@@ -727,11 +673,42 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     clearTimeout(soon);
     soon = window.setTimeout(place, ms);
   };
-  (scroller ?? window).addEventListener("scroll", () => awake && !phone.matches && later(), {
-    passive: true,
-  });
+  let rolled = 0;
+  (scroller ?? window).addEventListener(
+    "scroll",
+    () => {
+      if (!awake || phone.matches) return;
+      later();
+      // The form flies past under it: it sways.
+      const y = scroller?.scrollTop ?? scrollY;
+      if (!asleep && Math.abs(y - rolled) < 300) face.push(clamp((y - rolled) * 1.6, -70, 70));
+      rolled = y;
+    },
+    { passive: true },
+  );
   window.visualViewport?.addEventListener("resize", () => awake && later(180));
-  root.addEventListener("focusin", () => later(60));
+  const isPhone = (field: EventTarget | null) =>
+    field instanceof HTMLInputElement && Boolean(field.closest('[data-field="phone"]'));
+  root.addEventListener("focusin", (e) => {
+    later(60);
+    if (!awake) return;
+    rouse();
+    // A number is a private thing: it does not look.
+    if (peeking === isPhone(e.target)) return;
+    peeking = isPhone(e.target);
+    pose();
+    if (peeking) tell("peek", WORD);
+  });
+  root.addEventListener("focusout", (e) => {
+    if (!peeking || !isPhone(e.target)) return;
+    peeking = false;
+    pose();
+  });
+  // Day or night has come while it stands there.
+  new MutationObserver(() => {
+    if (!awake || asleep || frightened) return;
+    face.act(document.documentElement.dataset.theme === "dark" ? "wow" : "wince");
+  }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
   new ResizeObserver(() => awake && later(60)).observe(root);
   // A spot found before the fonts came was measured on other letters: look again.
   document.fonts?.addEventListener("loadingdone", () => awake && later(60));
@@ -742,8 +719,22 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
   });
 
   // Somebody comes for what is under it: it steps aside.
+  let seen = 0;
   root.addEventListener("pointermove", (e) => {
-    if (!awake || frightened || !spot || !el.classList.contains("over")) return;
+    if (!awake || frightened || !spot || e.pointerType === "touch") return;
+    pointer = { x: e.clientX, y: e.clientY };
+    seen ||= requestAnimationFrame(() => {
+      seen = 0;
+      watch();
+    });
+    if (asleep) {
+      const r = el.getBoundingClientRect();
+      if (Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < 110) {
+        rouse();
+        miss(wrote ? undefined : READING);
+      }
+    }
+    if (!el.classList.contains("over")) return;
     const inside = (r: DOMRect) =>
       e.clientX > r.left - 8 &&
       e.clientX < r.right + 8 &&
@@ -760,13 +751,32 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     later(0);
   });
 
-  // A finger or a pointer on it: it laughs. The field in use keeps the keyboard.
+  // A finger or a pointer on it: it laughs, and more each time, until its head goes round. The field in
+  // use keeps the keyboard.
+  let tickles = 0;
+  let touched = 0;
   el.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     if (frightened) return;
+    if (asleep) {
+      rouse();
+      miss(wrote ? undefined : READING);
+      return;
+    }
+    const t = performance.now();
+    tickles = t - touched < TICKLES ? tickles + 1 : 1;
+    touched = t;
     feel(1);
-    tell("tickle", 1800, true);
-    miss();
+    if (tickles === 4) tell("laugh", 2100, true);
+    else if (tickles === 7) {
+      tell("dizzy", 2700, true);
+      face.act("tease", 2900);
+      tickles = 0;
+      touched = t + 3200;
+    } else if (tickles === 1) tell("tickle", 1800, true);
+    else if (tickles !== 5 && tickles !== 6) face.act("giggle");
+    // Somebody who plays with it is not gone.
+    miss(READING);
   });
 
   /** Is the pointer on the cross? It must stay in sight under all that begging. */
@@ -782,28 +792,35 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
     if (!awake || !wrote) return;
     // Nobody is missed while the page is out of sight.
     if (document.hidden) calm();
-    else if (aim < 1) miss();
+    else if (face.mood() < 1) miss();
   });
 
+  /** How fast somebody types, and how many letters in a row have been rubbed out. */
+  let heat = 0;
+  let struck = 0;
+  let rubbed = 0;
   return {
-    wrote(whole) {
+    wrote(whole, what) {
       wrote = true;
-      feel(1);
+      const t = performance.now();
+      heat = clamp(heat - (t - struck) / 260, 0, 8) + 1;
+      struck = t;
+      const field = what?.target;
+      const long = field instanceof HTMLTextAreaElement ? field.value.length : 0;
+      const back = what instanceof InputEvent && what.inputType.startsWith("delete");
+      rubbed = back ? rubbed + 1 : 0;
+      if (asleep) rouse();
+      feel(heat > FAST ? 1.14 : 1);
       if (speaking && STALE.has(speaking)) hush();
       if (whole) calm();
       else miss();
       if (whole && !finished) tell("ready", 4500);
+      else if (rubbed === RUBBED) tell("erase", WORD);
+      else if (long > MANY) tell("long", WORD);
       finished = whole;
-      if (!reduce && !el.getAnimations().some((a) => a.id === "nod"))
-        body.animate(
-          [
-            { transform: "none" },
-            { transform: "translateY(-4px) scale(1.05)" },
-            { transform: "none" },
-          ],
-          { duration: 220, easing: "ease-out" },
-        );
+      if (!face.busy() && !peeking) face.act(back ? "wince" : "key");
       later(160);
+      watch();
     },
     heard(field, right) {
       // "All done" is the better news.
@@ -830,8 +847,10 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
         if (!frightened) {
           calm();
           frightened = true;
+          asleep = false;
           el.classList.remove("crying");
           el.classList.add("scared");
+          pose();
           if (runs) run();
           tell("stay", 0, true);
         } else if (runs) run();
@@ -840,6 +859,7 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
           gaveUp = true;
           frightened = false;
           el.classList.remove("scared");
+          pose();
           feel(-1, true);
           hush();
           later(0);
@@ -850,6 +870,7 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
       clearTimeout(hope);
       frightened = gaveUp = false;
       el.classList.remove("scared");
+      pose();
       feel(1);
       tell("phew", 2400, true);
       miss(wrote ? undefined : READING);
@@ -860,8 +881,10 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
         if (!frightened) {
           calm();
           frightened = true;
+          asleep = false;
           el.classList.remove("crying");
-          el.classList.add("scared", "grips");
+          el.classList.add("scared");
+          pose();
           loose.hold(pull.y, pull.strain, pull.finger);
           tell("stay", 0, true);
         }
@@ -871,23 +894,23 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
       if (!frightened) return;
       frightened = false;
       el.classList.remove("scared");
+      pose();
       loose.home();
       // From the edge of the sheet back onto its seat: it comes up there.
       spot = null;
       feel(1);
       tell("phew", 2400, true);
-      body.animate([{ transform: "translateY(34px)" }, { transform: "none" }], {
-        duration: 380,
-        easing: "cubic-bezier(0.34, 1.6, 0.6, 1)",
-      });
+      face.push(-150);
       miss(wrote ? undefined : READING);
     },
     turn(state) {
       outcome = state;
       calm();
       hush();
-      feel(state === "sent" ? 1 : clamp(aim, 0, 1) * (state === "form" ? 1 : 0.5));
+      feel(state === "sent" ? 1 : clamp(face.mood(), 0, 1) * (state === "form" ? 1 : 0.5));
       wrote = false;
+      if (state === "sent") tell("sent", 5200, true);
+      if (state === "other") face.act("shrug", 260);
       later(30);
     },
     wake() {
@@ -895,21 +918,31 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
       wrote = false;
       finished = false;
       said.clear();
+      face.live(true);
       feel(1);
       requestAnimationFrame(place);
+      // Something was written here before: it has kept it.
+      const kept = [
+        ...root.querySelectorAll<HTMLInputElement>("[data-field] :is(input, textarea)"),
+      ];
+      const again = kept.some(
+        (field) => !["radio", "checkbox"].includes(field.type) && field.value.trim(),
+      );
       miss(READING);
       // On a phone its place for words stays open, so the hello stays too, until the next word.
       const hello = phone.matches ? 0 : READING.flat - HELLO_AFTER;
-      timers.push(window.setTimeout(() => tell("hello", hello), HELLO_AFTER));
+      timers.push(window.setTimeout(() => tell(again ? "back" : "hello", hello), HELLO_AFTER));
     },
     sleep() {
       clearTimeout(hope);
       loose.home();
       hush();
       awake = false;
-      frightened = gaveUp = false;
+      frightened = gaveUp = asleep = peeking = false;
       calm();
-      spot = aside = null;
+      pose();
+      face.live(false);
+      spot = aside = pointer = null;
       el.classList.remove("here", "scared", "over");
     },
   };

@@ -11,13 +11,14 @@ import { parseJson } from "../lib/json";
 import { type SmileLine, drawnLine } from "../lib/smile-line";
 import { buzz } from "./buzz";
 import { leadTo } from "./glide";
+import { makeGuide } from "./guide";
 import { animate, back, clamp, lerp, reducedMotion } from "./motion";
 import type { Camera } from "./smile";
 
 /** The payment starts once the page has rested on the terminal this long. */
 const REST_BEFORE = 350; // ms
 
-type State = "entry" | "look" | "smile" | "check" | "paid" | "refused";
+export type State = "entry" | "look" | "smile" | "check" | "paid" | "refused";
 type Say = Record<string, string>;
 
 const LIMIT = 10; // seconds to smile
@@ -390,9 +391,11 @@ export function initDemo(root: HTMLElement): void {
   if (!screen) return;
   const terminal = new Terminal(screen);
   const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-demo-smile]")];
+  const guide = makeGuide(root, () => terminal.reset());
   terminal.onState = (state) => {
     root.dataset.state = state;
     for (const b of buttons) b.disabled = state !== "smile";
+    guide?.to(state);
     lead(root, state);
   };
   root.dataset.state = terminal.state;

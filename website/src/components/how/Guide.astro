@@ -1,0 +1,45 @@
+---
+/**
+ * The smiley of the form comes over to the terminal: first it shows where to press, and when it is time
+ * to answer it taps on the two buttons in turn (src/scripts/guide.ts). What it says stands in the
+ * steps and on the screen of the terminal as well, so a screen reader passes it by.
+ */
+import type { I18n } from "../../i18n";
+import Bubble from "../mate/Bubble.astro";
+import Face from "../mate/Face.astro";
+
+interface Props {
+  i18n: I18n;
+}
+
+const lines = Astro.props.i18n.t.terminal.try.guide;
+---
+
+<div class="guide" data-guide aria-hidden="true">
+  <div class="body" data-mate-body>
+    <Face uid="guide" />
+  </div>
+  <Bubble uid="guide" lines={lines} />
+</div>
+
+<style>
+  .guide {
+    position: relative;
+    z-index: 2;
+    width: 6.5rem;
+    aspect-ratio: 76 / 60;
+    pointer-events: none;
+  }
+
+  .body {
+    height: 100%;
+    transform-origin: 50% 92%;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* It has more room than in the form. */
+  .guide[data-guide] :global([data-mate-say]) {
+    max-width: min(16.5rem, var(--room, 100vw));
+  }
+</style>

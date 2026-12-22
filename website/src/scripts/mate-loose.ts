@@ -31,7 +31,10 @@ export interface Parts {
   layer: HTMLElement;
   el: HTMLElement;
   say: HTMLElement;
-  look: readonly SVGGElement[];
+  /** Looks at something this far from its middle, px. */
+  look: (at: Spot | null) => void;
+  /** Stretches the nearer hand out at this angle; null: not any more. */
+  reach: (angle: number | null) => void;
   /** The size of the smiley at scale 1. */
   size: Size;
   between: number;
@@ -110,12 +113,8 @@ export function makeLoose(parts: Parts): Loose {
   };
 
   const eyes = (at: Spot, from: Spot) => {
-    const a = Math.atan2(at.y - from.y, at.x - from.x);
-    const turn = `translate(${(Math.cos(a) * 2.5).toFixed(1)}px, ${(Math.sin(a) * 3.1).toFixed(1)}px)`;
-    look.forEach((l) => {
-      if (l.style.transform !== turn) l.style.transform = turn;
-    });
-    return a;
+    look({ x: at.x - from.x, y: at.y - from.y });
+    return Math.atan2(at.y - from.y, at.x - from.x);
   };
 
   const put = () => {
@@ -123,12 +122,7 @@ export function makeLoose(parts: Parts): Loose {
     el.style.transform = `translate(${x.toFixed(1)}px, ${(y - hop).toFixed(1)}px) rotate(${tilt.toFixed(1)}deg) scale(${k.toFixed(3)}) translate(${-size.w / 2}px, ${-size.h / 2}px)`;
     say.style.translate = `${words.x.toFixed(1)}px ${words.y.toFixed(1)}px`;
     if (homing) return;
-    const a = eyes(pointer, me);
-    const right = Math.cos(a) >= 0;
-    el.classList.toggle("reach-right", right);
-    el.classList.toggle("reach-left", !right);
-    el.style.setProperty("--rx", Math.cos(a).toFixed(2));
-    el.style.setProperty("--ry", Math.sin(a).toFixed(2));
+    parts.reach(eyes(pointer, me));
   };
 
   /** Where it should stand now. The bubble is placed by its upper left corner. */
@@ -250,7 +244,7 @@ export function makeLoose(parts: Parts): Loose {
       homing = { k, done };
       goal = { who, bubble: bubble ?? who, side: "above" };
       side = null;
-      el.classList.remove("reach-left", "reach-right");
+      parts.reach(null);
       // A new word starts where it will stand: it has no way behind it.
       if (bubble)
         Object.assign(words, {
@@ -271,7 +265,7 @@ export function makeLoose(parts: Parts): Loose {
       layer.hidePopover();
       layer.removeAttribute("popover");
       layer.classList.remove("loose");
-      el.classList.remove("reach-left", "reach-right");
+      parts.reach(null);
     },
   };
 }

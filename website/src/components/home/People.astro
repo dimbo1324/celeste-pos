@@ -90,11 +90,6 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
                     <path d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
                 </span>
-                <svg class="sign" viewBox="-30 -24 60 40" aria-hidden="true">
-                  <circle cx="-9" cy="-14" r="3"></circle>
-                  <circle cx="9" cy="-14" r="3"></circle>
-                  <path d="M-22 4 Q0 4 22 4"></path>
-                </svg>
               </span>
             </a>
           </li>
@@ -127,7 +122,7 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: clamp(29rem, 37vw, 35rem);
+    min-height: clamp(31rem, 37vw, 35rem);
     height: 100%;
     padding: clamp(1.5rem, 2.2vw, 2rem);
     overflow: hidden;
@@ -160,7 +155,6 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
   /* The ground: a curve on top of a solid band that grows with the "Talk about" line. */
   .go-zone {
     --pad: clamp(1.5rem, 2.2vw, 2rem);
-    --sign: clamp(2.25rem, 11vw, 3.25rem);
     position: relative;
     display: block;
     margin: auto calc(var(--pad) * -1) calc(var(--pad) * -1);
@@ -189,7 +183,8 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
   }
 
   .card-title {
-    font-size: clamp(1.875rem, 1.5rem + 1vw, 2.25rem);
+    /* Three columns: the longest word of any language (de: Terminalhersteller) fits its card. */
+    font-size: clamp(1.5rem, 2.45vw, 2.25rem);
     font-weight: 620;
     letter-spacing: -0.04em;
     line-height: 1.08;
@@ -208,8 +203,7 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
     position: relative;
     display: inline-flex;
     align-items: center;
-    /* The sign has the other end of the line to itself, in either direction of writing. */
-    max-width: calc(100% - var(--sign));
+    max-width: 100%;
     gap: 0.5rem;
     color: #ffffff;
     font-size: clamp(1rem, 0.85rem + 0.75vw, 1.125rem);
@@ -218,54 +212,6 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
 
   .go svg {
     transition: transform 0.4s var(--ease-out);
-  }
-
-  /* The sign of the site: flat at rest, under the pointer it bends and gets its two dots. */
-  .sign {
-    position: absolute;
-    inset-inline-end: calc(var(--pad) - 0.25rem);
-    bottom: calc(var(--pad) - 0.125rem);
-    width: var(--sign);
-    overflow: visible;
-  }
-
-  .sign path {
-    fill: none;
-    stroke: var(--sun);
-    stroke-width: 4.5;
-    stroke-linecap: round;
-    transition: d 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .sign circle {
-    fill: var(--sun);
-    transform: scale(0);
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: transform 0.25s;
-  }
-
-  .card:is(:hover, :focus-visible) .sign path {
-    d: path("M-22 0 Q0 24 22 0");
-  }
-
-  .card:is(:hover, :focus-visible) .sign circle {
-    transform: none;
-    transition: transform 0.3s 0.28s cubic-bezier(0.34, 1.8, 0.64, 1);
-  }
-
-  .card:is(:hover, :focus-visible) .sign circle:nth-child(2) {
-    transition-delay: 0.38s;
-  }
-
-  @media (hover: none) {
-    .sign path {
-      d: path("M-22 0 Q0 24 22 0");
-    }
-
-    .sign circle {
-      transform: none;
-    }
   }
 
   .go path {

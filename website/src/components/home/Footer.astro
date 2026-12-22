@@ -44,18 +44,6 @@ const { t } = i18n;
       {t.footer.text}
     </p>
   </div>
-  <svg
-    class="foot-line"
-    data-foot-line
-    viewBox="0 0 1440 90"
-    preserveAspectRatio="none"
-    aria-hidden="true"
-  >
-    <path
-      d="M-10 20 L520 20 C600 20 620 70 720 70 S840 20 920 20 L1450 20"
-      vector-effect="non-scaling-stroke"
-    ></path>
-  </svg>
   <div class="wrap foot-contacts">
     <Contacts i18n={i18n} />
   </div>
@@ -95,6 +83,7 @@ const { t } = i18n;
      bright horizon of the photo happens to fall at this width: their small labels keep 4.5:1. */
   .foot-contacts {
     position: relative;
+    margin-top: clamp(7rem, 17vw, 15rem);
   }
 
   .foot-contacts::before {
@@ -124,21 +113,6 @@ const { t } = i18n;
     font-weight: 400;
   }
 
-  .foot-line {
-    display: block;
-    width: 100%;
-    height: clamp(3rem, 6.25vw, 5.625rem);
-    margin: clamp(4rem, 10vw, 9rem) 0 clamp(1rem, 2vw, 2rem);
-    overflow: visible;
-  }
-
-  .foot-line path {
-    fill: none;
-    stroke: var(--sun);
-    stroke-width: clamp(7px, 0.62vw, 9px);
-    stroke-linecap: round;
-  }
-
   @media (max-width: 47.99rem) {
     .foot {
       padding-top: 5.25rem;
@@ -151,11 +125,6 @@ const { t } = i18n;
     .foot-text {
       margin-top: 1rem;
       font-size: 1rem;
-    }
-
-    .foot-line {
-      height: 2.75rem;
-      margin: 2rem 0 0.75rem;
     }
   }
 </style>

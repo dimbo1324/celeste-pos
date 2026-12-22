@@ -1,7 +1,7 @@
 ---
 /**
- * Any doubt means no. Four cases; only one of them smiles. The other lines try, and fall flat.
- * The answers arrive right after their line; without motion they are in place at once.
+ * Any doubt means no. Four cases, four coins. The first turns over to a tick and nods, the others turn
+ * over to a cross and shake their heads. The answers arrive with them; without motion all is in place.
  */
 import Edge from "../ui/Edge.astro";
 import { longest, type I18n } from "../../i18n";
@@ -10,7 +10,8 @@ interface Props {
   i18n: I18n;
 }
 
-const { t } = Astro.props.i18n;
+const { i18n } = Astro.props;
+const { t } = i18n;
 ---
 
 <section class="doubt" id="doubt" data-anchor data-night data-doubt aria-labelledby="doubt-title">
@@ -29,10 +30,19 @@ const { t } = Astro.props.i18n;
     <ul class="rows">
       {t.doubt.rows.map((row, i) => (
         <li class:list={["row", { yes: i === 0 }]} data-row={i}>
+          <span class="coin" aria-hidden="true">
+            <span class="turn">
+              <span class="price" translate="no">
+                {i18n.money(5)}
+              </span>
+              <svg class="answer" viewBox="0 0 40 40">
+                <path
+                  d={i === 0 ? "M12 20.5 L18 26.5 L28.5 14.5" : "M14 14 L26 26 M26 14 L14 26"}
+                ></path>
+              </svg>
+            </span>
+          </span>
           <span class="case">{row.case}</span>
-          <svg class="row-line" viewBox="0 0 160 44" aria-hidden="true">
-            <path d={i === 0 ? "M6 6 C41.6 47.6 118.4 47.6 154 6" : "M6 20 L154 20"} />
-          </svg>
           <span class="result">{row.result}</span>
         </li>
       ))}
@@ -71,13 +81,13 @@ const { t } = Astro.props.i18n;
 
   .row {
     display: grid;
-    grid-template-columns: minmax(4rem, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
-      "case case"
-      "line result";
+      "coin case"
+      "coin result";
     align-items: center;
-    gap: 0.75rem 1.5rem;
-    padding: 1.5rem 0;
+    gap: 0.125rem 1.125rem;
+    padding: 1.25rem 0;
     border-top: 1px solid #ffffff2e;
     font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.3125rem);
     font-weight: 450;
@@ -89,27 +99,62 @@ const { t } = Astro.props.i18n;
     grid-area: case;
   }
 
-  .row-line {
-    grid-area: line;
-    width: min(100%, clamp(7.5rem, 11vw, 10rem));
-    height: auto;
-    overflow: visible;
+  .coin {
+    grid-area: coin;
+    width: clamp(3rem, 4.4vw, 4rem);
+    aspect-ratio: 1;
+    perspective: 14rem;
   }
 
-  .row-line path {
+  .turn,
+  .price,
+  .answer {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+
+  .turn {
+    transform-style: preserve-3d;
+  }
+
+  .price,
+  .answer {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+  }
+
+  .price {
+    background: var(--sun);
+    color: var(--ink);
+    font-size: clamp(0.875rem, 1.25vw, 1.125rem);
+    font-weight: 640;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    transform: rotateY(180deg);
+  }
+
+  .answer {
+    border: 2.5px solid #8e98dc;
     fill: none;
     stroke: #8e98dc;
-    stroke-width: 7;
+    stroke-width: 3.4;
     stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  .yes .row-line path {
-    stroke: var(--sun);
+  .yes .answer {
+    border-color: var(--sun);
+    background: var(--sun);
+    stroke: var(--ink);
+    stroke-width: 4;
   }
 
   .result {
     grid-area: result;
-    text-align: right;
+    color: #b9c1f2;
   }
 
   .yes .result {
@@ -130,23 +175,21 @@ const { t } = Astro.props.i18n;
     }
 
     .row {
-      row-gap: 0.5rem;
-      padding: 1.125rem 0;
+      padding: 1rem 0;
     }
   }
 
   @media (min-width: 48rem) {
     .row {
-      grid-template-columns: minmax(0, 1.4fr) clamp(7.5rem, 11vw, 10rem) minmax(0, 1fr);
-      grid-template-areas: "case line result";
-      gap: 1.5rem;
-      min-height: 7.75rem;
-      padding: 1.75rem 0;
-      align-items: start;
+      grid-template-columns: auto minmax(0, 1.4fr) minmax(0, 1fr);
+      grid-template-areas: "coin case result";
+      gap: clamp(1.25rem, 2vw, 2rem);
+      min-height: 6.75rem;
+      padding: 1.25rem 0;
     }
 
-    .row-line {
-      margin-top: 0.4rem;
+    .result {
+      text-align: end;
     }
   }
 
@@ -161,13 +204,53 @@ const { t } = Astro.props.i18n;
     }
   }
 
-  /* The answer follows its line, quickly; it is simply there without motion. */
+  /* The coin turns over, then says what it thinks; the answer comes with it. */
+  :global(html.js.motion) .turn {
+    transform: rotateY(180deg);
+    transition: transform 0.6s cubic-bezier(0.34, 1.35, 0.6, 1);
+  }
+
+  :global(html.js.motion) .answered .turn {
+    transform: none;
+  }
+
+  :global(html.js.motion) .answered .coin {
+    animation: shake-head 0.55s 0.5s ease-in-out;
+  }
+
+  :global(html.js.motion) .yes.answered .coin {
+    animation: nod 0.6s 0.45s ease-in-out;
+  }
+
+  @keyframes shake-head {
+    20%,
+    60% {
+      transform: translateX(-5px) rotate(-6deg);
+    }
+
+    40%,
+    80% {
+      transform: translateX(5px) rotate(6deg);
+    }
+  }
+
+  @keyframes nod {
+    30%,
+    75% {
+      transform: translateY(6px);
+    }
+
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+
   :global(html.js.motion) .doubt .result {
     opacity: 0;
     transform: translateY(0.4rem);
     transition:
-      opacity 0.3s var(--ease-out),
-      transform 0.3s var(--ease-out);
+      opacity 0.3s 0.3s var(--ease-out),
+      transform 0.3s 0.3s var(--ease-out);
   }
 
   :global(html.js.motion) .doubt .row.answered .result {

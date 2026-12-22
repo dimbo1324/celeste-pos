@@ -2,6 +2,7 @@
 /** How it works: the path of one payment, the three questions of the server, on and off. */
 import { Landmark, Server, Smartphone, Store } from "@lucide/astro";
 import Closing from "../components/chrome/Closing.astro";
+import AskSign from "../components/how/AskSign.astro";
 import Demo from "../components/how/Demo.astro";
 import Edge from "../components/ui/Edge.astro";
 import Base from "../layouts/Base.astro";
@@ -23,8 +24,7 @@ const STOPS: [number, number][] = [
   [887, 60],
   [1220, 120],
 ];
-const smile = (w: number, h: number, y = 6) =>
-  `M6 ${y} C${w * 0.26} ${y + h * 1.3} ${w * 0.74} ${y + h * 1.3} ${w - 6} ${y}`;
+const SIGNS = ["live", "who", "smile"] as const;
 const titleLines = t.how.title.split("\n");
 ---
 
@@ -88,22 +88,22 @@ const titleLines = t.how.title.split("\n");
 
   <Demo i18n={i18n} />
 
-  <section class="asks" id="asks" data-anchor data-night data-smiles aria-labelledby="asks-title">
+  <section class="asks" id="asks" data-anchor data-night aria-labelledby="asks-title">
     <Edge color="var(--soft)" />
     <div class="wrap">
       <h2 id="asks-title" class="asks-title">
         {t.how.asksTitle}
       </h2>
       <ul class="ask-list">
-        {t.how.asks.map((ask) => (
-          <li class="ask">
+        {t.how.asks.map((ask, i) => (
+          <li class="ask" style={`--turn: ${i}`} data-reveal>
             <h3 class="fit" style={`--longest: ${longest(ask.q)}`}>
               {ask.q}
             </h3>
             <p>{ask.a}</p>
-            <svg viewBox="0 0 150 50" aria-hidden="true">
-              <path d={smile(150, 36)} data-smile />
-            </svg>
+            <div class="ask-sign">
+              <AskSign kind={SIGNS[i] ?? "smile"} />
+            </div>
           </li>
         ))}
       </ul>
@@ -433,7 +433,7 @@ const titleLines = t.how.title.split("\n");
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "q q"
-      "a smile";
+      "a sign";
     gap: 0.75rem 1.5rem;
     align-items: center;
     padding: 1.75rem 0;
@@ -452,18 +452,9 @@ const titleLines = t.how.title.split("\n");
     opacity: 0.88;
   }
 
-  .ask svg {
-    grid-area: smile;
-    width: clamp(6rem, 10vw, 9.375rem);
-    height: auto;
-    overflow: visible;
-  }
-
-  .ask path {
-    fill: none;
-    stroke: var(--sun);
-    stroke-width: 9;
-    stroke-linecap: round;
+  .ask-sign {
+    grid-area: sign;
+    width: clamp(6.25rem, 11vw, 10.5rem);
   }
 
   .asks-end {
@@ -474,13 +465,18 @@ const titleLines = t.how.title.split("\n");
   @media (min-width: 64rem) {
     .ask {
       grid-template-columns: minmax(0, 1fr) minmax(0, 0.48fr) auto;
-      grid-template-areas: "q a smile";
+      grid-template-areas: "q a sign";
       gap: 3rem;
       min-height: 9.375rem;
     }
 
+    /* All three are in view at once here: they take turns. */
+    .ask {
+      --at: calc(var(--turn) * 0.7s);
+    }
+
     .ask h3 {
-      --fit-width: calc((var(--inner) - 6rem - 9.375rem) / 1.48);
+      --fit-width: calc((var(--inner) - 6rem - clamp(6.25rem, 11vw, 10.5rem)) / 1.48);
     }
   }
 

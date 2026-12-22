@@ -5,5 +5,3 @@
  */
 export const SUN = "#FFC83D";
 export const CORAL = "#FF6B5E";
-/** A line not yet reached by the scroll. */
-export const LINE_IDLE = "#8E98DC";

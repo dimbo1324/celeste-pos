@@ -1,7 +1,7 @@
 ---
 /**
  * The menu. Transparent over the first screen, a floating bar once the page scrolls, hidden while
- * the Rust block plays. Below 1200 px it opens full screen. The language menu is a <details>
+ * the languages play. Below 1200 px it opens full screen. The language menu is a <details>
  * and the phone menu a popover, so both work without JavaScript.
  */
 import markColor from "../../assets/brand/celeste-mark-color-on-dark.svg";
@@ -47,9 +47,7 @@ const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, 
       {NAV_PAGES.map((key) => (
         <a href={pathFor(locale, key)} aria-current={key === page ? "page" : undefined}>
           {t.nav[key]}
-          <svg class="nav-smile" width="28" height="9" viewBox="0 0 28 9" aria-hidden="true">
-            <path d="M2 2 Q14 11 26 2" />
-          </svg>
+          <span class="nav-mark" aria-hidden="true"></span>
         </a>
       ))}
     </nav>
@@ -71,7 +69,7 @@ const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, 
       aria-label={t.a11y.menuOpen}
     >
       <svg width="32" height="18" viewBox="0 0 32 18" aria-hidden="true">
-        <path d="M2 3 L30 3 M2 13 Q16 21 30 13" />
+        <path d="M2 4 L30 4 M12 14 L30 14" />
       </svg>
     </button>
   </div>
@@ -155,6 +153,11 @@ const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, 
       color 0.3s;
   }
 
+  /* Without scripts it never gets its glass, so it stays at the top of the page. */
+  :global(html:not(.js)) .site-header {
+    position: absolute;
+  }
+
   /* Over a light top (the day sky, a plain page in the light theme) the menu is ink. */
   :global(html[data-theme="light"][data-top="sky"]) .site-header,
   :global(html[data-theme="light"][data-top="plain"]) .site-header {
@@ -183,9 +186,13 @@ const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, 
     --glass-tint: #131a56;
   }
 
-  .site-header[data-hidden],
-  :global(html[data-rust="pinned"]) .site-header {
+  .site-header[data-hidden] {
     transform: translateY(-110%);
+  }
+
+  /* Farther up, so that not even its shadow falls on the languages. */
+  :global(html[data-pinned]) .site-header {
+    transform: translateY(-170%);
   }
 
   :global(html:has(.menu:popover-open)) {
@@ -311,40 +318,39 @@ const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, 
     text-decoration: none;
   }
 
-  .nav-smile {
+  .nav-mark {
     position: absolute;
-    left: 50%;
-    bottom: 2px;
-    margin-left: -14px;
-    fill: none;
-    stroke: var(--blue);
-    stroke-width: 3;
-    stroke-linecap: round;
+    left: calc(50% - 3px);
+    bottom: 3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--blue);
     opacity: 0;
-    transform: translateY(-3px) scaleY(0.2);
+    transform: translateY(-5px) scale(0.3);
     transition:
       opacity 0.2s,
       transform 0.35s var(--ease-out);
   }
 
-  :global(html[data-theme="dark"]) .nav-smile,
-  .site-header[data-bar][data-tone="dark"] .nav-smile,
-  :global(html[data-top="night"]) .site-header:not([data-bar]) .nav-smile {
-    stroke: var(--sun);
+  :global(html[data-theme="dark"]) .nav-mark,
+  .site-header[data-bar][data-tone="dark"] .nav-mark,
+  :global(html[data-top="night"]) .site-header:not([data-bar]) .nav-mark {
+    background: var(--sun);
   }
 
-  .nav a[aria-current="page"] .nav-smile,
-  .nav a:hover .nav-smile {
+  .nav a[aria-current="page"] .nav-mark,
+  .nav a:hover .nav-mark {
     opacity: 1;
     transform: none;
   }
 
-  .nav a:hover:not([aria-current]) .nav-smile {
+  .nav a:hover:not([aria-current]) .nav-mark {
     opacity: 0.45;
   }
 
   .head-tools {
-    margin-left: auto;
+    margin-inline-start: auto;
     align-items: center;
     gap: 1.125rem;
   }
@@ -420,14 +426,17 @@ const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, 
     place-items: center;
     width: 3rem;
     height: 3rem;
-    margin-left: auto;
-    margin-right: -0.5rem;
+    margin-inline: auto -0.5rem;
     padding: 0;
     border: 0;
     background: none;
     color: inherit;
     cursor: pointer;
     border-radius: 999px;
+  }
+
+  :global([dir="rtl"]) .menu-button svg {
+    scale: -1 1;
   }
 
   .menu-button path,
@@ -446,6 +455,20 @@ const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, 
 
     .menu-button {
       display: none;
+    }
+  }
+
+  /* A laptop: the longest menu (ru) has no room in the middle of the page, so it stands in the middle
+     of what the name and the tools leave. */
+  @media (min-width: 75rem) and (max-width: 89.99rem) {
+    .nav {
+      position: static;
+      transform: none;
+      margin-inline: auto;
+    }
+
+    .head-tools {
+      margin-inline-start: 0;
     }
   }
 

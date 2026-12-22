@@ -83,7 +83,7 @@ const items = [
     font-weight: 450;
     letter-spacing: -0.015em;
     text-decoration: none;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
 
   .contacts a:hover {
@@ -131,7 +131,7 @@ const items = [
     .contacts ul {
       display: grid;
       grid-template-columns: max-content minmax(0, 1fr);
-      gap: 0.5rem 1.5rem;
+      gap: 0.5rem clamp(0.75rem, 5vw, 1.5rem);
     }
 
     .contacts li:first-child {
@@ -139,7 +139,7 @@ const items = [
     }
 
     .contacts a {
-      font-size: min(1.0625rem, 4.9vw);
+      font-size: min(1.0625rem, 4.6vw);
     }
 
     .fine {

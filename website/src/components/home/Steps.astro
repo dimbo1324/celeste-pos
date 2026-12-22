@@ -62,10 +62,8 @@ const PIECES = [
   <div class="wrap steps-try">
     <a class="btn btn-chip" href={pathFor(Astro.props.i18n.locale, "pay")} data-open-terminal>
       {t.steps.camera}
-      <svg viewBox="-30 -22 60 38" aria-hidden="true">
-        <circle cx="-9" cy="-13" r="3.4"></circle>
-        <circle cx="9" cy="-13" r="3.4"></circle>
-        <path d="M-22 0 Q0 24 22 0"></path>
+      <svg class="fwd" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6"></path>
       </svg>
     </a>
     <a class="steps-link" href={`${pathFor(Astro.props.i18n.locale, "how")}#demo`}>
@@ -230,18 +228,6 @@ const PIECES = [
       gap: 0.5rem 2rem;
       margin-top: 1.75rem;
     }
-  }
-
-  .steps-try svg {
-    width: 2.25rem;
-    fill: var(--sun);
-  }
-
-  .steps-try path {
-    fill: none;
-    stroke: var(--sun);
-    stroke-width: 5;
-    stroke-linecap: round;
   }
 
   .steps-link {

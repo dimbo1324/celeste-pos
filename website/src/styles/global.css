@@ -2,7 +2,8 @@
 
 /*
  * Celeste POS: one line through every page. A flat line is "no", a curved line is "yes", a smile.
- * All colours live here, for both themes. The Rust block has its own palette, the same in both.
+ * All colours live here, for both themes. The languages have their own, the same in both
+ * (Languages.astro).
  */
 
 @theme {
@@ -32,20 +33,6 @@
   --dusk-1: #2e3f9f;
   --dusk-2: #8f8ddb;
   --dusk-3: #ffc7a0;
-
-  /* Rust: its own colours, not the site's, the same in both themes. */
-  --rust-soot: #170b06;
-  --rust-bg: #120704;
-  --rust-rust: #8a2f0d;
-  --rust-heat: #d2521a;
-  --rust-spark: #ff7a3d;
-  --rust-copper: #dea584;
-  --rust-ash: #fff1e6;
-  --rust-text: #ffd9bf;
-  /* The word "Rust" over the site's own sky: darker by day, hotter by night. */
-  --rust-name-1: #f74c00;
-  --rust-name-2: #d63a06;
-  --rust-name-3: #a72c08;
 
   --gutter: clamp(1.25rem, 5.55vw, 6rem);
   --page-max: 105rem;
@@ -126,9 +113,6 @@
   --day-1: #0b1038;
   --day-2: #232a7c;
   --day-3: #7a5fb5;
-  --rust-name-1: #ffa15c;
-  --rust-name-2: #ff6a24;
-  --rust-name-3: #f74c00;
 }
 
 /* Without JavaScript the theme follows the system. */
@@ -156,9 +140,6 @@
     --day-1: #0b1038;
     --day-2: #232a7c;
     --day-3: #7a5fb5;
-    --rust-name-1: #ffa15c;
-    --rust-name-2: #ff6a24;
-    --rust-name-3: #f74c00;
   }
 }
 
@@ -168,7 +149,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   background: var(--bg);
-  /* clip, not hidden: a hidden overflow would break the sticky Rust block */
+  /* clip, not hidden: a hidden overflow would break the sticky languages */
   overflow-x: clip;
 }
 
@@ -476,16 +457,15 @@ html.motion.lang-in [data-lang-fade] {
 }
 
 /*
- * Short notes one after another on a phone: they hang on one line, each under a coin that rests in
- * it, and a finger moves the row; the next one looks in from the edge. `--dip` is how the line bends
- * under a coin. From 48rem on, the part that owns the list lays it out.
+ * Short notes one after another on a phone: cards in one row that a finger moves; the next one looks in
+ * from the edge. From 48rem on, the part that owns the list lays it out.
  */
 @media (max-width: 47.99rem) {
-  .stops {
-    --dip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 24'%3E%3Cpath d='M-2 5 C12 5 13 20 30 20 S48 5 62 5 H78' fill='none' stroke='%23000' stroke-width='5'/%3E%3C/svg%3E");
+  .notes {
     display: flex;
+    gap: 0.75rem;
     margin-inline: calc(-1 * var(--gutter));
-    padding: 0;
+    padding: 0 var(--gutter);
     overflow: auto hidden;
     overscroll-behavior-x: contain;
     scroll-padding-inline: var(--gutter);
@@ -494,57 +474,32 @@ html.motion.lang-in [data-lang-fade] {
     list-style: none;
   }
 
-  .stops::-webkit-scrollbar {
+  .notes::-webkit-scrollbar {
     display: none;
   }
 
-  .stops > li {
-    /* From the start of the note to its words. */
-    --at: 0px;
-    position: relative;
+  .notes > li {
     flex: none;
-    width: calc(min(76vw, 21rem) + var(--at));
-    padding-block: 3.25rem 0;
-    padding-inline: var(--at) 1.25rem;
+    width: min(78vw, 21rem);
+    padding: 1.25rem 1.25rem 1.5rem;
+    border-radius: 1.5rem;
+    background: var(--note, var(--soft));
     scroll-snap-align: start;
-  }
-
-  /* The line comes in over one edge of the screen and leaves over the other. */
-  .stops > li:first-child {
-    --at: var(--gutter);
-  }
-
-  .stops > li::before {
-    content: "";
-    position: absolute;
-    inset: 1rem 0 auto;
-    height: 24px;
-    background: var(--line);
-    mask:
-      linear-gradient(#000 0 0) 0 2.5px / calc(var(--at) + 1px) 5px no-repeat,
-      var(--dip) var(--at) 0 / 76px 24px no-repeat,
-      linear-gradient(#000 0 0) calc(var(--at) + 75px) 2.5px / 100% 5px no-repeat;
-  }
-
-  [dir="rtl"] .stops > li::before {
-    transform: scaleX(-1);
-  }
-
-  .stops > li::after {
-    content: "";
-    position: absolute;
-    top: calc(1rem - 2px);
-    inset-inline-start: calc(var(--at) + 21px);
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--sun);
   }
 }
 
 .btn-chip {
   background: var(--chip);
   color: #ffffff;
+}
+
+.btn-chip .fwd {
+  flex: none;
+  fill: none;
+  stroke: var(--sun);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .sr-only {

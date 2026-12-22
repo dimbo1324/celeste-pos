@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseJson, parsePoint } from "../../src/lib/json";
-import { CORAL, LINE_IDLE, SUN } from "../../src/lib/palette";
+import { CORAL, SUN } from "../../src/lib/palette";
 
 describe("JSON from outside", () => {
   it("parses good JSON and falls back on anything else", () => {
@@ -27,6 +27,5 @@ describe("the palette", () => {
     const css = readFileSync("src/styles/global.css", "utf8").toLowerCase();
     expect(css).toContain(`--sun: ${SUN.toLowerCase()}`);
     expect(css).toContain(`--coral: ${CORAL.toLowerCase()}`);
-    expect(LINE_IDLE).toMatch(/^#[0-9A-F]{6}$/);
   });
 });

@@ -45,19 +45,21 @@ export function initMe(root: HTMLElement): void {
   if (reducedMotion()) return;
 
   const R = () => photo.getBoundingClientRect().width / 2;
-  const start = () => {
-    const away = -(photo.getBoundingClientRect().right + 40);
-    roll.style.transform = `translateX(${away}px) rotate(${away / R()}rad)`;
+  // It comes in over the edge that its column is at, never across the words: from the right in Arabic.
+  const outside = () => {
+    const { left, right } = photo.getBoundingClientRect();
+    return document.documentElement.dir === "rtl" ? innerWidth - left + 40 : -(right + 40);
   };
+  const before = outside();
+  roll.style.transform = `translateX(${before}px) rotate(${before / R()}rad)`;
   sag = 0;
-  start();
   draw();
 
   const io = new IntersectionObserver(
     ([entry]) => {
       if (!entry?.isIntersecting) return;
       io.disconnect();
-      const away = -(photo.getBoundingClientRect().right + 40);
+      const away = outside();
       animate((t) => {
         const p = span(t, 0, 1.55);
         const e = 1 - (1 - p) ** 2.4;

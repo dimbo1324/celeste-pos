@@ -2,8 +2,9 @@
 /**
  * The person behind it. The photo rolls in like the coin and the line takes its weight; on hover
  * or tap Dmitrii turns to the visitor. The CV button appears once `CV_URL` has an address. On a phone
- * the three facts hang on one line and a finger moves it (`.stops` in global.css).
+ * the three facts are cards in a row that a finger moves (`.notes` in global.css).
  */
+import { CodeXml, Factory, GraduationCap } from "@lucide/astro";
 import { Picture } from "astro:assets";
 import away from "../../assets/photos/dmitrii-away.jpg";
 import facing from "../../assets/photos/dmitrii-facing.jpg";
@@ -16,6 +17,7 @@ interface Props {
 }
 
 const { t } = Astro.props.i18n;
+const ICONS = [Factory, CodeXml, GraduationCap];
 ---
 
 <section class="me" id="me" data-anchor data-me aria-labelledby="me-title">
@@ -70,13 +72,19 @@ const { t } = Astro.props.i18n;
         </a>
       )}
     </div>
-    <ul class="me-facts stops">
-      {t.me.facts.map((fact) => (
-        <li>
-          <h3>{fact.title}</h3>
-          <p>{fact.text}</p>
-        </li>
-      ))}
+    <ul class="me-facts notes">
+      {t.me.facts.map((fact, i) => {
+        const Icon = ICONS[i] ?? CodeXml;
+        return (
+          <li>
+            <span class="me-icon" aria-hidden="true">
+              <Icon size={24} stroke-width={1.9} />
+            </span>
+            <h3>{fact.title}</h3>
+            <p>{fact.text}</p>
+          </li>
+        );
+      })}
     </ul>
   </div>
 </section>
@@ -206,9 +214,21 @@ const { t } = Astro.props.i18n;
 
     /* As wide as the screen, not as the column. */
     .me-facts {
+      --note: var(--bg);
       width: 100vw;
-      margin-block: -0.5rem 0;
+      margin-block: 0.5rem 0;
     }
+  }
+
+  .me-icon {
+    display: grid;
+    place-items: center;
+    width: clamp(2.75rem, 3.4vw, 3.25rem);
+    aspect-ratio: 1;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--line) 16%, transparent);
+    color: var(--line);
   }
 
   .me-facts h3 {
@@ -220,6 +240,18 @@ const { t } = Astro.props.i18n;
     margin-top: 0.5rem;
     color: var(--tx2);
     font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  }
+
+  @media (min-width: 48rem) and (max-width: 55.99rem) {
+    .me-facts li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 1.25rem;
+    }
+
+    .me-icon {
+      grid-row: span 2;
+    }
   }
 
   @media (min-width: 56rem) {
@@ -237,9 +269,15 @@ const { t } = Astro.props.i18n;
       align-items: start;
     }
 
+    /* Where the words are taller than the photo, it goes down with them: the line stays under both. */
     .photo {
+      align-self: end;
       justify-self: start;
-      margin-left: 2rem;
+      margin-inline-start: 2rem;
+    }
+
+    .me-copy {
+      padding-bottom: 3.25rem;
     }
 
     .me-title {

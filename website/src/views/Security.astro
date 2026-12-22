@@ -716,55 +716,15 @@ const START = 1; // a photo on a screen: the first try the page shows
     align-content: start;
   }
 
-  /* One picture above tells it all (FaceMorph.astro): here are only its sentences, the one that is
-     shown now a little before the others. */
-  @media (max-width: 63.99rem) {
-    :global(html.js.motion) .flow {
-      gap: 0;
-      margin-top: 1rem;
-    }
-
-    :global(html.js.motion) .flow :is(.tile, .nums, .chip) {
-      display: none;
-    }
-
-    :global(html.js.motion) .flow li {
-      padding: 0.875rem 0 0.875rem 1.125rem;
-      color: var(--tx2);
-      transition: color 0.3s;
-    }
-
-    :global([dir="rtl"].js.motion) .flow li {
-      padding: 0.875rem 1.125rem 0.875rem 0;
-    }
-
-    :global(html.js.motion) .flow li::before {
-      content: "";
-      position: absolute;
-      inset-block: 0.25rem;
-      inset-inline-start: 0;
-      width: 4px;
-      border-radius: 4px;
-      background: var(--hair);
-      transition: background-color 0.3s;
-    }
-
-    :global(html.js.motion) .flow li:global(.now) {
-      color: var(--tx);
-    }
-
-    :global(html.js.motion) .flow li:global(.now)::before {
-      background: var(--line);
-    }
-
-    .flow p {
-      max-width: 34rem;
-    }
-  }
-
   .flow p {
     max-width: 19rem;
     font-size: clamp(1rem, 0.95rem + 0.2vw, 1.1875rem);
+  }
+
+  @media (max-width: 63.99rem) {
+    .flow p {
+      max-width: 34rem;
+    }
   }
 
   .tile {
@@ -817,6 +777,7 @@ const START = 1; // a photo on a screen: the first try the page shows
     letter-spacing: -0.02em;
   }
 
+  /* Three pictures in a row, on a wide screen that does not move. */
   @media (min-width: 64rem) {
     .flow {
       grid-template-columns: auto minmax(0, 1fr) auto;
@@ -870,6 +831,99 @@ const START = 1; // a photo on a screen: the first try the page shows
     .chip {
       align-self: center;
       justify-self: stretch;
+    }
+  }
+
+  /* With motion one picture tells it all (FaceMorph.astro): here are only its sentences, the one that
+     is shown now before the others, and the line beside it fills while it is told. */
+  :global(html.js.motion) .flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 1rem;
+  }
+
+  :global(html.js.motion) .flow::before,
+  :global(html.js.motion) .flow :is(.tile, .nums, .chip) {
+    display: none;
+  }
+
+  :global(html.js.motion) .flow li {
+    grid-row: auto;
+    grid-template-rows: none;
+    justify-self: stretch;
+    width: auto;
+    padding-block: 0.875rem;
+    padding-inline: 1.125rem 0;
+    color: var(--tx2);
+    transition: color 0.3s;
+  }
+
+  :global(html.js.motion) .flow li::before,
+  :global(html.js.motion) .flow li::after {
+    content: "";
+    position: absolute;
+    inset-block: 0.25rem;
+    inset-inline-start: 0;
+    width: 4px;
+    border-radius: 4px;
+    background: var(--hair);
+  }
+
+  :global(html.js.motion) .flow li::after {
+    background: var(--line);
+    transform: scaleY(var(--told, 0));
+    transform-origin: 50% 0;
+  }
+
+  :global(html.js.motion) .flow li:global(.now) {
+    color: var(--tx);
+  }
+
+  /* A wide screen: the section is longer than it looks, the picture stays beside the sentences. */
+  @media (min-width: 64rem) and (min-height: 36rem) {
+    :global(html.js.motion) .face {
+      height: 300svh;
+      padding: 0;
+    }
+
+    :global(html.js.motion) .face .wrap {
+      position: sticky;
+      top: 0;
+      display: grid;
+      grid-template: auto auto / minmax(0, 1fr) auto;
+      align-content: center;
+      gap: clamp(1.5rem, 5svh, 3.5rem) clamp(3rem, 7vw, 8rem);
+      box-sizing: border-box;
+      height: 100svh;
+      padding-block: 5rem 3.5rem;
+    }
+
+    :global(html.js.motion) .face-title {
+      --fit: min(var(--fs-h2), 11svh);
+      --fit-width: calc(var(--inner) * 0.44);
+      align-self: end;
+    }
+
+    :global(html.js.motion) .face :global(.morph) {
+      grid-area: 1 / 2 / span 2;
+      align-self: center;
+      width: min(48vw, 5.9em);
+    }
+
+    :global(html.js.motion) .flow {
+      margin-top: 0;
+    }
+
+    :global(html.js.motion) .flow li {
+      padding-block: clamp(0.75rem, 1.9svh, 1.375rem);
+      padding-inline: 1.75rem 0;
+    }
+
+    :global(html.js.motion) .flow p {
+      max-width: 34rem;
+      font-size: clamp(1.0625rem, 0.75rem + 0.65vw, 1.75rem);
+      line-height: 1.42;
     }
   }
 </style>

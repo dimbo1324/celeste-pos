@@ -1,10 +1,11 @@
 ---
 /**
  * What happens to a face, as one picture that changes while the page goes by: the snapshot breaks into
- * pieces, the pieces turn into numbers, the numbers fold into an ID. For phones, where the three
- * pictures of the wide layout would only stand under each other (src/views/Security.astro). The
- * script (src/scripts/morph.ts) sets how far it is: `--a` from the picture to the numbers, `--b` from
- * the numbers to the ID; all the rest is arithmetic here. Without motion the three pictures stay.
+ * pieces, the pieces turn into numbers, the numbers fold into an ID. On a phone it stands between the
+ * heading and the sentences; on a wide screen it is large and stays beside them until it is done
+ * (src/views/Security.astro). The script (src/scripts/morph.ts) sets how far it is: `--a` from the
+ * picture to the numbers, `--b` from the numbers to the ID; all the rest is arithmetic here, in parts
+ * of one piece (`--piece`). Without motion the three pictures stay.
  */
 interface Props {
   /** The numbers, row by row. */
@@ -12,48 +13,54 @@ interface Props {
 }
 
 const { rows } = Astro.props;
-/** Where each piece flies on its way, and how it turns: scattered, but the same on every visit, and
- * never as far as the heading above or the words below. */
+/** Where each piece flies on its way, in hundredths of a piece, how it turns and how near it comes:
+ * scattered, but the same on every visit, and never as far as the heading or the words. */
 const FLY = [
-  [-30, -10, -50],
-  [-14, -20, 36],
-  [20, -16, -28],
-  [32, -8, 44],
-  [-34, -12, 30],
-  [-20, -22, -62],
-  [26, -16, 52],
-  [36, -8, -38],
-  [-32, 14, 46],
-  [-18, 22, -34],
-  [22, 18, 40],
-  [34, 12, -54],
-  [-28, 10, -30],
-  [-10, 20, 58],
-  [18, 14, -44],
-  [30, 8, 32],
+  [-68, -23, -50, 90],
+  [-32, -45, 36, 30],
+  [45, -36, -28, 120],
+  [73, -18, 44, 50],
+  [-77, -27, 30, 60],
+  [-45, -50, -62, 160],
+  [59, -36, 52, 100],
+  [82, -18, -38, 20],
+  [-73, 32, 46, 40],
+  [-41, 50, -34, 130],
+  [50, 41, 40, 70],
+  [77, 27, -54, 110],
+  [-64, 23, -30, 80],
+  [-23, 45, 58, 20],
+  [41, 32, -44, 140],
+  [68, 18, 32, 60],
 ];
 ---
 
 <div class="morph" data-morph aria-hidden="true">
-  <svg class="whole" viewBox="0 0 226 226">
-    <circle cx="82" cy="92" r="9"></circle>
-    <circle cx="144" cy="92" r="9"></circle>
-    <path d="M72 134 Q113 176 154 134"></path>
-  </svg>
-  {rows.flatMap((row, r) =>
-    row.map((figure, c) => {
-      const [x = 0, y = 0, turn = 0] = FLY[r * 4 + c] ?? [];
-      return (
-        <span class="cell" style={`--c:${c};--r:${r};--x:${x}px;--y:${y}px;--turn:${turn}deg`}>
-          <i />
-          <b translate="no">{figure}</b>
-        </span>
-      );
-    }),
-  )}
-  <span class="id" translate="no">
-    ID 7f3a…c91e
-  </span>
+  <div class="tilt" data-morph-tilt>
+    <span class="scan"></span>
+    <svg class="whole" viewBox="0 0 226 226">
+      <circle cx="82" cy="92" r="9"></circle>
+      <circle cx="144" cy="92" r="9"></circle>
+      <path d="M72 134 Q113 176 154 134"></path>
+    </svg>
+    {rows.flatMap((row, r) =>
+      row.map((figure, c) => {
+        const [x = 0, y = 0, turn = 0, near = 0] = FLY[r * 4 + c] ?? [];
+        return (
+          <span
+            class={`cell ${r % 3 || c % 3 ? "" : `corner-${r}${c}`}`}
+            style={`--c:${c};--r:${r};--x:${x / 100}em;--y:${y / 100}em;--turn:${turn}deg;--near:${near / 100}em`}
+          >
+            <i />
+            <b translate="no">{figure}</b>
+          </span>
+        );
+      }),
+    )}
+    <span class="id" translate="no">
+      ID 7f3a…c91e
+    </span>
+  </div>
 </div>
 
 <style>
@@ -66,28 +73,36 @@ const FLY = [
     position: relative;
     display: none;
     place-items: center;
-    height: 13rem;
+    height: 4.73em;
+    font-size: var(--piece);
+    line-height: 1;
+    perspective: 14em;
     direction: ltr;
   }
 
-  @media (max-width: 63.99rem) {
-    :global(html.js.motion) .morph {
-      display: grid;
-      margin-top: 1.25rem;
-    }
+  :global(html.js.motion) .morph {
+    display: grid;
+    margin-top: 1.25rem;
   }
 
-  .morph > * {
+  .tilt {
+    display: grid;
+    place-items: center;
+    transform-style: preserve-3d;
+  }
+
+  .tilt > * {
     grid-area: 1 / 1;
   }
 
   /* The snapshot in one piece: no seams while it rests. */
   .whole {
-    width: calc(4 * var(--piece));
+    width: 4em;
     aspect-ratio: 1;
-    border-radius: 2rem;
+    border-radius: 0.727em;
     background: #bde2ff;
-    opacity: calc(1 - var(--a) * 60);
+    opacity: calc(2 - var(--a) * 120);
+    transform: translateZ(1px);
   }
 
   .whole circle {
@@ -101,22 +116,38 @@ const FLY = [
     stroke-linecap: round;
   }
 
+  /* The camera looks once more, from top to bottom, before the picture is taken to pieces. */
+  .scan {
+    z-index: 1;
+    width: 4em;
+    height: 4em;
+    border-radius: 0.727em;
+    overflow: hidden;
+    opacity: calc(2 - var(--a) * 120);
+    transform: translateZ(2px);
+  }
+
+  .scan::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#ffffff00 32%, #ffffffb3 49.4%, #ffffff 50%, #ffffff00 50.6%);
+    transform: translateY(calc((var(--s, 0) * 1.3 - 0.65) * 100%));
+  }
+
   .cell {
     --dx: calc(var(--c) - 1.5);
     --dy: calc(var(--r) - 1.5);
     display: grid;
     place-items: center;
-    width: var(--piece);
-    height: var(--piece);
-    transform: translate(
-        calc(
-          var(--dx) * (var(--piece) + 1.75rem * var(--a)) * (1 - var(--b)) + var(--x) * var(--fly)
-        ),
-        calc(
-          var(--dy) * (var(--piece) - 0.5rem * var(--a)) * (1 - var(--b)) + var(--y) * var(--fly)
-        )
+    width: 1em;
+    height: 1em;
+    transform: translate3d(
+        calc(var(--dx) * (1em + 0.636em * var(--a)) * (1 - var(--b)) + var(--x) * var(--fly)),
+        calc(var(--dy) * (1em - 0.18em * var(--a)) * (1 - var(--b)) + var(--y) * var(--fly)),
+        calc(var(--near) * var(--fly) * var(--deep, 1))
       )
-      rotate(calc(var(--turn) * var(--fly))) scale(calc(1 - 0.7 * var(--b)));
+      rotate3d(0.6, 0.8, 1, calc(var(--turn) * var(--fly))) scale(calc(1 - 0.7 * var(--b)));
   }
 
   .cell > * {
@@ -130,17 +161,36 @@ const FLY = [
     background: #bde2ff
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 226 226'%3E%3Cg fill='%2312123f'%3E%3Ccircle cx='82' cy='92' r='9'/%3E%3Ccircle cx='144' cy='92' r='9'/%3E%3C/g%3E%3Cpath d='M72 134 Q113 176 154 134' fill='none' stroke='%2312123f' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E")
       calc(var(--c) * 33.333%) calc(var(--r) * 33.333%) / 400% 400%;
-    border-radius: calc(0.5rem * var(--a));
-    opacity: calc(2.1 - 3.4 * var(--a));
+    --round: calc(0.18em * var(--a));
+    border-radius: var(--tl, var(--round)) var(--tr, var(--round)) var(--br, var(--round))
+      var(--bl, var(--round));
+    /* Under the whole picture until it starts to move. */
+    opacity: min(var(--a) * 120, 2.1 - 3.4 * var(--a));
     scale: calc(1 - 0.35 * var(--a));
+  }
+
+  .corner-00 {
+    --tl: 0.727em;
+  }
+
+  .corner-03 {
+    --tr: 0.727em;
+  }
+
+  .corner-30 {
+    --bl: 0.727em;
+  }
+
+  .corner-33 {
+    --br: 0.727em;
   }
 
   /* The points of the numbers stand under each other. */
   .cell b {
-    min-width: 3.875rem;
+    min-width: 3.26em;
     text-align: end;
     color: var(--line);
-    font-size: 1.1875rem;
+    font-size: 0.432em;
     font-weight: 440;
     font-feature-settings: "tnum";
     letter-spacing: -0.01em;
@@ -151,15 +201,35 @@ const FLY = [
   .id {
     display: inline-flex;
     align-items: center;
-    min-height: 4.25rem;
-    padding: 0 2rem;
+    min-height: 3.1em;
+    padding: 0 1.45em;
     border-radius: 999px;
     background: var(--chip);
     color: #ffffff;
-    font-size: 1.375rem;
+    font-size: 0.5em;
     font-weight: 540;
     letter-spacing: -0.02em;
+    white-space: nowrap;
     opacity: calc(var(--b) * 3 - 1.5);
     scale: calc(0.45 + 0.55 * var(--b));
+  }
+
+  /* A finger leads it on a small screen: the pieces stay in one plane, that costs less. */
+  @media (hover: none) {
+    .morph {
+      --deep: 0;
+      perspective: none;
+    }
+
+    .tilt {
+      transform-style: flat;
+    }
+  }
+
+  @media (min-width: 64rem) and (min-height: 36rem) {
+    :global(html.js.motion) .morph {
+      --piece: min(7.4vw, 14.5svh, 10rem);
+      margin-top: 0;
+    }
   }
 </style>

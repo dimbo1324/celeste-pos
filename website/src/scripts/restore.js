@@ -16,7 +16,7 @@
       if (plays) {
         const last = glass.querySelector("[data-leave-end]");
         last.src = last.dataset.src;
-        glass.classList.add("with-film", "lit", "arrived");
+        glass.classList.add("with-film", "arrived");
       }
       glass.showPopover();
       // If the script never comes, the page must not stay covered.

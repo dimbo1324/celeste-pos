@@ -53,7 +53,6 @@ export function initLeave(): void {
   const text = root?.querySelector<HTMLElement>("[data-leave-text]");
   const film = root?.querySelector<HTMLVideoElement>("[data-leave-film]");
   const last = root?.querySelector<HTMLImageElement>("[data-leave-end]");
-  const arc = root?.querySelector<SVGEllipseElement>("[data-leave-arc]");
   if (!root || !drop || !ring || !body || !line || !text) return;
   if (!("showPopover" in root) || reducedMotion()) return;
 
@@ -107,7 +106,7 @@ export function initLeave(): void {
       if (busy) return;
       if (root.matches(":popover-open")) root.hidePopover();
       film?.pause();
-      root.classList.remove("with-film", "lit", "arrived");
+      root.classList.remove("with-film", "arrived");
     };
     spread(false).finished.then(done, done);
   };
@@ -121,7 +120,7 @@ export function initLeave(): void {
   const cover = (words: string, x: number, y: number, go: () => void, plays = false) => {
     busy = true;
     root.classList.toggle("with-film", plays);
-    root.classList.remove("lit", "arrived");
+    root.classList.remove("arrived");
     place(x, y);
     text.textContent = "";
     sign(0);
@@ -145,14 +144,7 @@ export function initLeave(): void {
         ],
         { duration: 480, delay: 120, easing: "cubic-bezier(0.34, 1.5, 0.6, 1)", fill: "both" },
       );
-      arc?.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
-        duration: FILM.until - FILM.from - 500,
-        delay: FILM.from,
-        easing: "cubic-bezier(0.5, 0.1, 0.3, 1)",
-        fill: "both",
-      });
       setTimeout(() => busy && void film.play().catch(() => {}), FILM.from);
-      setTimeout(() => busy && root.classList.add("lit"), FILM.name);
       timer = window.setTimeout(go, FILM.until);
       return;
     }

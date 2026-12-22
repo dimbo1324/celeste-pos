@@ -1,6 +1,6 @@
 /** What a phone has of its own: scenes made for one hand and a narrow screen, not small copies. */
 import { type Page, expect } from "@playwright/test";
-import { LANGS, ready, test } from "./helpers";
+import { LANGS, answer, ready, test } from "./helpers";
 
 const goTo = async (page: Page, path: string) => {
   await page.goto(path);
@@ -128,23 +128,6 @@ for (const lang of LANGS)
     }
   });
 
-test("the Rust block plays in two swipes: the words are there well before it lets go", async ({
-  page,
-}) => {
-  await goTo(page, "/");
-  const rust = page.locator("#rust");
-  const screens = await rust.evaluate((el) => el.getBoundingClientRect().height / innerHeight);
-  expect(screens).toBeGreaterThan(2);
-  expect(screens).toBeLessThan(2.2);
-  const top = await topOf(page, "#rust");
-  const height = page.viewportSize()?.height ?? 800;
-  await swipe(page, top);
-  await expect(rust).not.toHaveClass(/titled/);
-  await swipe(page, top + height * 0.6);
-  await expect(rust).toHaveClass(/titled/);
-  await expect(page.locator(".rust-facts")).toHaveCSS("opacity", "1");
-});
-
 for (const lang of LANGS)
   test(`the first screen of a small phone holds all of its scene, in ${lang.code}`, async ({
     page,
@@ -176,7 +159,9 @@ test("the notes on one line move under a finger, and the next one looks in", asy
   await page.setViewportSize({ width: 360, height: 650 });
   for (const path of ["/", "/ar/"]) {
     await goTo(page, path);
-    for (const row of await page.locator(".stops").all()) {
+    const rows = await page.locator(".notes").all();
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
       await row.scrollIntoViewIfNeeded();
       const seen = await row.evaluate((el) => {
         const notes = [...el.children].map((li) => li.getBoundingClientRect());
@@ -348,7 +333,7 @@ test("the drawn terminal stands right under its heading, with only the step that
   await expect.poll(shown).toEqual([1, 0, 0, 0]);
   await page.locator("[data-demo] [data-charge]").tap();
   await expect.poll(shown).toEqual([0, 1, 0, 0]);
-  await page.locator('[data-demo-dock] [data-demo-smile="yes"]').tap({ timeout: 8000 });
+  await answer(page, page.locator('[data-demo-dock] [data-demo-smile="yes"]'));
   await expect(page.locator("[data-demo]")).toHaveAttribute("data-state", "paid");
   // The receipt comes out where the words were, and they are gone from there.
   await expect.poll(shown).toEqual([0, 0, 0, 0]);

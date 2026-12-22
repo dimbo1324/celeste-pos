@@ -59,7 +59,7 @@ for (const lang of LANGS)
       string
     >;
     await expect(page.locator("[data-sheet] [data-mate-words]")).toHaveText(lines.hello ?? "?");
-    expect(Object.keys(lines)).toHaveLength(20);
+    expect(Object.keys(lines)).toHaveLength(29);
     // The words fit their bubble, and the ink is drawn around them.
     const fits = await say(page).evaluate((el) => ({
       over: el.scrollWidth - el.clientWidth,

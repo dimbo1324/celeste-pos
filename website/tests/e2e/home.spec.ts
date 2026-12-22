@@ -1,43 +1,14 @@
-import { expect } from "@playwright/test";
+import { type Page, expect } from "@playwright/test";
 import { ready, test } from "./helpers";
 
-test("the Rust logo stands centred over the three figures, Ferris right after the word Rust", async ({
-  page,
-}, info) => {
-  test.skip(info.project.name !== "desktop", "the computer layout");
-  await page.goto("/");
-  await ready(page);
-  const rust = page.locator("#rust");
-  const top = await rust.evaluate((el) => el.getBoundingClientRect().top + scrollY);
-  for (const k of [0.6, 1.2, 1.8, 2.25]) {
-    await page.evaluate((y) => scrollTo(0, y), top + 900 * k);
-    await page.waitForTimeout(250);
-  }
-  await page.waitForTimeout(800);
-  const gear = await page.locator("[data-hud-gear]").boundingBox();
-  const facts = await page.locator(".hud-facts").boundingBox();
-  const crab = await page.locator("[data-crab]").boundingBox();
-  expect(gear && facts).toBeTruthy();
-  if (gear && facts) {
-    expect(Math.abs(gear.x + gear.width / 2 - (facts.x + facts.width / 2))).toBeLessThan(3);
-    expect(gear.y + gear.height).toBeLessThanOrEqual(facts.y);
-  }
-  // Ferris stands on the line of the word, right behind its full stop.
-  const word = await page.locator("#rust-title .rust-word").evaluate((el) => {
-    const range = document.createRange();
-    range.selectNodeContents(el.firstChild ?? el);
-    const r = range.getBoundingClientRect();
-    return { right: r.right, top: r.top, bottom: r.bottom, height: r.height };
+/** How far the lowest point of the coin is from that of the line, px; the coin lies on it at zero. */
+const gap = (page: Page) =>
+  page.evaluate(() => {
+    const bottom = (s: string) => document.querySelector(s)?.getBoundingClientRect().bottom ?? NaN;
+    return Math.abs(
+      bottom("section[data-hero] [data-coin]") - bottom("section[data-hero] [data-line]"),
+    );
   });
-  expect(crab).toBeTruthy();
-  if (crab) {
-    expect(crab.x).toBeGreaterThanOrEqual(word.right - 4);
-    expect(crab.x - word.right).toBeLessThan(word.height);
-    const middle = crab.y + crab.height / 2;
-    expect(middle).toBeGreaterThan(word.top);
-    expect(middle).toBeLessThan(word.bottom);
-  }
-});
 
 test("the hero pays with a smile when the line is pulled", async ({ page }) => {
   await page.goto("/");
@@ -67,9 +38,42 @@ test("whoever pulls the line while the coin still falls gets the sun on the line
   });
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-hero", "day", { timeout: 8000 });
-  const gap = await page.evaluate(() => {
-    const bottom = (s: string) => document.querySelector(s)?.getBoundingClientRect().bottom ?? NaN;
-    return bottom("section[data-hero] [data-coin]") - bottom("section[data-hero] [data-line]");
+  await expect.poll(() => gap(page)).toBeLessThan(12);
+});
+
+test("the line throws the coin: it flies up, comes back and lies in the smile", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await ready(page);
+  const coin = page.locator("section[data-hero] [data-coin]");
+  const handle = page.locator("[data-handle]");
+  await expect(handle).toBeVisible();
+  await expect.poll(() => gap(page)).toBeLessThan(24);
+  const rest = await coin.boundingBox();
+  const box = await handle.boundingBox();
+  if (!rest || !box) throw new Error("no coin or no handle");
+  await page.evaluate(() => {
+    const seen = window as unknown as { highest: number };
+    const el = document.querySelector("section[data-hero] [data-coin]") as Element;
+    seen.highest = Infinity;
+    const look = () => {
+      seen.highest = Math.min(seen.highest, el.getBoundingClientRect().top + scrollY);
+      requestAnimationFrame(look);
+    };
+    look();
   });
-  expect(Math.abs(gap)).toBeLessThan(12);
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 160, { steps: 12 });
+  // The coin goes down with the line it lies on.
+  await expect.poll(async () => (await coin.boundingBox())?.y ?? 0).toBeGreaterThan(rest.y + 20);
+  await page.mouse.up();
+  await expect(page.locator("html")).toHaveAttribute("data-hero", "day", { timeout: 6000 });
+  await expect.poll(() => gap(page)).toBeLessThan(12);
+  const top = await page.evaluate(() => (window as unknown as { highest: number }).highest);
+  // Higher than the coin is wide, and never out of the screen.
+  expect(rest.y - top).toBeGreaterThan(rest.height);
+  expect(top).toBeGreaterThan(0);
 });

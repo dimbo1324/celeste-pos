@@ -10,9 +10,18 @@ test("the theme changes at once, and only the toggle animates", async ({ page },
   const before = await html.getAttribute("data-theme");
   const toggle = page.locator("[data-theme-toggle]:visible").first();
   await expect(toggle).toBeVisible();
+  // The turn is short, and a busy computer looks too late: it is watched from before the press.
+  const turned = toggle.evaluate(
+    (el) =>
+      new Promise<boolean>((done) =>
+        new MutationObserver(() => el.classList.contains("turning") && done(true)).observe(el, {
+          attributeFilter: ["class"],
+        }),
+      ),
+  );
   await toggle.click();
   await expect(html).not.toHaveAttribute("data-theme", before ?? "");
-  await expect(toggle).toHaveClass(/turning/);
+  expect(await turned).toBe(true);
   expect(await page.locator("canvas.theme-sky").count()).toBe(0);
   const stored = await page.evaluate(() => localStorage.getItem("celeste-theme"));
   expect(stored).toBe(await html.getAttribute("data-theme"));

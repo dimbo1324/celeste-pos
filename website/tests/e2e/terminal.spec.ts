@@ -3,12 +3,15 @@
  * button and then to the receipt (src/components/how/Demo.astro, src/scripts/terminal.ts).
  */
 import { expect, type Page } from "@playwright/test";
-import { LANGS, ready, test } from "./helpers";
+import { LANGS, answer, ready, test } from "./helpers";
 
 const demo = (page: Page) => page.locator("[data-demo]");
-const dock = (page: Page, answer: "yes" | "no") =>
-  page.locator(`[data-demo-dock] [data-demo-smile="${answer}"]`);
+const dock = (page: Page, says: "yes" | "no") =>
+  page.locator(`[data-demo-dock] [data-demo-smile="${says}"]`);
 const beside = (page: Page) => page.locator('.demo-buttons [data-demo-smile="yes"]');
+/** The smiley that shows which buttons to press, and what it says. */
+const guide = (page: Page) => page.locator("[data-guide]");
+const words = (page: Page) => guide(page).locator("[data-mate-say]");
 const height = (page: Page) => page.evaluate(() => Math.round(scrollY));
 
 /** Opens the page and pays up to the moment when the terminal waits for a smile. */
@@ -52,7 +55,7 @@ test.describe("on a phone", () => {
       await askForSmile(page);
       await expect(dock(page, "yes")).toBeVisible();
       await inFreePart(page, "[data-demo-dock]");
-      await dock(page, "yes").tap();
+      await answer(page, dock(page, "yes"));
       await expect(demo(page)).toHaveAttribute("data-state", "paid");
       await expect(dock(page, "yes")).toBeHidden();
       await inFreePart(page, "[data-slip]");
@@ -68,40 +71,47 @@ test.describe("on a phone", () => {
     await expect(dock(page, "yes")).toBeHidden();
     await expect(dock(page, "yes")).toBeVisible();
     await expect(dock(page, "yes")).toBeEnabled();
-    await dock(page, "no").tap();
+    await answer(page, dock(page, "no"));
     await expect(demo(page)).toHaveAttribute("data-state", "refused");
     await expect(dock(page, "no")).toBeHidden();
   });
 
-  test("both buttons fit in every language", async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
-    for (const { prefix } of LANGS) {
-      await page.goto(`/${prefix}how-it-works/`);
-      await ready(page);
-      const bad = await page.locator("[data-demo-dock] .btn").evaluateAll((all) =>
-        all
-          .filter((b) => {
-            const dock = b.parentElement as HTMLElement;
-            const left = dock.getBoundingClientRect().left;
-            return (
-              b.scrollWidth > b.clientWidth ||
-              dock.scrollWidth > dock.clientWidth ||
-              left < 0 ||
-              left + dock.offsetWidth > innerWidth
-            );
-          })
-          .map((b) => b.textContent?.trim()),
-      );
-      expect(bad, prefix || "en").toEqual([]);
-    }
-  });
+  for (const { code, prefix } of LANGS)
+    test(`the buttons, the smiley over them and its words fit a small phone, in ${code}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await askForSmile(page, prefix);
+      await expect(words(page)).toHaveClass(/here/);
+      await inFreePart(page, "[data-demo-dock]");
+      const bad = await page
+        .locator("[data-demo-dock]")
+        .locator(".btn, [data-mate-body], [data-mate-say]")
+        .evaluateAll((all) =>
+          all
+            .filter((el) => {
+              const r = el.getBoundingClientRect();
+              // Its words by the lines they take: a button that calls has a ring around it.
+              const range = document.createRange();
+              range.selectNodeContents(el);
+              const lines = [...range.getClientRects()].filter((line) => line.width > 1);
+              return (
+                r.left < 0 ||
+                r.right > innerWidth ||
+                lines.some((line) => line.left < r.left - 1 || line.right > r.right + 1)
+              );
+            })
+            .map((el) => el.textContent?.trim()),
+        );
+      expect(bad).toEqual([]);
+    });
 
   test("the visitor's own touch stops the page", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 664 });
     await askForSmile(page);
     await inFreePart(page, "[data-demo-dock]");
     const before = await height(page);
-    await dock(page, "yes").tap();
+    await answer(page, dock(page, "yes"));
     await expect.poll(() => height(page), { intervals: [20] }).toBeLessThan(before - 5);
     const stopped = await page.evaluate(() => {
       dispatchEvent(new Event("touchstart"));
@@ -135,10 +145,55 @@ test("on a computer the buttons stay beside the terminal and the page stands sti
   test.skip(info.project.name !== "desktop", "the computer layout");
   await askForSmile(page);
   await expect(page.locator("[data-demo-dock]")).toBeHidden();
-  await expect(beside(page)).toBeEnabled();
-  await beside(page).click();
+  await beside(page).evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
   const before = await height(page);
+  await answer(page, beside(page));
   await expect(demo(page)).toHaveAttribute("data-state", "paid");
   await page.waitForTimeout(700);
   expect(await height(page)).toBe(before);
+});
+
+test("the smiley points at the two buttons when it is time to choose, and is glad of a smile", async ({
+  page,
+}, info) => {
+  const phone = info.project.name === "phone";
+  await page.goto("/how-it-works/");
+  await ready(page);
+  const says = JSON.parse((await words(page).getAttribute("data-lines")) ?? "{}") as Record<
+    string,
+    string
+  >;
+  const said = words(page).locator("[data-mate-words]");
+  if (!phone) {
+    // First it shows where to begin.
+    await demo(page).scrollIntoViewIfNeeded();
+    await expect(said).toHaveText(says.first ?? "?");
+    await expect(demo(page)).toHaveClass(/calls/);
+  }
+  await page.locator("[data-demo] [data-charge]").click();
+  await expect(demo(page)).toHaveAttribute("data-state", "smile");
+  await expect(demo(page)).toHaveClass(/asks/);
+  await expect(said).toHaveText(says.choose ?? "?");
+  await expect(words(page)).toHaveClass(/here/);
+  // It stands over the two buttons and covers neither of them.
+  const yes = phone ? dock(page, "yes") : beside(page);
+  const [me, button] = [await guide(page).boundingBox(), await yes.boundingBox()];
+  if (!me || !button) throw new Error("no smiley or no button");
+  expect(me.y + me.height).toBeLessThanOrEqual(button.y + 4);
+  expect(button.y - me.y - me.height).toBeLessThan(80);
+  await answer(page, yes);
+  await expect(demo(page)).not.toHaveClass(/asks/);
+  await expect(demo(page)).toHaveAttribute("data-state", "paid");
+  if (!phone) await expect(said).toHaveText(says.paid ?? "?");
+});
+
+test("on a computer the smiley answers a press that came too early", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "a phone has no buttons yet");
+  await page.goto("/how-it-works/");
+  await ready(page);
+  await beside(page).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  await beside(page).click({ force: true });
+  await expect(demo(page)).toHaveClass(/calls/);
+  await expect(demo(page)).toHaveAttribute("data-state", "entry");
 });

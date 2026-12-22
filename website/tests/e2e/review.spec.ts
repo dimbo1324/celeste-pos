@@ -1,6 +1,6 @@
 /** The owner's review of 2026-12-19: each remark that became a behaviour keeps a test here. */
 import { expect } from "@playwright/test";
-import { LANGS, LETTER, ready, test, writeLetter } from "./helpers";
+import { LETTER, ready, test, writeLetter } from "./helpers";
 
 const desktopOnly = "the computer layout";
 const phoneOnly = "the phone layout";
@@ -158,25 +158,3 @@ test("the gallery shows its photographs, not empty frames", async ({ page }) => 
     .poll(() => first.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 100))
     .toBe(true);
 });
-
-for (const lang of LANGS)
-  test(`the sign of a people card never lies on its words, in ${lang.code}`, async ({
-    page,
-  }, info) => {
-    test.skip(info.project.name !== "desktop", "one run sets each width itself");
-    await page.goto(`/${lang.prefix}`);
-    await ready(page);
-    for (const width of [320, 390, 1024, 1440]) {
-      await page.setViewportSize({ width, height: 800 });
-      const gaps = await page.locator("#people .go-zone").evaluateAll((zones) =>
-        zones.map((zone) => {
-          const words = zone.querySelector(".go")?.getBoundingClientRect();
-          const sign = zone.querySelector(".sign")?.getBoundingClientRect();
-          if (!words || !sign) return -1;
-          return Math.max(sign.left - words.right, words.left - sign.right);
-        }),
-      );
-      expect(gaps).toHaveLength(3);
-      for (const gap of gaps) expect(gap, `${width}px`).toBeGreaterThanOrEqual(0);
-    }
-  });

@@ -33,6 +33,13 @@ describe("formatting for each language", () => {
     expect(useI18n("zh-Hans").sinceMonth("2026-12-01")).toBe("2026年12月");
   });
 
+  it("writes a day with its month and no year", () => {
+    expect(useI18n("en-US").day("2026-12-03")).toBe("December 3");
+    expect(useI18n("ru").day("2026-12-03")).toBe("3 декабря");
+    expect(useI18n("ja").day("2026-12-03")).toBe("12月3日");
+    expect(useI18n("ar").day("2026-12-03")).toMatch(/^3\s/);
+  });
+
   it("fills values and leaves unknown ones alone", () => {
     const en = useI18n("en-US");
     expect(en.fill("{n} of {all}", { n: 1, all: 8 })).toBe("1 of 8");
@@ -59,7 +66,7 @@ describe("the longest unbreakable run", () => {
 
   it("lets Chinese and Japanese break between characters", () => {
     expect(longest("试试骗过它。")).toBe(3.2);
-    expect(longest("用 Rust 编写。")).toBe(4);
+    expect(longest("用 Kotlin 编写。")).toBe(6);
     expect(longest("Celesteなら")).toBe(7);
   });
 });

@@ -6,7 +6,8 @@ import { VIDEO } from "../../src/config/video";
 import { CV_URL, EMAILS, LINKS, PRIMARY_EMAIL, TOPICS } from "../../src/data/contact";
 import * as facts from "../../src/data/facts";
 import { GALLERY, placesWithPhotos } from "../../src/data/gallery";
-import { JOURNAL } from "../../src/data/journal";
+import { JOURNAL, WORK } from "../../src/data/journal";
+import { barcode } from "../../src/lib/barcode";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -29,14 +30,50 @@ describe("facts", () => {
 });
 
 describe("the journal", () => {
-  it("has a dated entry for every text, newest first", () => {
+  it("has a dated entry for every text, the oldest first, as a receipt prints it", () => {
     expect(JOURNAL).toHaveLength(en.journal.entries.length);
     for (const day of JOURNAL) {
-      expect(day.date).toMatch(ISO);
+      // The talks before the first commit have a month and no day.
+      expect(day.date).toMatch(day === JOURNAL[0] ? /^\d{4}-\d{2}$/ : ISO);
       expect(day.source).not.toBe("");
+      expect(day.lines).toBeGreaterThanOrEqual(0);
     }
     const dates = JOURNAL.map((d) => d.date);
-    expect([...dates].sort().reverse()).toEqual(dates);
+    expect([...dates].sort()).toEqual(dates);
+  });
+
+  it("ends with the lines that the languages have together", () => {
+    const whole = Object.values(facts.LINES.value).reduce((sum, lines) => sum + lines, 0);
+    expect(JOURNAL.at(-1)?.lines).toBe(Math.round(whole / 1000) * 1000);
+    expect(JOURNAL.at(-1)?.date).toBe(facts.LINES.date);
+  });
+
+  it("has a bar for every day from the first commit to the last count", () => {
+    const [first, last] = [JOURNAL[1], JOURNAL.at(-1)].map((d) => Date.parse(d?.date ?? ""));
+    expect(WORK).toHaveLength(((last as number) - (first as number)) / 86_400_000 + 1);
+    expect(WORK[0]).toBeGreaterThan(0);
+    expect(WORK.at(-1)).toBeGreaterThan(0);
+
+    const { bars, width } = barcode(WORK);
+    expect(bars).toHaveLength(WORK.filter((n) => n > 0).length);
+    bars.forEach((bar, i) => {
+      const before = bars[i - 1];
+      if (before) expect(bar.x).toBeGreaterThan(before.x + before.width + 2);
+      expect(bar.width).toBeGreaterThanOrEqual(1);
+    });
+    const end = bars.at(-1);
+    expect((end?.x ?? 0) + (end?.width ?? 0)).toBeCloseTo(width, 1);
+  });
+});
+
+describe("a barcode", () => {
+  it("draws a busier day wider and leaves the place of an idle one empty", () => {
+    const { bars, width } = barcode([1, 0, 100], 2);
+    expect(bars).toEqual([
+      { x: 0, width: 1 },
+      { x: 5, width: 8 },
+    ]);
+    expect(width).toBe(13);
   });
 });
 

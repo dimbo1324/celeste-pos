@@ -68,6 +68,11 @@ describe("dictionaries", () => {
         }
       });
 
+      it("names Rust only in the journal, as history: the product is written in Go now", () => {
+        for (const [path, text] of all)
+          if (!path.startsWith("journal.entries")) expect(text, path).not.toMatch(/\bRust\b/i);
+      });
+
       it("reads as a person wrote it: no em dashes, no machine typography", () => {
         for (const [path, text] of all) {
           expect(text, path).not.toMatch(/\u2014/);

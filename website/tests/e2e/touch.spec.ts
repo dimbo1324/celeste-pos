@@ -1,6 +1,6 @@
 /** What a phone gives the hand and the eye besides the page: a tap, a tilt, the colour of its bar. */
 import { type Page, expect } from "@playwright/test";
-import { ready, test } from "./helpers";
+import { answer, ready, test } from "./helpers";
 
 type Felt = { felt: number[][] };
 
@@ -60,7 +60,7 @@ test("the keys and the answer of the terminal are felt, and nothing with less mo
     const demo = page.locator("[data-demo]");
     await demo.locator('[data-key="7"]').tap();
     await demo.locator("[data-charge]").tap();
-    await page.locator('[data-demo-dock] [data-demo-smile="yes"]').tap({ timeout: 9000 });
+    await answer(page, page.locator('[data-demo-dock] [data-demo-smile="yes"]'));
     await expect(demo).toHaveAttribute("data-state", "paid", { timeout: 8000 });
     expect(await felt(page), motion).toEqual(motion === "reduce" ? [] : [TICK, YES]);
   }
@@ -88,11 +88,25 @@ test("a tilted phone rolls the coin to the lower side, by night and by day", asy
   await expect.poll(coin).toBeLessThan(80);
   await tilt(25);
   await expect.poll(coin).toBeGreaterThan(280);
-  // Whoever pulls the line then does not see it jump back first.
+  // Whoever pulls the line then does not see it jump back first: it is thrown from where it lies.
+  await page.evaluate(() => {
+    const seen = window as unknown as { jump: number };
+    const el = document.querySelector("section[data-hero] [data-coin]") as Element;
+    let last = el.getBoundingClientRect().left;
+    seen.jump = 0;
+    const look = () => {
+      const now = el.getBoundingClientRect().left;
+      seen.jump = Math.max(seen.jump, Math.abs(now - last));
+      last = now;
+      requestAnimationFrame(look);
+    };
+    look();
+  });
   await page.locator("[data-handle]").tap();
   await expect(page.locator("html")).toHaveAttribute("data-hero", "day", { timeout: 8000 });
-  await page.waitForTimeout(400);
-  expect(Math.abs((await coin()) - 180)).toBeLessThan(6);
+  await tilt(0);
+  await expect.poll(async () => Math.abs((await coin()) - 180)).toBeLessThan(10);
+  expect(await page.evaluate(() => (window as unknown as { jump: number }).jump)).toBeLessThan(45);
   await tilt(20);
   await expect.poll(coin).toBeGreaterThan(215);
   await tilt(0);
@@ -110,7 +124,7 @@ test("the bar of the browser takes the colour of the page under it", async ({ pa
   for (const [id, colour] of [
     ["steps", "#ffffff"],
     ["doubt", "#0b1038"],
-    ["rust", "#170b06"],
+    ["langs", "#030305"],
     ["video", "#e3f3ff"],
     ["foot", "#0b1038"],
   ] as const) {

@@ -1,4 +1,4 @@
-import { test as base, expect, type Page, type Request } from "@playwright/test";
+import { test as base, expect, type Locator, type Page, type Request } from "@playwright/test";
 
 /** The form's service. Its free plan takes 50 messages a month: no test may ever reach it. */
 export const FORMSPREE = /^https:\/\/formspree\.io\//;
@@ -108,6 +108,31 @@ export async function writeLetter(page: Page, letter: Letter = LETTER): Promise<
   await onward('textarea[name="message"]');
   await page.fill('textarea[name="message"]', letter.message);
   await page.locator('[data-field][data-kind="consent"] label').click();
+}
+
+/** Waits until the page stands still. */
+export async function atRest(page: Page): Promise<void> {
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const before = scrollY;
+        await new Promise((r) => setTimeout(r, 150));
+        return scrollY === before;
+      }),
+    )
+    .toBe(true);
+}
+
+/**
+ * Presses a button of the drawn terminal that asks for a press. Such a button never rests, and while
+ * Playwright waits for it to do so it scrolls the page by itself: so only the page is waited for.
+ */
+export async function answer(page: Page, button: Locator): Promise<void> {
+  await expect(button).toBeEnabled({ timeout: 9000 });
+  await expect(button).toBeVisible();
+  await atRest(page);
+  const finger = await page.evaluate(() => matchMedia("(hover: none)").matches);
+  await (finger ? button.tap({ force: true }) : button.click({ force: true }));
 }
 
 /** Waits until the page's scripts have run (the theme toggle gets its label from them). */

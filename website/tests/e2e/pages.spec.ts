@@ -30,8 +30,33 @@ for (const lang of LANGS) {
 test("an unknown address gets the page that says nothing is here", async ({ page }) => {
   const response = await page.goto("/no-such-page/");
   expect(response?.status()).toBe(404);
-  await expect(page.locator("h1")).toBeVisible();
+  await expect(page.locator("[data-nf-list] h2").first()).toBeVisible();
   await expect(page.locator('a[href="/"]').first()).toBeVisible();
+  // The language of the address comes first.
+  await page.goto("/ru/no-such-page/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  await expect(page.locator("[data-nf-list] > *").first()).toHaveAttribute("lang", "ru");
+});
+
+test("its snakes crawl round the number, and lie still for who wants less motion", async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  const bodies = () =>
+    page.locator("[data-lost-body]").evaluateAll((all) => all.map((el) => el.getAttribute("d")));
+  for (const motion of ["no-preference", "reduce"] as const) {
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.goto("/no-such-page/");
+    await ready(page);
+    const before = await bodies();
+    expect(before).toHaveLength(2);
+    await page.waitForTimeout(700);
+    const after = await bodies();
+    expect(after.join() === before.join(), motion).toBe(motion === "reduce");
+    for (const d of after) expect(d).not.toMatch(/NaN|Infinity/);
+  }
+  // The answer 404 itself is written down as an error by the browser.
+  expect(errors.filter((e) => !/404/.test(e))).toEqual([]);
 });
 
 test("every button and link has a name a screen reader can say", async ({ page }) => {

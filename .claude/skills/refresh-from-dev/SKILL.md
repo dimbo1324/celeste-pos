@@ -5,7 +5,7 @@ description: Use when the public text may have fallen behind the product, when t
 
 # Refresh the showcase from the product
 
-1. `git -C ../celeste-pos-dev status -sb` and `git -C ../celeste-pos-dev log -15 --date=iso-strict`:
+1. `git -C ../celeste-pos-dev-main_2 status -sb` and `git -C ../celeste-pos-dev-main_2 log -15 --date=iso-strict`:
    what changed since this repository last spoke about the product
    (`git log -1 --date=iso-strict -- README.md website/src/data`).
 2. Read `docs/architecture/overview.md`, the summary table of `internal/docs/ROADMAP.md` and the newest

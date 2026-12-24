@@ -8,7 +8,7 @@ description: Use when the owner asks for a text or a picture for a public channe
 1. Read `channels/README.md`, then the `README.md` of the channel asked for: its readers, language, tone,
    limits and what was already published there. Two channels asked for means two different texts.
 2. Find the story. It comes from the owner's words, from what was built
-   (`git -C ../celeste-pos-dev log -15 --date=iso-strict`, `internal/docs/ROADMAP.md` there) or from what the
+   (`git -C ../celeste-pos-dev-main_2 log -15 --date=iso-strict`, `internal/docs/ROADMAP.md` there) or from what the
    last post promised. One idea for one post.
 3. Check every figure and every statement about the product where `AGENTS.md` says the truth is. What
    cannot be confirmed is left out, and the owner is told.

@@ -18,7 +18,7 @@ asked, and reminds the owner about none.
 | Part          | What it is for                                                                                      | Where                                     | What an assistant does                                        |
 | ------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------- |
 | **Showcase**  | All that is seen and heard, and the code that makes it: films, animation, 3D, music, brand          | This repository, public                   | Works here by default                                         |
-| **Product**   | Source code and nothing else: the applications, the server, deployment, automated tests             | `../celeste-pos-dev`, private             | Reads facts there; changes it only when the owner asks        |
+| **Product**   | Source code and nothing else: the applications, the server, deployment, automated tests             | `../celeste-pos-dev-main_2`, private      | Reads facts there; changes it only when the owner asks        |
 | **Website**   | The business card of the project                                                                    | `website/`, https://celeste-pos.pages.dev | Updates it when asked, about once in two or three months      |
 | **Telegram**  | Short stories for Russian-speaking readers, now and then                                            | `channels/telegram/`                      | Writes a post and draws its picture when asked                |
 | **YouTube**   | Films; heavy video lives there, everything else links to it                                         | `channels/youtube/`                       | Makes films, covers, titles, descriptions, subtitles          |
@@ -35,11 +35,16 @@ side by side, whatever the parent folder is called:
 
 ```text
 <any folder>/
-  celeste-pos/        this repository, the main working folder
-  celeste-pos-dev/    the product, private
+  celeste-pos/               this repository, the main working folder
+  celeste-pos-dev-main_2/    the product, private
 ```
 
-- Write `../celeste-pos-dev`, never an absolute path of somebody's computer.
+<!-- own: why the folder of the product has its name -->
+The folder of the product ends in `-main_2` because the product lives on the branch `main_2` of the repository
+`celeste-pos-dev`. A folder `../celeste-pos-dev`, where there is one, holds the older version: take no facts there.
+<!-- /own -->
+
+- Write `../celeste-pos-dev-main_2`, never an absolute path of somebody's computer.
 - Claude Code may start a session in a copy of this repository under `.claude/worktrees/`, where `../` is
   another place. `sh .claude/hooks/where-am-i.sh` names the real folders; in Claude Code it runs by itself
   at the start of every session. Commit in the copy, then `git push origin HEAD:main`.
@@ -71,19 +76,19 @@ the product. If no, it belongs here, or nowhere in git.
   commit that adds or copies anything.
 - `website/` is the exception. It is a real project with tests: follow `website/AGENTS.md`.
 
-## Where the truth is: `../celeste-pos-dev`
+## Where the truth is: `../celeste-pos-dev-main_2`
 
 Before you write or change any statement about the product, read it there, never from memory and never
 from this repository's own older text.
 
-| Question                                   | File in `../celeste-pos-dev`                         |
-| ------------------------------------------ | ---------------------------------------------------- |
-| What is built right now                    | `docs/architecture/overview.md`                      |
-| What is done, what comes next              | `internal/docs/ROADMAP.md`                           |
-| What the owner decided                     | `internal/docs/open-questions.md`                    |
-| What must never break                      | `docs/architecture/invariants.md`                    |
-| How security works                         | `docs/architecture/security.md`                      |
-| How recent all this is                     | `git -C ../celeste-pos-dev log -5 --date=iso-strict` |
+| Question                      | File in `../celeste-pos-dev-main_2`                         |
+| ----------------------------- | ----------------------------------------------------------- |
+| What is built right now       | `docs/architecture/overview.md`                             |
+| What is done, what comes next | `internal/docs/ROADMAP.md`                                  |
+| What the owner decided        | `internal/docs/open-questions.md`                           |
+| What must never break         | `docs/architecture/invariants.md`                           |
+| How security works            | `docs/architecture/security.md`                             |
+| How recent all this is        | `git -C ../celeste-pos-dev-main_2 log -5 --date=iso-strict` |
 
 - It is read from here, not changed: work on the product is a task of its own in that repository, under its
   own rules, unless the owner says otherwise.

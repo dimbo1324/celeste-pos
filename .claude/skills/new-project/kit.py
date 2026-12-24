@@ -50,7 +50,9 @@ class Project:
                  (f"linkedin.com/in/{OURS['linkedin']}", f"linkedin.com/in/{new['linkedin']}"),
                  (f"github.com/{OURS['github']}", f"github.com/{new['github'] or '<account>'}"),
                  (OURS["site"], new["site"] or "<address of the website>"),
-                 (f"#{OURS['tag']}", f"#{new['tag']}"), (OURS["name"], new["name"]), (OURS["slug"], new["slug"]),
+                 (f"#{OURS['tag']}", f"#{new['tag']}"), (OURS["name"], new["name"]),
+                 # our product lives in a folder named after its branch, a new one starts with a plain name
+                 ("-dev-main_2", "-dev"), (OURS["slug"], new["slug"]),
                  (OURS["line"], new["line"] or "<slogan>"), (OURS["owner"], new["owner"] or "<owner>"),
                  (OURS["first_name"], new["first_name"] or "<owner>"), (OURS["short"].upper(), word.upper()),
                  (OURS["short"].lower(), word.lower()), (OURS["short"], new["short"])]

@@ -1,5 +1,6 @@
 ---
 import { Font, fontData } from "astro:assets";
+import Dock from "../components/chrome/Dock.astro";
 import Header from "../components/chrome/Header.astro";
 import LeaveGlass from "../components/chrome/LeaveGlass.astro";
 import ScrollLine from "../components/chrome/ScrollLine.astro";
@@ -120,6 +121,7 @@ const extraFonts = locale.fonts.map((f) => EXTRA_FONT_VARIABLE[f]);
     {page !== "pay" && (
       <>
         <ScrollLine />
+        <Dock i18n={i18n} page={page} />
         {terminal && <TerminalMode i18n={i18n} />}
         <LeaveGlass i18n={i18n} />
         {page !== "contact" && <Sheet i18n={i18n} />}

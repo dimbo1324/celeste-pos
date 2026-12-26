@@ -62,6 +62,13 @@ const dict = {
     security: "Безопасность",
     inside: "Устройство",
   },
+  dock: {
+    home: "Главная",
+    how: "Платёж",
+    security: "Защита",
+    inside: "Устройство",
+    contact: "Написать",
+  },
   cta: "Связаться",
   theme: {
     light: "Светлая",

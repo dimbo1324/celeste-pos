@@ -61,6 +61,13 @@ const dict = {
     security: "安全",
     inside: "技术",
   },
+  dock: {
+    home: "首页",
+    how: "付款",
+    security: "安全",
+    inside: "技术",
+    contact: "联系",
+  },
   cta: "联系我",
   theme: {
     light: "浅色",

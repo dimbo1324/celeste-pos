@@ -1,5 +1,6 @@
 /** The menu: the floating bar once the page scrolls, the language list, the full-screen menu. On a
- * phone the bar leaves while the page is read downwards and comes back with the first move up. */
+ * phone the bar leaves while the page is read downwards and comes back with the first move up, and with
+ * it the pages at the bottom (Dock.astro), which stand there at the end of the page as well. */
 
 import { clamp } from "./motion";
 
@@ -7,6 +8,8 @@ import { clamp } from "./motion";
 const SLIVER = 24;
 /** Where the phone layout of the menu ends, as in Header.astro. */
 const NARROW = "(max-width: 74.99rem)";
+/** px at the bottom of the screen that the pages take there (Dock.astro). */
+const DOCK = 90;
 /** px of a move that count: a resting finger trembles. */
 const MOVE = 10;
 /** The menu is in use: by a keyboard, or with its list of languages open. */
@@ -19,12 +22,22 @@ export function initHeader(): void {
   // The bar is glass: what lies under it decides whether its text is white or ink.
   const html = document.documentElement;
   const sections = [...document.querySelectorAll<HTMLElement>("[data-anchor]")];
+  // Scenes with buttons of their own at the bottom of the screen: the pages do not come over them.
+  const scenes = [...document.querySelectorAll<HTMLElement>("[data-no-dock]")];
   let tops: number[] = [];
   let heights: number[] = [];
+  let kept: { top: number; bottom: number }[] = [];
+  /** How far the page scrolls. Asked for while it moves, it would be laid out anew for every frame. */
+  let last = 0;
   const measure = () => {
+    last = html.scrollHeight - innerHeight;
     const boxes = sections.map((el) => el.getBoundingClientRect());
     tops = boxes.map((r) => r.top + scrollY);
     heights = boxes.map((r) => r.height);
+    kept = scenes.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { top: r.top + scrollY, bottom: r.bottom + scrollY };
+    });
   };
   const tone = (): "light" | "dark" => {
     if (html.dataset.theme === "dark") return "dark";
@@ -51,9 +64,10 @@ export function initHeader(): void {
 
   // Reading on, nobody needs the menu: on a phone it would cover a tenth of the screen for nothing.
   const narrow = matchMedia(NARROW);
+  const dock = document.querySelector<HTMLElement>("[data-dock]");
   let from = scrollY;
   const hide = () => {
-    const y = clamp(scrollY, 0, html.scrollHeight - innerHeight);
+    const y = clamp(scrollY, 0, last);
     const top = y < innerHeight * 0.3;
     if (!narrow.matches || top || header.querySelector(IN_USE)) from = y;
     const away = header.hasAttribute("data-hidden");
@@ -64,6 +78,13 @@ export function initHeader(): void {
       header.toggleAttribute("data-hidden", y > from);
       from = y;
     }
+    // Over the first screen the pages at the bottom would stand on its scene, and the form of the
+    // contact page has buttons of its own there.
+    const reads = header.hasAttribute("data-hidden") || html.dataset.page === "contact";
+    const ends = y > last - innerHeight * 0.3;
+    const foot = y + innerHeight - DOCK;
+    const busy = kept.some(({ top, bottom }) => top < foot && bottom > foot);
+    dock?.toggleAttribute("data-shown", y > innerHeight * 0.5 && !busy && (ends || !reads));
   };
 
   let frame = 0;
@@ -85,7 +106,10 @@ export function initHeader(): void {
   addEventListener("scroll", schedule, { passive: true });
   // Whoever goes through the page with a keyboard sees where it is.
   header.addEventListener("focusin", () => header.removeAttribute("data-hidden"));
-  addEventListener("resize", schedule);
+  addEventListener("resize", () => {
+    measure();
+    schedule();
+  });
   new ResizeObserver(() => {
     measure();
     schedule();

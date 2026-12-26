@@ -63,6 +63,14 @@
   }
 }
 
+/* A phone that lies on its side: a heading leaves room for what it is about. */
+@media (max-height: 30rem) and (min-width: 40rem) {
+  :root {
+    --fs-h2: min(2.24rem + 3.62vw, 12svh);
+    --fs-display: min(3.06rem + 4.38vw, 13.5svh);
+  }
+}
+
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
@@ -183,6 +191,8 @@ body {
 
 :lang(ja) body {
   font-family: var(--font-noto-sans-jp, sans-serif), var(--font-sans);
+  /* No line begins with a small kana or a long sound. */
+  line-break: strict;
 }
 
 /* Arabic: its own family first (only Arabic glyphs), Geologica after it for the Latin letters. */

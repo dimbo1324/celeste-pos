@@ -8,7 +8,7 @@ import House from "../components/lost/House.astro";
 import Base from "../layouts/Base.astro";
 import { useI18n } from "../i18n";
 import { DEFAULT_LOCALE, ENABLED_LOCALES } from "../i18n/locales";
-import { pathFor } from "../i18n/routes";
+import { NAV_PAGES, pathFor } from "../i18n/routes";
 
 const i18n = useI18n(DEFAULT_LOCALE);
 const blocks = ENABLED_LOCALES.map((locale) => {
@@ -19,6 +19,12 @@ const blocks = ENABLED_LOCALES.map((locale) => {
     dir: locale.dir,
     t: t.notFound,
     home: pathFor(locale, "home"),
+    /** The menu in this language: words and addresses, in the order of the English one. */
+    menu: {
+      nav: NAV_PAGES.map((key) => [t.nav[key], pathFor(locale, key)]),
+      dock: ([...NAV_PAGES, "contact"] as const).map((key) => [t.dock[key], pathFor(locale, key)]),
+      cta: t.cta,
+    },
   };
 });
 ---
@@ -31,7 +37,13 @@ const blocks = ENABLED_LOCALES.map((locale) => {
     <h1 class="sr-only">404</h1>
     <div class="wrap nf-list" data-nf-list>
       {blocks.map((b) => (
-        <div class="nf-block" lang={b.code} dir={b.dir} data-nf={b.prefix}>
+        <div
+          class="nf-block"
+          lang={b.code}
+          dir={b.dir}
+          data-nf={b.prefix}
+          data-nf-menu={JSON.stringify(b.menu)}
+        >
           <h2>{b.t.title}</h2>
           <p>{b.t.text}</p>
           <a class="btn btn-sun" href={b.home}>
@@ -43,13 +55,32 @@ const blocks = ENABLED_LOCALES.map((locale) => {
   </section>
   <script is:inline>
     (() => {
-      // Put the language of the address first: /ru/... reads Russian on top.
+      // Put the language of the address first: /ru/... reads Russian on top, and so does the menu.
       const prefix = location.pathname.split("/")[1] || "";
       const list = document.querySelector("[data-nf-list]");
       const own = list && [...list.children].find((b) => b.dataset.nf === prefix && prefix);
       if (own) {
         list.prepend(own);
         document.documentElement.lang = own.lang;
+        document.documentElement.dir = own.dir;
+        const menu = JSON.parse(own.dataset.nfMenu);
+        const say = (links, words) =>
+          document.querySelectorAll(links).forEach((link, i) => {
+            const [text, href] = words[i % words.length];
+            const word = [...link.childNodes].findLast(
+              (node) => node.nodeType === 3 && node.data.trim(),
+            );
+            if (word) word.data = text;
+            link.href = href;
+          });
+        say(".nav a", menu.nav);
+        say(".menu-nav a", menu.nav);
+        say("[data-dock] a", menu.dock);
+        for (const cta of document.querySelectorAll(".head-cta .same, .menu-cta"))
+          cta.textContent = menu.cta;
+        for (const link of document.querySelectorAll(".brand")) link.href = menu.nav[0][1];
+        for (const link of document.querySelectorAll(".head-cta, .menu-cta"))
+          link.href = menu.dock[4][1];
       }
     })();
   </script>

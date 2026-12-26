@@ -63,6 +63,13 @@ const dict = {
     security: "安全性",
     inside: "中身",
   },
+  dock: {
+    home: "ホーム",
+    how: "しくみ",
+    security: "安全性",
+    inside: "中身",
+    contact: "連絡",
+  },
   cta: "お問い合わせ",
   theme: {
     light: "ライト",

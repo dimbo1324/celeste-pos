@@ -65,6 +65,14 @@ const en = {
     security: "Security",
     inside: "Inside",
   },
+  // The bar at the bottom of a phone: five words side by side, at most ten letters each.
+  dock: {
+    home: "Home",
+    how: "Payment",
+    security: "Security",
+    inside: "Inside",
+    contact: "Contact",
+  },
   cta: "Get in touch",
   theme: {
     light: "Light",

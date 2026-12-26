@@ -26,7 +26,15 @@ const START = 1; // a photo on a screen: the first try the page shows
 ---
 
 <Base i18n={i18n} page="security" top="night" image="/og/security.jpg">
-  <section class="try" id="try" data-anchor data-night data-gates aria-labelledby="try-title">
+  <section
+    class="try"
+    id="try"
+    data-anchor
+    data-night
+    data-gates
+    data-no-dock
+    aria-labelledby="try-title"
+  >
     <div class="wrap">
       <h1 id="try-title" class="try-title fit" style={`--longest: ${longest(t.security.title)}`}>
         <span class="hl">

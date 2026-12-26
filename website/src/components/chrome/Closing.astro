@@ -52,6 +52,13 @@ const label = t.closing.pages[next];
     background: linear-gradient(180deg, var(--band2), var(--band1) 55%, #070a24);
   }
 
+  /* Room for the pages at the bottom of a phone (Dock.astro). */
+  @media (max-width: 47.99rem) {
+    .closing {
+      padding-bottom: 6.75rem;
+    }
+  }
+
   .kicker {
     font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.5rem);
     font-weight: 450;

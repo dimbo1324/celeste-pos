@@ -62,6 +62,13 @@ const dict = {
     security: "Segurança",
     inside: "Por dentro",
   },
+  dock: {
+    home: "Início",
+    how: "Pagamento",
+    security: "Segurança",
+    inside: "Por dentro",
+    contact: "Escrever",
+  },
   cta: "Fale comigo",
   theme: {
     light: "Claro",

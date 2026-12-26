@@ -371,14 +371,15 @@ const dict = {
     },
   },
   journal: {
-    title: "Diário",
-    text: "A história toda em um só recibo: das primeiras conversas a um servidor em Go. De novembro em diante, cada data vem do histórico de commits.",
-    link: "Diário do projeto",
+    title: "Como tudo começou",
+    text: "O começo em um só recibo: das primeiras conversas a um servidor em Go. De novembro em diante, cada data vem do histórico de commits.",
+    link: "Como tudo começou",
     start: "Início de outubro",
     sum: "Total",
+    idea: "uma ideia",
     due: "A pagar",
     smile: "um sorriso",
-    bars: "Uma barra, um dia de trabalho.",
+    code: "O código de barras é de verdade e esconde uma só palavra.",
     more: "Continua",
     entries: [
       {

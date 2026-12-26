@@ -371,14 +371,15 @@ const dict = {
     },
   },
   journal: {
-    title: "Logbuch",
-    text: "Die ganze Geschichte auf einem Kassenbon: von den ersten Gesprächen bis zum Server in Go. Ab November stammt jedes Datum aus der Commit-Historie.",
-    link: "Das Projekt-Logbuch",
+    title: "Wie alles begann",
+    text: "Der Anfang auf einem Kassenbon: von den ersten Gesprächen bis zum Server in Go. Ab November stammt jedes Datum aus der Commit-Historie.",
+    link: "Wie alles begann",
     start: "Anfang Oktober",
     sum: "Summe",
+    idea: "eine Idee",
     due: "Zu zahlen",
     smile: "ein Lächeln",
-    bars: "Ein Strich, ein Arbeitstag.",
+    code: "Der Strichcode ist echt, in ihm steckt ein einziges Wort.",
     more: "Fortsetzung folgt",
     entries: [
       {

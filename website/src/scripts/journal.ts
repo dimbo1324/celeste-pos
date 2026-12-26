@@ -1,26 +1,26 @@
 /**
  * Inside: the journal is a receipt. The page itself feeds the paper out of the terminal, in CSS; here
- * the terminal lives along with it: its screen counts the lines of code and names the day that is
- * being printed, the roller turns, and at the end the paper is cut off.
+ * the terminal lives along with it: its screen names what is being printed and shows how much of the
+ * receipt is out, the roller turns, and at the end the paper is cut off.
  */
-import { lerp, reducedMotion, smoothSpan } from "./motion";
+import { clamp, reducedMotion } from "./motion";
 
 interface Mark {
   /** How much paper is out when this day appears. */
   readonly at: number;
-  readonly lines: number;
   readonly when: string;
+  readonly title: string;
 }
 
 export function initJournal(root: HTMLElement): void {
   const roll = root.querySelector<HTMLElement>("[data-roll]");
   const paper = root.querySelector<HTMLElement>("[data-paper]");
   const printer = root.querySelector<HTMLElement>("[data-printer]");
-  const count = root.querySelector<HTMLElement>("[data-count]");
+  const title = root.querySelector<HTMLElement>("[data-title-now]");
   const when = root.querySelector<HTMLElement>("[data-now]");
-  if (!roll || !paper || !printer || !count || !when || reducedMotion()) return;
+  const printed = root.querySelector<HTMLElement>("[data-printed]");
+  if (!roll || !paper || !printer || !title || !when || !printed || reducedMotion()) return;
 
-  const num = new Intl.NumberFormat(root.dataset.intl);
   const days = [...root.querySelectorAll<HTMLElement>("[data-day]")];
   let marks: Mark[] = [];
   let end = 0;
@@ -31,18 +31,19 @@ export function initJournal(root: HTMLElement): void {
   const measure = () => {
     marks = days.map((day) => ({
       at: day.offsetTop + (day.offsetParent === roll ? 0 : paper.offsetTop),
-      lines: Number(day.dataset.lines),
       when: day.dataset.when ?? "",
+      title: day.dataset.title ?? "",
     }));
     end = paper.offsetTop + paper.offsetHeight;
     tick();
   };
 
-  const name = (text: string) => {
-    if (when.textContent === text) return;
-    when.textContent = text;
-    when.animate(
-      { transform: ["translateY(90%)", "none"], opacity: [0, 1] },
+  /** New words come up from below, as on a real till. */
+  const write = (el: HTMLElement, text: string) => {
+    if (el.textContent === text) return;
+    el.textContent = text;
+    el.animate(
+      { transform: ["translateY(60%)", "none"], opacity: [0, 1] },
       { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
     );
   };
@@ -50,17 +51,20 @@ export function initJournal(root: HTMLElement): void {
   const tick = () => {
     frame = 0;
     const out = printer.offsetTop;
-    const i = Math.max(
-      0,
-      marks.findLastIndex((mark) => mark.at <= out - 12),
-    );
-    const [now, next] = [marks[i], marks[i + 1]];
+    const now =
+      marks[
+        Math.max(
+          0,
+          marks.findLastIndex((mark) => mark.at <= out - 12),
+        )
+      ];
     if (!now) return;
-    const way = next ? (out - 12 - now.at) / (next.at - now.at) : 0;
-    const lines = next ? lerp(now.lines, next.lines, smoothSpan(0.25, 1, way)) : now.lines;
-    const text = num.format(Math.round(lines / 100) * 100);
-    if (count.textContent !== text) count.textContent = text;
-    name(now.when);
+    write(when, now.when);
+    write(title, now.title);
+    printed.style.setProperty(
+      "--printed",
+      clamp((out - paper.offsetTop) / (end - paper.offsetTop)).toFixed(4),
+    );
     printer.style.setProperty("--feed", `${(-out % 5).toFixed(1)}px`);
     roll.classList.toggle("fed", out > paper.offsetTop);
     roll.classList.toggle("done", out > end);

@@ -374,14 +374,15 @@ const en = {
     },
   },
   journal: {
-    title: "Journal",
-    text: "The whole story on one receipt: from the first conversations to a server in Go. From November on, every date comes from the commit history.",
-    link: "Project journal",
+    title: "How it began",
+    text: "The beginning on one receipt: from the first conversations to a server in Go. From November on, every date comes from the commit history.",
+    link: "How it all began",
     start: "Early October",
     sum: "Total",
+    idea: "one idea",
     due: "Amount due",
     smile: "one smile",
-    bars: "One bar, one day of work.",
+    code: "The barcode is real. There’s one word in it.",
     more: "To be continued",
     entries: [
       {

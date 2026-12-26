@@ -1,13 +1,13 @@
 ---
 /**
- * The journal: the story of the project on one long receipt, the oldest line first. The terminal
- * stays at the foot of the screen and the page feeds the paper out of it: that is plain CSS and needs
- * no script. Beside every day stands how much code there was; the screen of the terminal counts
- * along (src/scripts/journal.ts), and the bill at the end is one smile.
+ * The journal: how the project began, on one long receipt, the oldest line first. The terminal stays at
+ * the foot of the screen and the page feeds the paper out of it: that is plain CSS and needs no
+ * script. The screen of the terminal names what is being printed (src/scripts/journal.ts), the
+ * barcode at the end is a real one, and the bill is one smile.
  */
 import markBlack from "../../assets/brand/celeste-mark-black.svg";
 import { SERVER } from "../../data/facts";
-import { JOURNAL, WORK } from "../../data/journal";
+import { HIDDEN_WORD, JOURNAL } from "../../data/journal";
 import { longest, type I18n } from "../../i18n";
 import { barcode } from "../../lib/barcode";
 import Edge from "../ui/Edge.astro";
@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { i18n } = Astro.props;
-const { t, num } = i18n;
+const { t } = i18n;
 const values = { cores: SERVER.value.cores, memory: SERVER.value.memoryGb };
 const days = JOURNAL.map((day, i) => ({
   ...day,
@@ -30,18 +30,12 @@ const months = [...new Set(days.map((day) => day.date.slice(0, 7)))].map((month)
   days: days.filter((day) => day.date.startsWith(month)),
 }));
 const last = days.at(-1);
-const total = num(last?.lines ?? 0);
-const code = barcode(WORK);
+const code = barcode(HIDDEN_WORD);
+/** The empty space a scanner needs on both sides, and how high the bars are. */
+const [QUIET, HIGH] = [10, 26];
 ---
 
-<section
-  class="journal"
-  id="journal"
-  data-anchor
-  data-journal
-  data-intl={i18n.intl}
-  aria-labelledby="journal-title"
->
+<section class="journal" id="journal" data-anchor data-journal aria-labelledby="journal-title">
   <Edge color="var(--soft)" />
   <div class="wrap journal-grid">
     <div class="journal-head">
@@ -62,24 +56,20 @@ const code = barcode(WORK);
         <div class="shop" aria-hidden="true">
           <img src={markBlack.src} width="88" height="88" alt="" loading="lazy" />
           <b translate="no">Celeste POS</b>
-          <p class="cols">
-            <span>{t.journal.link}</span>
-            <span>{t.inside.total}</span>
-          </p>
+          <p class="cols">{t.journal.link}</p>
         </div>
         {months.map((month) => (
           <div class="month">
             <h3>{month.name}</h3>
             <ol>
               {month.days.map((day) => (
-                <li data-day data-lines={day.lines} data-when={day.when}>
+                <li data-day data-when={day.when} data-title={day.title}>
                   <p class="row">
                     <time datetime={day.date}>{day.when}</time>
                     <i aria-hidden="true" />
-                    <b>
-                      <span translate="no">{num(day.lines)}</span>
-                      <span class="sr-only">{t.inside.total}</span>
-                    </b>
+                    <svg class="tick" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M2.5 8.5 6.5 12.5 13.5 4" />
+                    </svg>
                   </p>
                   <h4>{day.title}</h4>
                   <p>{day.text}</p>
@@ -92,10 +82,7 @@ const code = barcode(WORK);
           <p class="row">
             <span>{t.journal.sum}</span>
             <i aria-hidden="true"></i>
-            <b>
-              <span translate="no">{total}</span>
-              <span class="sr-only">{t.inside.total}</span>
-            </b>
+            <b>{t.journal.idea}</b>
           </p>
           <p class="row due">
             <span>{t.journal.due}</span>
@@ -104,12 +91,16 @@ const code = barcode(WORK);
           </p>
         </div>
         <div class="tail">
-          <svg viewBox={`0 0 ${code.width} 46`} aria-hidden="true">
+          <svg
+            viewBox={`${-QUIET} 0 ${code.width + 2 * QUIET} ${HIGH}`}
+            shape-rendering="crispEdges"
+            aria-hidden="true"
+          >
             {code.bars.map((bar) => (
-              <rect x={bar.x} width={bar.width} height="46" />
+              <rect x={bar.x} width={bar.width} height={HIGH} />
             ))}
           </svg>
-          <p>{t.journal.bars}</p>
+          <p>{t.journal.code}</p>
           <p class="more">{t.journal.more}</p>
         </div>
       </div>
@@ -133,11 +124,11 @@ const code = barcode(WORK);
                   <span data-now>{last?.when}</span>
                 </span>
               </p>
-              <p class="g-sum">
-                <b data-count translate="no">
-                  {total}
-                </b>
-                <span>{t.inside.total}</span>
+              <p class="g-title">
+                <b data-title-now>{last?.title}</b>
+              </p>
+              <p class="g-bar">
+                <i data-printed></i>
               </p>
               <p class="g-due">
                 <span>{t.journal.due}</span>
@@ -256,13 +247,9 @@ const code = barcode(WORK);
   }
 
   .cols {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    width: 100%;
-    margin-top: 1.25rem;
+    margin-top: 0.5rem;
     color: #59617f;
-    font-size: 0.875rem;
+    font-size: 1rem;
     line-height: 1.3;
   }
 
@@ -302,7 +289,7 @@ const code = barcode(WORK);
     line-height: 1.4;
   }
 
-  /* The dots that lead from the day to its figure. */
+  /* The dots that lead from the day to its tick. */
   .row i {
     flex: 1;
     min-width: 1rem;
@@ -312,8 +299,18 @@ const code = barcode(WORK);
   }
 
   .row b {
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+
+  .tick {
+    align-self: center;
+    width: 1em;
+    height: 1em;
+    fill: none;
+    stroke: #1c2133;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   time {
@@ -368,9 +365,8 @@ const code = barcode(WORK);
 
   .tail svg {
     width: min(100%, 23rem);
-    height: 3.75rem;
-    margin-bottom: 0.5rem;
-    fill: #1c2133;
+    margin-bottom: 0.625rem;
+    fill: #10131f;
     /* A picture, not a sentence: it is never mirrored. */
     direction: ltr;
   }
@@ -540,21 +536,40 @@ const code = barcode(WORK);
     display: block;
   }
 
-  .g-sum {
-    display: flex;
-    align-items: baseline;
-    gap: 0.625rem;
-    color: #b9c6f2;
-    font-size: 1.125rem;
-    white-space: nowrap;
+  /* What is being printed: two lines have room, one stands in the same place. */
+  .g-title {
+    display: grid;
+    align-items: center;
+    height: 4.5rem;
+    margin-top: 0.25rem;
   }
 
-  .g-sum b {
-    color: #ffffff;
-    font-size: 3.25rem;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.045em;
-    line-height: 1.15;
+  .g-title b {
+    font-size: 1.75rem;
+    letter-spacing: -0.03em;
+    line-height: 1.16;
+    text-wrap: balance;
+  }
+
+  /* How much of the receipt is out. */
+  .g-bar {
+    height: 0.25rem;
+    margin-top: 0.375rem;
+    border-radius: 99px;
+    background: #ffffff24;
+  }
+
+  .g-bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--sun);
+    transform: scaleX(var(--printed, 1));
+    transform-origin: 0 50%;
+  }
+
+  :global([dir="rtl"]) .g-bar i {
+    transform-origin: 100% 50%;
   }
 
   .g-due {
@@ -562,9 +577,7 @@ const code = barcode(WORK);
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0 1rem;
-    margin-top: 0.75rem;
-    padding-top: 0.875rem;
-    border-top: 1px solid #ffffff2e;
+    margin-top: 0.875rem;
     font-size: 1.375rem;
   }
 
@@ -718,17 +731,16 @@ const code = barcode(WORK);
       font-size: 0.875rem;
     }
 
-    .g-sum {
-      font-size: 0.9375rem;
+    .g-title {
+      height: 3.125rem;
     }
 
-    .g-sum b {
-      font-size: 2.25rem;
+    .g-title b {
+      font-size: 1.25rem;
     }
 
     .g-due {
-      margin-top: 0.5rem;
-      padding-top: 0.625rem;
+      margin-top: 0.625rem;
       font-size: 1.125rem;
     }
   }
@@ -752,8 +764,12 @@ const code = barcode(WORK);
       padding-top: 0.625rem;
     }
 
-    .g-sum b {
-      font-size: 2.5rem;
+    .g-title {
+      height: 3.75rem;
+    }
+
+    .g-title b {
+      font-size: 1.5rem;
     }
   }
 

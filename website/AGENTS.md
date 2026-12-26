@@ -2,7 +2,7 @@
 
 This folder is a real project, not a page of the showcase: it has types, tests and a build. The rules
 of the [root `AGENTS.md`](../AGENTS.md) hold here too (public repository, `main` only, facts from
-`../celeste-pos-dev`); this file adds what the site needs.
+`../celeste-pos-dev-main_2`); this file adds what the site needs.
 
 The showcase site of Celeste POS (face payment for Android POS terminals). One idea runs through it: a flat line
 means no, a curved line means yes. The product's source code is private and is not in this
@@ -19,6 +19,8 @@ repository.
 - **Objectivity.** Show only what exists and has been checked. Payments go through a bank simulator;
   no accuracy figures, no certification, no "works in a bank". Every figure keeps its source and date
   in `src/data/facts.ts`. Never a phone number.
+- **Nothing that ages.** The site stays true for months without an edit: no lines of code, no counts of
+  tests or services, no "as of" dates. Say what a thing is for, not how much of it there is.
 - One file per switch: domain `src/config/site.ts`, form `src/config/form.ts`, video
   `src/config/video.ts`, links and chats `src/data/contact.ts`.
 - The smile sign is a bare line that bends and gets two dots, never an emoji face.

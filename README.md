@@ -15,7 +15,7 @@ No card, no phone, no PIN: look at the terminal, smile, and the payment goes thr
 [![Telegram](https://img.shields.io/badge/Telegram-follow-0073BA?style=for-the-badge&logo=telegram&logoColor=white)][telegram]
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-connect-4F95E6?style=for-the-badge)][linkedin]
 
-[One payment](#one-payment) · [Try to fool it](#try-to-fool-it) · [In numbers](#in-numbers) · [Under the hood](#under-the-hood) · [Made by code](#made-by-code) · [Contact](#contact)
+[One payment](#one-payment) · [Try to fool it](#try-to-fool-it) · [Four languages](#four-languages) · [Under the hood](#under-the-hood) · [Made by code](#made-by-code) · [Contact](#contact)
 
 </div>
 
@@ -34,7 +34,7 @@ sure a live person is standing there, waits for the smile, and only then asks th
 <br>
 
 > [!NOTE]
-> **Where it stands, December 2026.** A working prototype: real terminals, a real server, and a bank
+> **Where it stands.** A working prototype: real terminals, a real server, and a bank
 > **simulator** in place of a bank. No real money moves yet, and the project is non-commercial at this
 > stage.
 
@@ -78,21 +78,19 @@ A customer links a face to an account once, with consent. The face becomes a tem
 under a pseudonymous ID; the name stays in a different database. Deleting the person deletes the
 template.
 
-## In numbers
+## Four languages
 
-| | |
-| ---: | --- |
-| **7** | programs on the server, all in Go: five services, the operators' console, the database migrator |
-| **~181,000** | lines of Go: the server, its tools and tests |
-| **~53,000** | lines of Kotlin in the terminal app |
-| **~19,500** | lines of TypeScript in the operators' console |
-| **~1,700** | lines of Python that get the models ready |
-| **2,100+** | tests in Go, 1,100+ more in Kotlin |
-| **128** | numbers that a face turns into |
-| **2 cores, 4 GB** | the test server, with no graphics card |
-| **Android 10** | or newer is enough for the terminal |
+One payment, and what each of them does for it:
 
-<sub>Counted in the private source repository on 24 December 2026, tests included, without generated code and libraries.</sub>
+| | When | What |
+| --- | --- | --- |
+| **Python** | Before opening | Downloads the face models, checks every file and gets them ready for the server |
+| **Kotlin** | At the counter | The app on the terminal shows the amount, finds the face and films the smile |
+| **Go** | On the server | Checks that the person is real, who it is and whether they smiled, and then asks the bank |
+| **TypeScript** | Behind the scenes | The console shows the operators how the services are doing and how each payment went |
+
+It does not take much to run: a server with **2 cores and 4 GB**, without a graphics card, and terminals
+on **Android 10** or newer.
 
 ## Under the hood
 
@@ -101,7 +99,7 @@ template.
 | Part      | Built with                                                                       |
 | --------- | -------------------------------------------------------------------------------- |
 | Terminal  | Kotlin, Jetpack Compose, CameraX, ONNX Runtime                                   |
-| Server    | Go, five services and a console, mutual TLS from the terminal to the gateway     |
+| Server    | Go services behind one gateway, mutual TLS from the terminal to it               |
 | Console   | TypeScript, for the people who run the system                                    |
 | Models    | Python fetches, checks and converts them before the server starts                |
 | Messaging | NATS JetStream with Protocol Buffers                                             |

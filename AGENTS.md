@@ -117,6 +117,9 @@ its chief architect and the author of the idea.
 <!-- /own -->
 
 A figure has a source and a date. What is not done yet is never shown as done.
+The README and the website stay true for months without an edit (the owner, 2026-12-26): no figure that
+grows with the project, such as lines of code, tests or services, and no "as of" dates. Say what a thing
+is for instead of how much of it there is.
 
 ## Where things live
 

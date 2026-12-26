@@ -28,7 +28,7 @@ Every page exists in every enabled language: English at `/`, the others under th
 | `/`              | Pull the line, the three steps, doubt means no, the four languages, the status, video, people, me       |
 | `/how-it-works/` | The path of one payment, a terminal to try, the three questions of the server, on and off               |
 | `/security/`     | "Try to fool it" with four gates, what happens to your face                                             |
-| `/inside/`       | How much code is in which language, what it is made of, what it needs to run, the journal               |
+| `/inside/`       | What each language does for one payment, what it is made of, what it needs to run, how it all began     |
 | `/contact/`      | The form on a page of its own; elsewhere it slides in from the right, on a phone from below             |
 | `/pay/`          | The terminal itself on the whole screen, without the menu: for a QR code, a link, an icon on a phone    |
 | `/privacy/`      | Your data: the form, the camera, the video, what the browser keeps. Linked from the footer and the form |
@@ -51,9 +51,10 @@ npm run test:e2e   # end-to-end tests in the installed Chrome (Playwright), on t
 
 The unit tests cover what needs no browser: the dictionaries of all nine languages (same keys,
 same values, no machine typography), formatting, routes, data, the rules of the form, the gallery, the
-smiley (its face, its gestures, where it finds room and how it runs) and the physics of the first screen
-(`src/lib`). The end-to-end tests open every page in every language on a computer and a phone and check
-the theme, the gallery, the gates, the form, the four languages, the ring and the receipt of the journal;
+smiley (its face, its gestures, where it finds room and how it runs), the physics of the first screen, the
+room the languages stand in and the rope they are twisted into (`src/lib`). The end-to-end tests open every
+page in every language on a computer and a phone and check the theme, the gallery, the gates, the form, the
+coin, the four languages and the ways between them, the rope and the receipt of the journal;
 `steps.spec.ts`, `touch.spec.ts` and `phone.spec.ts` check what only a phone has. They run under the
 headers of `public/_headers`, as a host would serve them, with a made-up camera and without one request
 to Formspree. `pay.spec.ts` switches a server off and opens the terminal without it. `E2E_PORT=4410`
@@ -156,16 +157,50 @@ keys in `src/data/acts.ts`: add one there, then name it where it is due.
 | The browser fills several fields at once                    | One glad word for all of them                                                                                    | `src/scripts/form.ts`                           |
 | A finger pulls the sheet down, on a phone                   | Holds on to its edge; the sheet comes back when it is let go early, and closes when it is pulled on              | `src/scripts/pull.ts`                           |
 
+## The first screen
+
+The line is a string and the coin is a body: nothing about them is a recorded animation. `src/lib/string.ts`
+and `src/lib/sling.ts` hold the physics, `src/scripts/hero.ts` the hand and the drawing, `sparks.ts` the light
+the coin leaves behind, `words.ts` the heading it pushes aside, `rays.ts` the sun, painted once and then only
+moved: a phone has to keep up with the flight. The coin has no place of its own: at night
+it lies where it stopped, by day it finds the lowest point of the smile.
+
+| What the visitor does                       | What comes of it                                                                 |
+| ------------------------------------------- | -------------------------------------------------------------------------------- |
+| Pulls the line anywhere, or the coin down   | The line throws the coin to the side the fold is steep to, and catches it: day   |
+| Pulls too short                             | A hop, "no", and a word about what to do                                         |
+| Carries the coin off and throws it          | It comes back from the walls, turns over in the air and rolls to rest            |
+| Drops it from high                          | It presses the line into a smile by its own weight: day                          |
+| Taps the coin, on the line or in the air    | A toss, away from the finger; on its edge it spins like a top                    |
+| Taps the sun                                | The night comes back                                                             |
+| Runs a mouse over the line                  | The string is plucked, and the wave carries the coin                             |
+| Tilts or shakes a phone (Android)           | The coin rolls, or jumps                                                         |
+| Uses the keyboard, or asked for less motion | Enter on the bead pays, Enter on the coin tosses it; without motion all is there |
+
 ## The film of the languages
 
 Go, Kotlin, TypeScript and Python on the home page: one pinned screen that the scroll plays as a camera
 (`Languages.astro`). Each language is a shot (`Shot.astro`): an editor at an angle, its emblem in a corner of
-its own, its figures. `src/scripts/langs.ts` moves the camera, `wall.ts` draws the lamps behind with WebGL.
-With less motion, or without scripts, the four stand one under another, finished.
+its own, what it does, and round the editor what its code is about. `src/scripts/langs.ts` moves the camera,
+`wall.ts` draws the lamps behind with WebGL, `fly.ts` what flies past in front. With less motion, or without
+scripts, the four stand one under another, finished.
 
-- The code on the screens is made up for the site; it is never code of the product.
-- The figures come from `src/data/facts.ts`, each with its source and date.
+| The way             | What the camera does                                                                            |
+| ------------------- | ----------------------------------------------------------------------------------------------- |
+| Go → Kotlin         | Swings sideways; the lines of the code come loose and fly past it with streaks of light         |
+| Kotlin → TypeScript | Dives through the screen of the terminal, past the ovals in which it looks for a face           |
+| TypeScript → Python | The window itself breaks into blocks on its way, types that turn into numbers, and closes again |
+
+Everything hangs on the scroll alone, both ways. A wheel that stops half way is carried on to the next
+language; for a finger one swipe is one language (`scroll-snap`, the `stop`s in `Languages.astro`).
+
+- The code on the screens is written for the site and has to be good code; it is never code of the product.
+  A computer and a phone have their own version of it (`wide` and `slim` in `src/data/langs.ts`).
+- Where a point of an editor is on the screen is worked out in `src/lib/stage.ts`, by the same rules as the CSS.
 - The scale of an editor stands in two places: `--own` in `Shot.astro` and `measure()` in `langs.ts`.
+- What only moves is painted once: on the way the words and the window have layers of their own (`.moves` in
+  `Shot.astro`), the blocks are pictures (`paintBlocks` in `fly.ts`), and scenes nobody sees rest. Painted anew in
+  every frame they would cost a phone its pace.
 - An emblem is shown whole, in its own colours and never turned: that is what its owner asks for.
 
 ## What a phone has of its own
@@ -175,37 +210,40 @@ layout ends at 48rem; some scenes keep it up to 64rem, the way of a payment up t
 75rem. **The same query stands in the styles and in the script of a scene, so change both.** With less
 motion asked for, everything stands still and is seen at once.
 
-| What                        | On a phone                                                                                                       | Where                                        |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| The menu                    | Leaves on the way down, comes back with the first move up                                                        | `src/scripts/header.ts`                      |
-| The first screen            | After the smile, a button to do the same with one's own                                                          | `src/scripts/hero.ts`                        |
-| The coin                    | Rolls along the line to the side the phone is tilted to                                                          | `src/lib/roll.ts`, `sling.ts`                |
-| A tap in the hand           | One for yes, two for no, a short one for a key                                                                   | `src/scripts/buzz.ts`                        |
-| The bar of the browser      | Takes the colour of the page right under it                                                                      | `src/scripts/bar.ts`, `src/lib/tint.ts`      |
-| Short notes                 | Cards in one row that a finger moves (`.notes`)                                                                  | `src/styles/global.css`                      |
-| The four languages          | The editor stands between the emblem and the words; a swipe sideways goes to the next one                        | `Shot.astro`, `src/scripts/langs.ts`         |
-| "Look. Smile. Paid."        | The words take turns over one line that bends as the page goes by                                                | `src/scripts/walk.ts`, `src/lib/wire.ts`     |
-| "Who I'd like to meet"      | The cards lie down one on another                                                                                | `src/scripts/stack.ts`                       |
-| The way of a payment        | The coin rolls down the line with the page                                                                       | `src/scripts/how.ts`                         |
-| "Try to fool it"            | One big gate at a time; the answer and the buttons stay on the same screen                                       | `src/scripts/security.ts`, `src/lib/tour.ts` |
-| "What happens to your face" | The picture stands over its three sentences; on a computer it stays beside them while they go by                 | `FaceMorph.astro`, `src/scripts/morph.ts`    |
-| The form                    | One question at a time, the optional fields behind a button, the smiley and the coin on the edge of the keyboard | `src/scripts/steps.ts`                       |
+| What                        | On a phone                                                                                                                       | Where                                        |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| The menu                    | Leaves on the way down, comes back with the first move up                                                                        | `src/scripts/header.ts`                      |
+| The pages                   | A bar of five at the thumb: with a move up and at the end of a page. A scene that needs the place keeps it away (`data-no-dock`) | `Dock.astro`, `src/scripts/header.ts`        |
+| On its side                 | Smaller headings; the words of the first screen stand side by side, so that the line has room                                    | `global.css`, `Hero.astro`                   |
+| The first screen            | After the smile, a button to do the same with one's own                                                                          | `src/scripts/hero.ts`                        |
+| The coin                    | Rolls to the side the phone is tilted to, jumps when it is shaken; a quick swipe up over it scrolls the page                     | `src/scripts/hero.ts`, `src/lib/sling.ts`    |
+| A tap in the hand           | One for yes, two for no, a short one for a key                                                                                   | `src/scripts/buzz.ts`                        |
+| The bar of the browser      | Takes the colour of the page right under it                                                                                      | `src/scripts/bar.ts`, `src/lib/tint.ts`      |
+| Short notes                 | Cards in one row that a finger moves (`.notes`)                                                                                  | `src/styles/global.css`                      |
+| The four languages          | The editor stands between the emblem and the words; one swipe, up or sideways, is one language                                   | `Shot.astro`, `src/scripts/langs.ts`         |
+| "Look. Smile. Paid."        | The words take turns over one line that bends as the page goes by                                                                | `src/scripts/walk.ts`, `src/lib/wire.ts`     |
+| "Who I'd like to meet"      | The cards lie down one on another                                                                                                | `src/scripts/stack.ts`                       |
+| The way of a payment        | The coin rolls down the line with the page                                                                                       | `src/scripts/how.ts`                         |
+| "Try to fool it"            | One big gate at a time; the answer and the buttons stay on the same screen                                                       | `src/scripts/security.ts`, `src/lib/tour.ts` |
+| "What happens to your face" | The picture stands over its three sentences; on a computer it stays beside them while they go by                                 | `FaceMorph.astro`, `src/scripts/morph.ts`    |
+| The form                    | One question at a time, the optional fields behind a button, the smiley and the coin on the edge of the keyboard                 | `src/scripts/steps.ts`                       |
 
 ## Where to change things
 
 | What                            | File                                                       |
 | ------------------------------- | ---------------------------------------------------------- |
 | Text                            | `src/i18n/dict/`                                           |
-| Figures, their source and date  | `src/data/facts.ts`                                        |
+| The few figures, with sources   | `src/data/facts.ts`                                        |
 | The privacy page                | `src/views/Privacy.astro`, `privacy` in the dictionaries   |
 | Emails, links, topics           | `src/data/contact.ts`                                      |
 | Colours of both themes          | `src/styles/global.css`                                    |
 | The languages: samples, colours | `src/data/langs.ts`, `src/components/home/Languages.astro` |
-| Their characters                | `src/components/langs/`                                    |
+| Their scenes                    | `src/components/langs/Shot.astro`, `src/scripts/langs.ts`  |
 | Sections of the home page       | `src/components/home/`                                     |
 | The other pages                 | `src/views/`                                               |
 | Gallery: shapes and captions    | `src/data/gallery.ts`, `gallery` in the dictionaries       |
-| The journal                     | `src/data/journal.ts`, `journal` in the dictionaries       |
+| The rope of the languages       | `src/components/inside/Braid.astro`, `src/lib/braid.ts`    |
+| The journal, its barcode        | `src/data/journal.ts`, `journal` in the dictionaries       |
 | The terminal                    | `src/components/terminal/`, `src/scripts/terminal.ts`      |
 | The page of the terminal        | `src/views/Pay.astro`                                      |
 | The form and its smiley         | `src/components/form/`, `src/scripts/form.ts`, `mate.ts`   |

@@ -174,7 +174,7 @@ const dict = {
       },
       {
         title: "調整中",
-        text: "暗い場所と強い逆光。{month}から実機の端末で試験運用しています。",
+        text: "暗い場所と強い逆光。実機の端末で試験運用しています。",
       },
       {
         title: "次の目標",
@@ -469,7 +469,7 @@ const dict = {
     youtube: "YouTube",
     github: "GitHub",
     linkedin: "LinkedIn",
-    fine: "非営利プロジェクト、{month}",
+    fine: "非営利プロジェクト",
     place: "ウルグアイ・モンテビデオ、UTC−3",
     privacy: "データの扱い",
   },

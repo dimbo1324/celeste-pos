@@ -3,7 +3,6 @@
  * The honest state of the project: a prototype, what works, what is being tuned, what is next. Three
  * coins say the same: a whole one with a tick, one that is half full and still sways, and an empty place.
  */
-import { TRIAL_SINCE } from "../../data/facts";
 import Edge from "../ui/Edge.astro";
 import type { I18n } from "../../i18n";
 import { pathFor } from "../../i18n/routes";
@@ -48,7 +47,7 @@ const statement = i18n.rich(t.facts.statement);
             {i === 2 && <circle class="rim place" cx="20" cy="20" r="16.5"></circle>}
           </svg>
           <h3>{item.title}</h3>
-          <p>{i18n.fill(item.text, { month: i18n.sinceMonth(TRIAL_SINCE.value) })}</p>
+          <p>{item.text}</p>
         </li>
       ))}
     </ul>

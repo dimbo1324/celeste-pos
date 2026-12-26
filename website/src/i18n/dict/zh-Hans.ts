@@ -163,7 +163,7 @@ const dict = {
       },
       {
         title: "正在调校",
-        text: "暗光环境和强逆光。自{month}起，真实终端已在试运行。",
+        text: "暗光环境和强逆光。真实终端正在试运行。",
       },
       {
         title: "下一步",
@@ -456,7 +456,7 @@ const dict = {
     youtube: "YouTube",
     github: "GitHub",
     linkedin: "LinkedIn",
-    fine: "非商业项目，{month}",
+    fine: "非商业项目",
     place: "乌拉圭蒙得维的亚，UTC−3",
     privacy: "你的数据",
   },

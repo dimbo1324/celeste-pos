@@ -173,7 +173,7 @@ const dict = {
       },
       {
         title: "En ajuste",
-        text: "Espacios con poca luz y contraluz fuerte. Desde {month} lo probamos en terminales reales.",
+        text: "Espacios con poca luz y contraluz fuerte. Lo estamos probando en terminales reales.",
       },
       {
         title: "Lo que sigue",
@@ -468,7 +468,7 @@ const dict = {
     youtube: "YouTube",
     github: "GitHub",
     linkedin: "LinkedIn",
-    fine: "Proyecto no comercial, {month}",
+    fine: "Proyecto no comercial",
     place: "Montevideo, Uruguay, UTC−3",
     privacy: "Tus datos",
   },

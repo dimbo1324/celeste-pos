@@ -1,7 +1,6 @@
 ---
 /** The contacts row and the fine print, at the end of every page. */
 import { LINKS, PRIMARY_EMAIL } from "../../data/contact";
-import { STATUS_DATE } from "../../data/facts";
 import type { I18n } from "../../i18n";
 import { pathFor } from "../../i18n/routes";
 import CalmToggle from "./CalmToggle.astro";
@@ -45,7 +44,7 @@ const items = [
 </nav>
 <div class="fine">
   <span class="fine-left">
-    <span>{i18n.fill(t.footer.fine, { month: i18n.month(STATUS_DATE) })}</span>
+    <span>{t.footer.fine}</span>
     <a href={pathFor(i18n.locale, "privacy")}>{t.footer.privacy}</a>
   </span>
   <CalmToggle i18n={i18n} />

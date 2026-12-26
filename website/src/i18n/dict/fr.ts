@@ -173,7 +173,7 @@ const dict = {
       },
       {
         title: "En cours de réglage",
-        text: "Pièces sombres et fort contre-jour. Des terminaux réels sont à l’essai depuis {month}.",
+        text: "Pièces sombres et fort contre-jour. Des terminaux réels sont à l’essai.",
       },
       {
         title: "Ensuite",
@@ -468,7 +468,7 @@ const dict = {
     youtube: "YouTube",
     github: "GitHub",
     linkedin: "LinkedIn",
-    fine: "Projet non commercial, {month}",
+    fine: "Projet non commercial",
     place: "Montevideo, Uruguay, UTC−3",
     privacy: "Vos données",
   },

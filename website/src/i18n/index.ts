@@ -26,25 +26,10 @@ export interface I18n {
   date: (iso: string) => string;
   /** The day and its month: December 3, 3 декабря. */
   day: (iso: string) => string;
-  /** Month and year in the form that follows "since": December 2026, (с) декабря 2026 г. */
-  sinceMonth: (iso: string) => string;
   /** A plain string with `{name}` values filled in. Numbers are formatted for the language. */
   fill: (template: string, values?: Values) => string;
   /** Safe HTML: escapes the text, then `**bold**`, `{name}` and `\n` line breaks. */
   rich: (template: string, values?: Values) => string;
-}
-
-/** A formatted date without its day and the mark that follows the day ("1 de", "1.", "1日"). */
-export function dropDay(parts: readonly Intl.DateTimeFormatPart[]): string {
-  const at = parts.findIndex((p) => p.type === "day");
-  const kept =
-    at < 0
-      ? parts
-      : parts.filter((_, i) => i !== at && !(i === at + 1 && parts[i]?.type === "literal"));
-  return kept
-    .map((p) => p.value)
-    .join("")
-    .trim();
 }
 
 export function useI18n(code: LocaleCode): I18n {
@@ -100,16 +85,6 @@ export function useI18n(code: LocaleCode): I18n {
       new Intl.DateTimeFormat(intl, { day: "numeric", month: "long", timeZone: "UTC" }).format(
         new Date(iso),
       ),
-    sinceMonth: (iso) => {
-      // Format with the day, then drop the day: Intl then gives the month in the right case.
-      const parts = new Intl.DateTimeFormat(intl, {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-      }).formatToParts(new Date(iso));
-      return keepTail(dropDay(parts));
-    },
     fill,
     rich,
   };

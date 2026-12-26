@@ -173,7 +173,7 @@ const dict = {
       },
       {
         title: "Wird feinjustiert",
-        text: "Dunkle Räume und starkes Gegenlicht. Seit {month} laufen echte Terminals im Testbetrieb.",
+        text: "Dunkle Räume und starkes Gegenlicht. Echte Terminals laufen im Testbetrieb.",
       },
       {
         title: "Als Nächstes",
@@ -468,7 +468,7 @@ const dict = {
     youtube: "YouTube",
     github: "GitHub",
     linkedin: "LinkedIn",
-    fine: "Ein nicht kommerzielles Projekt, {month}",
+    fine: "Ein nicht kommerzielles Projekt",
     place: "Montevideo, Uruguay, UTC−3",
     privacy: "Deine Daten",
   },

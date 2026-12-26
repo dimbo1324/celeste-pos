@@ -176,7 +176,7 @@ const en = {
       },
       {
         title: "Still tuning",
-        text: "Dark rooms and bright backlight. Real terminals have been on trial since {month}.",
+        text: "Dark rooms and bright backlight. It’s being tried out on real terminals.",
       },
       {
         title: "Next",
@@ -471,7 +471,7 @@ const en = {
     youtube: "YouTube",
     github: "GitHub",
     linkedin: "LinkedIn",
-    fine: "A non-commercial project, {month}",
+    fine: "A non-commercial project",
     place: "Montevideo, Uruguay, UTC−3",
     privacy: "Your data",
   },

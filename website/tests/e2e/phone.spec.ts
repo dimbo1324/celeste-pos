@@ -207,6 +207,120 @@ test("the menu leaves while the page is read on and comes back with a move up", 
   expect(await bottom()).toBeGreaterThan(60);
 });
 
+test("the pages lie at the thumb: with a move up and at the end, never over what is read", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 650 });
+  await goTo(page, "/ru/");
+  const dock = page.locator("[data-dock]");
+  const shows = () =>
+    dock.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return getComputedStyle(el).visibility === "visible" && r.bottom <= innerHeight;
+    });
+  await expect(dock.locator("a")).toHaveCount(5);
+  await expect(dock.locator('a[aria-current="page"]')).toHaveCount(1);
+  // The first screen is a scene of its own.
+  expect(await shows()).toBe(false);
+  for (const y of [500, 900, 1300]) await swipe(page, y);
+  await page.waitForTimeout(500);
+  expect(await shows()).toBe(false);
+  await swipe(page, 1220);
+  await expect.poll(shows).toBe(true);
+  // The languages have the screen to themselves.
+  await swipe(page, (await topOf(page, "#langs")) + 1200);
+  await page.waitForTimeout(500);
+  await swipe(page, (await topOf(page, "#langs")) + 1000);
+  await page.waitForTimeout(600);
+  expect(await shows()).toBe(false);
+  // At the end of the page it stands ready, under the last line.
+  await swipe(page, 99_999);
+  await expect.poll(shows).toBe(true);
+  await swipe(page, 99_999);
+  const room = await page.evaluate(() => {
+    const box = (s: string) => document.querySelector(s)?.getBoundingClientRect() as DOMRect;
+    return box("[data-dock]").top - box(".fine").bottom;
+  });
+  expect(room).toBeGreaterThanOrEqual(0);
+  // One tap, and another page is there.
+  await dock.locator("a").nth(2).tap();
+  await expect(page).toHaveURL(/\/ru\/security\/$/);
+  expect(await shows()).toBe(false);
+  await swipe(page, 99_999);
+  await expect.poll(shows).toBe(true);
+  // A scene with buttons of its own at the bottom keeps them to itself: the gates, the drawn terminal.
+  const inside = async (sel: string) => {
+    const top = await topOf(page, sel);
+    await swipe(page, top + 420);
+    await swipe(page, top + 300);
+    await page.waitForTimeout(500);
+    return shows();
+  };
+  expect(await inside("#try")).toBe(false);
+  await goTo(page, "/ru/how-it-works/");
+  expect(await inside("[data-no-dock]")).toBe(false);
+  expect(await inside("#asks")).toBe(true);
+  // The last one opens the form right here.
+  await dock.locator("a").last().tap();
+  await expect(page.locator("[data-sheet]")).toBeVisible();
+});
+
+for (const lang of LANGS)
+  test(`the words of that bar have their places on the smallest phone, in ${lang.code}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 560 });
+    await goTo(page, `/${lang.prefix}inside/`);
+    const over = await page.locator("[data-dock] a").evaluateAll((all) =>
+      all.map((a) => {
+        const range = document.createRange();
+        range.selectNodeContents(a);
+        const word = range.getBoundingClientRect();
+        const own = a.getBoundingClientRect();
+        return Math.max(own.left - word.left, word.right - own.right);
+      }),
+    );
+    expect(over).toHaveLength(5);
+    for (const px of over) expect(px).toBeLessThanOrEqual(1);
+  });
+
+test("of the three steps one word is to be seen at a time, and all of them get their turn", async ({
+  page,
+}) => {
+  for (const [path, width, height] of [
+    ["/ru/", 360, 650],
+    ["/ar/", 390, 780],
+    ["/ru/", 844, 390],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await goTo(page, path);
+    const turns = new Set<string>();
+    const [from, to] = await page.locator("[data-walk]").evaluate((walk) => {
+      const r = walk.getBoundingClientRect();
+      const stand = walk.querySelector("[data-walk-stand]") as HTMLElement;
+      const top = r.top + scrollY - (innerHeight - stand.offsetHeight) / 2;
+      return [top, top + r.height - stand.offsetHeight] as const;
+    });
+    for (const k of [0, 0.5, 1]) {
+      await swipe(page, from + (to - from) * k);
+      await page.waitForTimeout(1300);
+      const seen = await page.locator("[data-step] .hl > span").evaluateAll((all) =>
+        all
+          .filter((word) => {
+            const r = word.getBoundingClientRect();
+            // What is clipped away is not found at its place.
+            const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+            return document.elementsFromPoint(x, y).some((el) => word.contains(el));
+          })
+          .map((word) => word.textContent?.trim() ?? ""),
+      );
+      expect(seen, `${path} ${width}px, ${k} of the way`).toHaveLength(1);
+      turns.add(seen[0] ?? "");
+    }
+    expect(turns.size, `${path} ${width}px`).toBe(3);
+  }
+});
+
 test("the line of the scroll lies at the very edge", async ({ page }) => {
   await goTo(page, "/ru/");
   await swipe(page, 2000);

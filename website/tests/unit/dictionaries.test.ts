@@ -73,6 +73,17 @@ describe("dictionaries", () => {
           if (!path.startsWith("journal.entries")) expect(text, path).not.toMatch(/\bRust\b/i);
       });
 
+      it("has no figure that would have to be counted anew every few weeks", () => {
+        for (const [path, text] of all)
+          if (/^(langs|inside|facts|footer)\./.test(path))
+            expect(text.replace(/\{\w+\}/g, ""), path).not.toMatch(/\d{2}/);
+      });
+
+      it("has short words for the bar at the bottom of a phone", () => {
+        for (const [path, text] of all)
+          if (path.startsWith("dock.")) expect([...text].length, path).toBeLessThanOrEqual(10);
+      });
+
       it("reads as a person wrote it: no em dashes, no machine typography", () => {
         for (const [path, text] of all) {
           expect(text, path).not.toMatch(/\u2014/);

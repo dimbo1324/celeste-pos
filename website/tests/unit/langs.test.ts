@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { LINES } from "../../src/data/facts";
-import { LANGS, TYPE_ERROR } from "../../src/data/langs";
+import { LANGS, MODELS, STEPS, TYPE_ERROR } from "../../src/data/langs";
 import { DICTIONARIES } from "../../src/i18n/dictionaries";
 import { ENABLED_LOCALES } from "../../src/i18n/locales";
 import { columns, tokens, wrap } from "../../src/lib/code";
@@ -14,8 +13,8 @@ const KINDS = (line: string) =>
 
 describe("the colours of a line of code", () => {
   it("gives the line back when its parts are joined", () => {
-    for (const { code } of LANGS)
-      for (const line of code)
+    for (const { wide, slim } of LANGS)
+      for (const line of [...wide, ...slim])
         expect(
           tokens(line)
             .map(([, text]) => text)
@@ -43,6 +42,11 @@ describe("the colours of a line of code", () => {
       'text:"not ours"',
       "sign:)",
     ]);
+  });
+
+  it("knows the words of all four languages", () => {
+    for (const word of ["defer", "when", "readonly", "def"])
+      expect(tokens(`${word} x`)[0]).toEqual(["word", word]);
   });
 
   it("does not stumble over a text that is not closed", () => {
@@ -91,21 +95,43 @@ describe("a comment in the editor", () => {
 });
 
 describe("the samples of the languages", () => {
-  it("come one for every language that is counted, in the order of their share", () => {
-    expect(LANGS.map((lang) => lang.id)).toEqual(Object.keys(LINES.value));
-    const lines = LANGS.map((lang) => LINES.value[lang.id]);
-    expect([...lines].sort((a, b) => b - a)).toEqual(lines);
+  it("come in the order of the film", () => {
+    expect(LANGS.map((lang) => lang.id)).toEqual(["go", "kotlin", "typescript", "python"]);
   });
 
-  it("fit a phone, and hold one place for the comment of the dictionary", () => {
-    for (const { id, code } of LANGS) {
-      for (const line of code) expect(line.length, `${id}: ${line}`).toBeLessThanOrEqual(38);
-      expect(
-        code.filter((line) => line.trim() === "{inner}"),
-        id,
-      ).toHaveLength(1);
+  it("fit their editors, and hold one place for the comment of the dictionary", () => {
+    for (const { id, wide, slim } of LANGS)
+      for (const [code, most] of [
+        [wide, 64],
+        [slim, 38],
+      ] as const) {
+        for (const line of code) expect(line.length, `${id}: ${line}`).toBeLessThanOrEqual(most);
+        expect(
+          code.filter((line) => line.trim() === "{inner}"),
+          id,
+        ).toHaveLength(1);
+      }
+  });
+
+  it("say the same on a phone and on a computer: every state, every check, the same mistake", () => {
+    const of = (id: string) => LANGS.find((lang) => lang.id === id);
+    const states = (code: readonly string[] = []) =>
+      code.flatMap((line) => line.match(/^\s+is (\w+)/)?.[1] ?? []);
+    expect(states(of("kotlin")?.slim)).toEqual(states(of("kotlin")?.wide));
+    expect(states(of("kotlin")?.wide)).toHaveLength(6);
+    for (const code of [of("go")?.wide, of("go")?.slim])
+      expect(code?.filter((line) => /\.Go\(/.test(line))).toHaveLength(3);
+    // The context of a group is dead once it has waited: the bank must be asked with that of the payment.
+    for (const code of [of("go")?.wide.join("\n"), of("go")?.slim.join("\n")]) {
+      expect(code).toContain(", gctx := errgroup.WithContext(ctx)");
+      expect(code).toMatch(/Wait\(\)[\s\S]+Charge\(ctx, p\)/);
     }
-    expect(TYPE_ERROR).toContain("maybe");
+    // The scene of TypeScript finds the step with the mistake by these words (langs/Shot.astro).
+    for (const code of [of("typescript")?.wide, of("typescript")?.slim])
+      expect(code?.filter((line) => line.includes('"smile", answer: "yes"'))).toHaveLength(1);
+    expect(of("typescript")?.wide.join()).toContain(STEPS.map((step) => `"${step}"`).join(" | "));
+    expect(TYPE_ERROR).toContain('"maybe"');
+    expect(of("python")?.run?.prints).toHaveLength(MODELS.length);
   });
 
   it("hang their emblems in four different corners", () => {
@@ -114,13 +140,20 @@ describe("the samples of the languages", () => {
       expect(existsSync(`src/assets/langs/${file}.svg`), file).toBe(true);
   });
 
-  it("have a title, a text, three notes and a comment in every language of the site", () => {
+  it("have their comments in every language of the site, each on a line of the wide editor", () => {
     for (const { code } of ENABLED_LOCALES)
-      for (const { id } of LANGS) {
+      for (const { id, comment, wide } of LANGS) {
         const own = DICTIONARIES[code].langs[id];
-        expect(own.notes, `${code} ${id}`).toHaveLength(3);
-        // Every note begins with the trait it is about, in bold.
-        for (const note of own.notes) expect(note, `${code} ${id}`).toMatch(/^\*\*[^*]+\*\*/);
+        expect(own.does, `${code} ${id}`).toHaveLength(3);
+        const inset = wide.find((line) => line.includes("{inner}"))?.indexOf("{") ?? 0;
+        for (const note of own.notes)
+          expect(columns(note) + comment.length + 1, `${code} ${id}: ${note}`).toBeLessThanOrEqual(
+            64,
+          );
+        expect(
+          columns(own.inner) + inset + comment.length + 1,
+          `${code} ${id}: ${own.inner}`,
+        ).toBeLessThanOrEqual(64);
       }
   });
 });

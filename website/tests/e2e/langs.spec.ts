@@ -1,4 +1,4 @@
-/** What the project is written in: four scenes that the scroll moves sideways, on a black ground. */
+/** What the project is written in: four scenes on a black ground, and the ways of the camera between them. */
 import { type Page, expect } from "@playwright/test";
 import { slideAt, stopOf } from "../../src/lib/slides";
 import { LANGS, PAGES, ready, test } from "./helpers";
@@ -63,7 +63,7 @@ const boxes = (page: Page, id: string) =>
     };
     return {
       badge: box("[data-badge] img"),
-      figures: box(".figures"),
+      does: box(".does"),
       title: box("h3"),
       lead: box("[data-words] p"),
     };
@@ -135,7 +135,7 @@ test("a finger swipes from one language to the next, and back in Arabic", async 
 });
 
 for (const lang of LANGS)
-  test(`the words, the figures and the emblem keep apart on every screen, in ${lang.code}`, async ({
+  test(`the words, the lines and the emblem keep apart on every screen, in ${lang.code}`, async ({
     page,
   }, info) => {
     // The scenes are drawn without a graphics card here: six browsers at once take their time.
@@ -173,6 +173,161 @@ for (const lang of LANGS)
       }
     }
   });
+
+/** Holds the page as a finger does: nothing goes on by itself until it is let go. */
+const hold = (page: Page) =>
+  page.locator("[data-pin]").evaluate((pin) => {
+    const finger = new Touch({ identifier: 1, target: pin, clientX: 9, clientY: 9 });
+    pin.dispatchEvent(new TouchEvent("touchstart", { touches: [finger] }));
+  });
+
+/** Scrolls to a place between the scenes: 1.5 is half way from the second to the third. */
+async function between(page: Page, goal: number) {
+  let u = 0;
+  while (u < 1 && slideAt(u, SHOTS.length) < goal) u += 0.0005;
+  await stand(page, u);
+  await expect.poll(() => place(page)).toBeCloseTo(goal, 1);
+  await page.waitForTimeout(700);
+}
+
+/** How large a part of a scene is on the screen, and how much of its editor is to be seen. */
+const looks = (page: Page, id: string, sel: string) =>
+  page.locator(`#langs [data-shot="${id}"]`).evaluate((el, part) => {
+    const box = el.querySelector(part)?.getBoundingClientRect();
+    const rig = el.querySelector("[data-rig]") as HTMLElement;
+    return { wide: (box?.width ?? 0) / innerWidth, seen: Number(getComputedStyle(rig).opacity) };
+  }, sel);
+
+test("the camera goes to every language in another way, and back again the same", async ({
+  page,
+}) => {
+  test.slow();
+  await goTo(page, "/");
+  for (const i of [0, 1, 2, 3]) await open(page, i);
+  await hold(page);
+  const fly = page.locator("[data-fly]");
+  /** Whether anything is drawn on the canvas in front of the editors. */
+  const drawn = () =>
+    fly.evaluate((el: HTMLCanvasElement) => {
+      const { data } = (el.getContext("2d") as CanvasRenderingContext2D).getImageData(
+        0,
+        0,
+        el.width,
+        el.height,
+      );
+      let lit = 0;
+      for (let i = 3; i < data.length; i += 4 * 97) if ((data[i] ?? 0) > 8) lit++;
+      return lit;
+    });
+  // Into Kotlin the lines of the code come loose and fly past.
+  const loose = () =>
+    page
+      .locator('#langs [data-shot="go"] [data-row]')
+      .evaluateAll((all) => all.filter((el) => (el as HTMLElement).style.transform).length);
+  await between(page, 0.35);
+  expect(await loose()).toBeGreaterThan(9);
+  await expect(fly).toBeVisible();
+  expect(await drawn()).toBeGreaterThan(20);
+  await between(page, 0);
+  await expect.poll(loose).toBe(0);
+  await expect(fly).toBeHidden();
+  // Into TypeScript it dives through the screen of the terminal.
+  await between(page, 1);
+  const before = (await looks(page, "kotlin", "[data-till]")).wide;
+  await between(page, 1.45);
+  expect((await looks(page, "kotlin", "[data-till]")).wide).toBeGreaterThan(before * 2);
+  expect(await drawn()).toBeGreaterThan(20);
+  await between(page, 1.6);
+  expect((await looks(page, "kotlin", "[data-till]")).seen).toBe(0);
+  expect((await looks(page, "typescript", "[data-win]")).seen).toBeGreaterThan(0.5);
+  // Into Python the window itself comes apart: half way there are only its pieces.
+  await between(page, 2.5);
+  expect((await looks(page, "typescript", "[data-win]")).seen).toBe(0);
+  expect((await looks(page, "python", "[data-win]")).seen).toBe(0);
+  expect(await drawn()).toBeGreaterThan(20);
+  await between(page, 2);
+  expect((await looks(page, "typescript", "[data-win]")).seen).toBe(1);
+  await expect(fly).toBeHidden();
+});
+
+test("every scene does what its code says", async ({ page }) => {
+  test.slow();
+  await goTo(page, "/");
+  const shot = (id: string) => page.locator(`#langs [data-shot="${id}"]`);
+  await open(page, 0);
+  // Three checks side by side, and then the bank.
+  await expect(shot("go").locator(".row.passed:visible")).toHaveCount(4, { timeout: 20_000 });
+  await open(page, 1);
+  await expect(shot("kotlin").locator('.row.runs:visible[data-part="look"]')).toHaveCount(1, {
+    timeout: 20_000,
+  });
+  await open(page, 2);
+  await expect(shot("typescript")).toHaveClass(/wrong/, { timeout: 20_000 });
+  const answer = shot("typescript").locator("[data-answer]:visible");
+  await expect(answer).toHaveText('"maybe"');
+  await expect(shot("typescript").locator("[data-hint]")).toContainText("is not assignable");
+  await expect(shot("typescript")).not.toHaveClass(/wrong/, { timeout: 20_000 });
+  await expect(answer).toHaveText('"yes"');
+  await open(page, 3);
+  await expect(shot("python").locator("[data-file].sure")).toHaveCount(4, { timeout: 25_000 });
+  // The sums have come to rest: they are what they were in the page.
+  const drawnSums = [
+    ...(await (await page.request.get("/")).text()).matchAll(/data-sum[^>]*>([^<]+)/g),
+  ];
+  expect(await shot("python").locator("[data-sum]").allTextContents()).toEqual(
+    drawnSums.map((m) => m[1]),
+  );
+});
+
+test("one swipe is one language, however hard it is", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "a computer has no finger");
+  test.slow();
+  await goTo(page, "/");
+  await open(page, 0);
+  const cdp = await page.context().newCDPSession(page);
+  const swipe = async (way: number, steps: number) => {
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", y = 0) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x: 200, y }],
+      });
+    const from = way < 0 ? 620 : 200;
+    await touch("touchStart", from);
+    for (let i = 1; i <= steps; i++) {
+      await touch("touchMove", from + (way * i) / steps);
+      await page.waitForTimeout(12);
+    }
+    await touch("touchEnd");
+  };
+  for (const [way, steps, to] of [
+    [-400, 14, 1],
+    [-420, 6, 2],
+    [-400, 9, 3],
+    [380, 6, 2],
+  ] as const) {
+    await swipe(way, steps);
+    await expect.poll(() => place(page), { timeout: 8000 }).toBe(to);
+    await expect(page.locator("#langs")).toHaveAttribute("data-now", SHOTS[to]?.id ?? "");
+    await page.waitForTimeout(300);
+  }
+});
+
+test("nothing says that the code was written for the page, and nothing counts it", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "the same pages for both");
+  for (const { prefix } of LANGS)
+    for (const slug of PAGES) {
+      const html = await (await page.request.get(`/${prefix}${slug}`)).text();
+      const text = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
+      expect(text, `/${prefix}${slug}`).not.toMatch(
+        /lines of code|строк кода|líneas de código|linhas de código|lignes de code|Zeilen Code|行代码|行のコード|سطر من الكود/i,
+      );
+      expect(text, `/${prefix}${slug}`).not.toMatch(
+        /written for this page|для этой страницы|para esta página|pour cette page|für diese Seite|为本页|このページ用|لهذه الصفحة/i,
+      );
+    }
+});
 
 for (const [name, options] of [
   ["with less motion", { reducedMotion: "reduce" }],

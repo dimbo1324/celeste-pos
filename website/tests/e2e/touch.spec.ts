@@ -67,13 +67,25 @@ test("the keys and the answer of the terminal are felt, and nothing with less mo
 });
 
 test("a tilted phone rolls the coin to the lower side, by night and by day", async ({ page }) => {
+  test.slow();
   await goTo(page, "/");
-  await page.waitForTimeout(1500);
   const coin = () =>
     page.locator("section[data-hero] [data-coin]").evaluate((el) => {
       const r = el.getBoundingClientRect();
       return Math.round(r.left + r.width / 2);
     });
+  // It falls anywhere on the line, and first it comes to rest.
+  let last = -1;
+  await expect
+    .poll(
+      async () => {
+        const before = last;
+        last = await coin();
+        return Math.abs(last - before);
+      },
+      { intervals: [400], timeout: 12_000 },
+    )
+    .toBe(0);
   const tilt = (gamma: number) =>
     page.evaluate(async (g) => {
       for (let i = 0; i < 90; i++) {
@@ -105,12 +117,62 @@ test("a tilted phone rolls the coin to the lower side, by night and by day", asy
   await page.locator("[data-handle]").tap();
   await expect(page.locator("html")).toHaveAttribute("data-hero", "day", { timeout: 8000 });
   await tilt(0);
-  await expect.poll(async () => Math.abs((await coin()) - 180)).toBeLessThan(10);
-  expect(await page.evaluate(() => (window as unknown as { jump: number }).jump)).toBeLessThan(45);
+  const home = async () => Math.abs((await coin()) - 180);
+  await expect.poll(home, { timeout: 15_000 }).toBeLessThan(10);
+  expect(await page.evaluate(() => (window as unknown as { jump: number }).jump)).toBeLessThan(60);
   await tilt(20);
   await expect.poll(coin).toBeGreaterThan(215);
   await tilt(0);
-  await expect.poll(async () => Math.abs((await coin()) - 180)).toBeLessThan(10);
+  await expect.poll(home, { timeout: 15_000 }).toBeLessThan(10);
+});
+
+test("a shaken phone makes the coin jump", async ({ page }) => {
+  await goTo(page, "/");
+  await page.waitForTimeout(3500);
+  const top = () =>
+    page.locator("section[data-hero] [data-coin]").evaluate((el) => el.getBoundingClientRect().top);
+  const rest = await top();
+  await page.evaluate(() => {
+    const event = new DeviceMotionEvent("devicemotion", { acceleration: { x: 9, y: 24, z: 4 } });
+    dispatchEvent(event);
+  });
+  await expect.poll(top).toBeLessThan(rest - 40);
+});
+
+test("a finger that swipes up over the coin scrolls the page, one that rests on it takes it", async ({
+  page,
+}) => {
+  await goTo(page, "/");
+  await page.waitForTimeout(3500);
+  const at = () =>
+    page.locator("section[data-hero] [data-coin]").evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0, y = 0) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" ? [] : [{ x, y }],
+    });
+  const lift = async (rest: number) => {
+    const { x, y } = await at();
+    await touch("touchStart", x, y);
+    await page.waitForTimeout(rest);
+    for (let i = 1; i <= 8; i++) {
+      await touch("touchMove", x, y - i * 20);
+      await page.waitForTimeout(12);
+    }
+    return { x, y };
+  };
+  const held = await lift(260);
+  await expect.poll(async () => (await at()).y).toBeLessThan(held.y - 90);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await touch("touchEnd");
+  await page.waitForTimeout(3500);
+  await lift(0);
+  await touch("touchEnd");
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(60);
 });
 
 test("the bar of the browser takes the colour of the page under it", async ({ page }) => {

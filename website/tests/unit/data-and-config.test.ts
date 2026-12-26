@@ -6,26 +6,29 @@ import { VIDEO } from "../../src/config/video";
 import { CV_URL, EMAILS, LINKS, PRIMARY_EMAIL, TOPICS } from "../../src/data/contact";
 import * as facts from "../../src/data/facts";
 import { GALLERY, placesWithPhotos } from "../../src/data/gallery";
-import { JOURNAL, WORK } from "../../src/data/journal";
-import { barcode } from "../../src/lib/barcode";
+import { HIDDEN_WORD, JOURNAL } from "../../src/data/journal";
+import { SIGNS, barcode } from "../../src/lib/barcode";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 describe("facts", () => {
-  it("each keep a source and the date of the count", () => {
-    const all = Object.entries(facts).filter(
-      ([, v]) => typeof v === "object" && v !== null && "value" in v,
-    ) as [string, facts.Fact<unknown>][];
-    expect(all.length).toBeGreaterThan(5);
+  it("each keep a source and the date of the check", () => {
+    const all = Object.entries(facts) as [string, facts.Fact<unknown>][];
+    expect(all.length).toBeGreaterThan(0);
     for (const [name, fact] of all) {
       expect(fact.source, name).not.toBe("");
       expect(fact.date, name).toMatch(ISO);
     }
-    expect(facts.STATUS_DATE).toMatch(ISO);
   });
 
   it("say nothing about how long snapshots are kept", () => {
     expect(Object.keys(facts).some((k) => /SNAPSHOT/i.test(k))).toBe(false);
+  });
+
+  it("hold no figure that grows with the project: the site has to stay true for months", () => {
+    expect(
+      Object.keys(facts).filter((k) => /LINES|TESTS|SERVICES|MODELS|COUNT|SINCE/.test(k)),
+    ).toEqual([]);
   });
 });
 
@@ -36,44 +39,50 @@ describe("the journal", () => {
       // The talks before the first commit have a month and no day.
       expect(day.date).toMatch(day === JOURNAL[0] ? /^\d{4}-\d{2}$/ : ISO);
       expect(day.source).not.toBe("");
-      expect(day.lines).toBeGreaterThanOrEqual(0);
     }
     const dates = JOURNAL.map((d) => d.date);
     expect([...dates].sort()).toEqual(dates);
   });
-
-  it("ends with the lines that the languages have together", () => {
-    const whole = Object.values(facts.LINES.value).reduce((sum, lines) => sum + lines, 0);
-    expect(JOURNAL.at(-1)?.lines).toBe(Math.round(whole / 1000) * 1000);
-    expect(JOURNAL.at(-1)?.date).toBe(facts.LINES.date);
-  });
-
-  it("has a bar for every day from the first commit to the last count", () => {
-    const [first, last] = [JOURNAL[1], JOURNAL.at(-1)].map((d) => Date.parse(d?.date ?? ""));
-    expect(WORK).toHaveLength(((last as number) - (first as number)) / 86_400_000 + 1);
-    expect(WORK[0]).toBeGreaterThan(0);
-    expect(WORK.at(-1)).toBeGreaterThan(0);
-
-    const { bars, width } = barcode(WORK);
-    expect(bars).toHaveLength(WORK.filter((n) => n > 0).length);
-    bars.forEach((bar, i) => {
-      const before = bars[i - 1];
-      if (before) expect(bar.x).toBeGreaterThan(before.x + before.width + 2);
-      expect(bar.width).toBeGreaterThanOrEqual(1);
-    });
-    const end = bars.at(-1);
-    expect((end?.x ?? 0) + (end?.width ?? 0)).toBeCloseTo(width, 1);
-  });
 });
 
-describe("a barcode", () => {
-  it("draws a busier day wider and leaves the place of an idle one empty", () => {
-    const { bars, width } = barcode([1, 0, 100], 2);
-    expect(bars).toEqual([
-      { x: 0, width: 1 },
-      { x: 5, width: 8 },
-    ]);
-    expect(width).toBe(13);
+describe("the barcode", () => {
+  /** Reads a code back as a scanner does: the widths of its bars and spaces, sign by sign. */
+  const read = ({ bars, width }: ReturnType<typeof barcode>) => {
+    const widths = bars.flatMap(({ x, width: bar }, i) => {
+      const next = bars[i + 1]?.x ?? width;
+      return [bar, next - x - bar];
+    });
+    const signs: number[] = [];
+    // The stop sign has a bar more than the others; it ends the code.
+    for (let i = 0; i < widths.length - 8; i += 6)
+      signs.push(SIGNS.indexOf(widths.slice(i, i + 6).join("")));
+    return signs;
+  };
+
+  it("has the signs of the standard: each its own, eleven wide, with even bars", () => {
+    expect(SIGNS).toHaveLength(107);
+    expect(new Set(SIGNS).size).toBe(107);
+    const wide = (sign: string, from = 0, step = 1) =>
+      [...sign].reduce((sum, n, i) => sum + (i % step === from ? Number(n) : 0), 0);
+    for (const sign of SIGNS.slice(0, -1)) {
+      expect(wide(sign), sign).toBe(11);
+      expect(wide(sign, 0, 2) % 2, sign).toBe(0);
+    }
+    expect(wide(SIGNS.at(-1) ?? "")).toBe(13);
+  });
+
+  it("says one word, begins and ends as it has to, and its check is right", () => {
+    const signs = read(barcode(HIDDEN_WORD));
+    const [start, ...rest] = signs;
+    const check = rest.pop();
+    expect(start).toBe(104);
+    expect(rest.map((sign) => String.fromCharCode(sign + 32)).join("")).toBe(HIDDEN_WORD);
+    const sum = rest.reduce((all, sign, i) => all + sign * (i + 1), 104);
+    expect(check).toBe(sum % 103);
+  });
+
+  it("leaves a sign out that the standard does not know", () => {
+    expect(barcode("\u0416").bars.length).toBeLessThan(barcode("A").bars.length);
   });
 });
 

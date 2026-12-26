@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SNAKES } from "../../src/data/snakes";
-import { ring } from "../../src/lib/ring";
+import { type BraidShape, CABLES, along, braid, layerOf } from "../../src/lib/braid";
 import { type Point, guide, snake, trail } from "../../src/lib/snake";
 
 const numbers = (path: string) => (path.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
@@ -102,66 +102,65 @@ describe("a snake", () => {
   });
 });
 
-describe("the ring of the languages", () => {
-  const shape = { radius: 100, width: 400, gap: 6 };
-  const shares = [60, 25, 10, 5];
-  /** Start, radius, flags and end of one part. */
-  const part = (path: string) => {
-    const [x1, y1, r, , , large, sweep, x2, y2] = numbers(path) as [
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-    ];
-    return { x1, y1, r, large, sweep, x2, y2 };
-  };
+describe("the rope of the languages", () => {
+  const shape: BraidShape = { width: 400, deep: 100, radius: 8, gap: 24, turns: 3 };
+  const flat = { twist: 0, turn: 0 };
+  const rope = { twist: 1, turn: 0 };
+  const ALL = [0, 1, 2, 3];
 
-  it("draws one part for every language", () => {
-    for (const bend of [0, 0.5, 1]) {
-      const paths = ring(shares, bend, shape);
-      expect(paths).toHaveLength(4);
-      for (const path of paths) expect(path).toMatch(/^M\S+ \S+A\S+ \S+ 0 [01] 0 \S+ \S+$/);
-      expect(paths.join()).not.toMatch(/NaN|Infinity/);
+  it("is four cables side by side at first", () => {
+    for (const s of [0, 0.3, 1]) {
+      const at = ALL.map((i) => along(i, s, shape, flat));
+      expect(at.map(({ y }) => Math.round(y))).toEqual([-36, -12, 12, 36]);
+      for (const { x } of at) expect(x).toBeCloseTo(-200 + 400 * s, 6);
     }
   });
 
-  it("is flat at first, no longer than its place", () => {
-    const paths = ring(shares, 0, shape).map(part);
-    const [first, last] = [paths[0], paths.at(-1)];
-    expect((last?.x2 ?? 0) - (first?.x1 ?? 0)).toBeCloseTo(400 - 6, 0);
-    for (const { y1, y2 } of paths) {
-      expect(Math.abs(y1)).toBeLessThan(1);
-      expect(Math.abs(y2)).toBeLessThan(1);
+  it("then lies close together, none of them inside another, and smiles", () => {
+    for (let s = 0.2; s <= 0.8; s += 0.04) {
+      const at = ALL.map((i) => along(i, s, shape, rope));
+      // Neighbours in the rope touch: two radii, seen from the front and from the side.
+      for (const i of ALL) {
+        const [a, b] = [at[i], at[(i + 1) % CABLES]] as [(typeof at)[0], (typeof at)[0]];
+        const across = Math.hypot(a.x - b.x, a.y - b.y);
+        const deep = (a.z - b.z) * Math.SQRT2 * shape.radius;
+        expect(Math.hypot(across, deep)).toBeCloseTo(2 * shape.radius, 6);
+      }
     }
-    // A wide place does not stretch it past the ring it has to become.
-    const wide = ring(shares, 0, { ...shape, width: 9000 }).map(part);
-    expect((wide.at(-1)?.x2 ?? 0) - (wide[0]?.x1 ?? 0)).toBeLessThan(2 * Math.PI * 100);
+    const middle = (s: number) =>
+      ALL.reduce((sum, i) => sum + along(i, s, shape, rope).y, 0) / CABLES;
+    expect(middle(0.5)).toBeCloseTo(50, 6);
+    expect(middle(0)).toBeCloseTo(-50, 6);
+    expect(middle(0.25)).toBeCloseTo(middle(0.75), 6);
   });
 
-  it("smiles half way: its ends are higher than its middle", () => {
-    const paths = ring([1, 1], 0.5, shape).map(part);
-    const [left, right] = paths;
-    expect(left?.y1 ?? 0).toBeLessThan((left?.y2 ?? 0) - 40);
-    expect(right?.y2 ?? 0).toBeCloseTo(left?.y1 ?? 1, 1);
+  it("goes with a wave that runs along it", () => {
+    const still = along(1, 0.4, shape, rope);
+    const moved = along(1, 0.4, shape, { ...rope, wave: (s) => 100 * s });
+    expect(moved.y - still.y).toBeCloseTo(40, 6);
   });
 
-  it("closes at the top, every part as long as its share", () => {
-    const paths = ring(shares, 1, shape).map(part);
-    for (const { x1, y1, x2, y2, r } of paths) {
-      expect(r).toBeCloseTo(100, 1);
-      expect(Math.hypot(x1, y1)).toBeCloseTo(100, 1);
-      expect(Math.hypot(x2, y2)).toBeCloseTo(100, 1);
+  it("knows how deep a cable lies: one of four at every place", () => {
+    expect([-1, -0.5, 0.5, 1].map(layerOf)).toEqual([0, 1, 2, 3]);
+    for (let s = 0; s <= 1; s += 0.0137)
+      for (const twist of [0, 0.4, 1]) {
+        const layers = ALL.map((i) => layerOf(along(i, s, shape, { twist, turn: 0.3 }).z));
+        expect([...layers].sort()).toEqual([0, 1, 2, 3]);
+      }
+  });
+
+  it("draws every cable from end to end, cut only where it goes under another", () => {
+    for (const state of [flat, rope]) {
+      const layers = braid(shape, state);
+      expect(layers).toHaveLength(CABLES);
+      expect(layers.flat().join()).not.toMatch(/NaN|Infinity/);
+      for (const i of ALL) {
+        const xs = layers.flatMap((paths) => numbers(paths[i] ?? "").filter((_, n) => n % 2 === 0));
+        expect(Math.min(...xs)).toBeLessThan(-170);
+        expect(Math.max(...xs)).toBeGreaterThan(170);
+      }
     }
-    // More than half a ring takes the long way round.
-    expect(paths.map((p) => p.large)).toEqual([1, 0, 0, 0]);
-    const [first, last] = [paths[0], paths.at(-1)];
-    expect(
-      Math.hypot((first?.x1 ?? 0) - (last?.x2 ?? 9), (first?.y1 ?? 0) - (last?.y2 ?? 9)),
-    ).toBeCloseTo(6, 0);
+    // Every one of them goes through every depth.
+    for (const paths of braid(shape, rope)) for (const d of paths) expect(d).toMatch(/^M/);
   });
 });

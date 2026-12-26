@@ -36,6 +36,15 @@ test("an unknown address gets the page that says nothing is here", async ({ page
   await page.goto("/ru/no-such-page/");
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expect(page.locator("[data-nf-list] > *").first()).toHaveAttribute("lang", "ru");
+  // And the menu speaks it as well, and leads to its pages.
+  const links = await page
+    .locator(".menu-nav a")
+    .evaluateAll((all) => all.map((a) => [a.textContent?.trim(), a.getAttribute("href")]));
+  expect(links[0]).toEqual(["Главная", "/ru/"]);
+  expect(links[2]).toEqual(["Безопасность", "/ru/security/"]);
+  await expect(page.locator(".menu-cta")).toHaveAttribute("href", "/ru/contact/");
+  await page.goto("/ar/no-such-page/");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 });
 
 test("its snakes crawl round the number, and lie still for who wants less motion", async ({

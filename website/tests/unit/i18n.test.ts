@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dropDay, escapeHtml, longest, useI18n } from "../../src/i18n";
+import { escapeHtml, longest, useI18n } from "../../src/i18n";
 
 describe("formatting for each language", () => {
   it("formats numbers the language's way", () => {
@@ -23,14 +23,10 @@ describe("formatting for each language", () => {
     expect(ar).not.toContain("\u200f");
   });
 
-  it("formats months, dates and the month after 'since'", () => {
+  it("formats months and dates", () => {
     const en = useI18n("en-US");
     expect(en.month("2026-12-18")).toBe("December\u00a02026");
     expect(en.date("2026-12-03")).toBe("December 3,\u00a02026");
-    expect(en.sinceMonth("2026-12-01")).toBe("December\u00a02026");
-    const ru = useI18n("ru");
-    expect(ru.sinceMonth("2026-12-01")).toMatch(/^декабря 2026\u00a0г\.$/);
-    expect(useI18n("zh-Hans").sinceMonth("2026-12-01")).toBe("2026年12月");
   });
 
   it("writes a day with its month and no year", () => {
@@ -68,30 +64,5 @@ describe("the longest unbreakable run", () => {
     expect(longest("试试骗过它。")).toBe(3.2);
     expect(longest("用 Kotlin 编写。")).toBe(6);
     expect(longest("Celesteなら")).toBe(7);
-  });
-});
-
-describe("a date without its day", () => {
-  const part = (type: Intl.DateTimeFormatPartTypes, value: string) => ({ type, value });
-
-  it("drops the day and the mark after it", () => {
-    expect(
-      dropDay([
-        part("day", "1"),
-        part("literal", ". "),
-        part("month", "Dezember"),
-        part("literal", " "),
-        part("year", "2026"),
-      ]),
-    ).toBe("Dezember 2026");
-  });
-
-  it("drops a day at the end, and keeps a date that has none", () => {
-    expect(dropDay([part("month", "December"), part("literal", " "), part("day", "1")])).toBe(
-      "December",
-    );
-    expect(dropDay([part("month", "December"), part("literal", " "), part("year", "2026")])).toBe(
-      "December 2026",
-    );
   });
 });

@@ -166,6 +166,12 @@ const PIECES = [
       opacity: 0;
     }
 
+    /* The words wait their turn above and below the line, out of sight. */
+    :global(html.js.motion) .step .hl {
+      overflow: clip;
+      overflow-clip-margin: 0.08em;
+    }
+
     :global(html.js.motion) .step .hl > span {
       transition: transform 0.5s var(--ease-out);
     }

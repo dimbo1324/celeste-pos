@@ -74,10 +74,13 @@ const en = {
     title: ["No\u00a0card. No\u00a0phone.", "Just a\u00a0smile."],
     sub: "Celeste POS lets people pay at the counter with their face and a smile. A working prototype with a Go server, built by a small team.",
     hint: "Pull the line down",
+    play: "Or grab the coin and throw it",
+    harder: "A little harder",
     handle: "Pull the line down to pay with a smile",
     paid: "Paid. That’s the whole idea.",
     own: "Now with your own smile",
     replay: "Bring the night back and play it again",
+    toss: "Toss the coin",
   },
   langs: {
     title: "What Celeste POS is written in",

@@ -303,10 +303,15 @@ img {
 /* A big heading whose lines slide up when the language changes. */
 .hl {
   display: block;
-  overflow: clip;
-  overflow-clip-margin: 0.08em;
   padding: 0.04em 0.1em 0.14em 0;
   margin-bottom: -0.18em;
+}
+
+/* Only while its lines slide: at rest nothing is cut, neither the dots under an Arabic letter nor a word
+   that the coin of the first screen has pushed. */
+html.motion.lang-in .hl {
+  overflow: clip;
+  overflow-clip-margin: 0.08em;
 }
 
 .hl > span {

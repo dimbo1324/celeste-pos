@@ -71,10 +71,13 @@ const dict = {
     title: ["Keine\u00a0Karte. Kein\u00a0Handy.", "Nur ein\u00a0Lächeln."],
     sub: "Mit Celeste POS bezahlt man an der Kasse mit Gesicht und Lächeln. Ein funktionierender Prototyp mit Go-Server, gebaut von einem kleinen Team.",
     hint: "Zieh die Linie nach unten",
+    play: "Oder schnapp dir die Münze und wirf sie",
+    harder: "Ein bisschen kräftiger",
     handle: "Zieh die Linie nach unten, um mit einem Lächeln zu bezahlen",
     paid: "Bezahlt. Genau darum geht’s.",
     own: "Jetzt mit deinem eigenen Lächeln",
     replay: "Zurück zur Nacht und noch mal abspielen",
+    toss: "Münze hochwerfen",
   },
   langs: {
     title: "Womit Celeste POS geschrieben ist",

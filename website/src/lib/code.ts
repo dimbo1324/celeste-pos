@@ -5,10 +5,10 @@ export type Token = readonly [kind: Kind, text: string];
 
 const WORDS = new Set(
   (
-    "func var if return nil " + // Go
-    "fun when is true " + // Kotlin
-    "type interface const string " + // TypeScript
-    "for in raise"
+    "func if return nil defer " + // Go
+    "fun when is " + // Kotlin
+    "interface readonly const export " + // TypeScript
+    "def for in raise"
   ) // Python
     .split(" "),
 );

@@ -24,6 +24,8 @@ export interface WallFrame {
   wrong: number;
   /** Seconds since the models of Python are ready, 0 before that. */
   ready: number;
+  /** How near the camera is to the wall: 1 as usual. */
+  zoom: number;
 }
 
 export interface Wall {
@@ -117,6 +119,14 @@ vec4 python(vec2 m) {
   return vec4(mix(quiet, gold * (1. - a) > blue * (1. - b) ? skin : cold, smoothstep(.02, .2, v)), max(field, v * 1.1));
 }
 
+/* Dust in the light, a layer of it: soft discs that sink and drift. */
+float dust(vec2 p, float many, float large) {
+  vec2 g = p * many + vec2(time * .05, -time * .07 * many * .3);
+  vec2 c = floor(g);
+  float d = length(fract(g) - .25 - .5 * vec2(hash(c), hash(c + 7.3)));
+  return smoothstep(large, large * .35, d) * step(.7, hash(c + 3.1)) * (.6 + .4 * sin(time * .8 + c.x * 5.));
+}
+
 vec4 lampAt(vec2 c, float i) {
   if (i < .5) return go(c);
   if (i < 1.5) return kotlin(c);
@@ -168,6 +178,7 @@ void main() {
   vec3 light = tone * (exp(-away * 1.5) * .42 + cone * exp(-away * .62) * .2 * haze) * lamp.z;
   float floor_ = smoothstep(.25, 1.25, p.y) * exp(-pow((p.x - side * .2) * .62, 2.));
   light += tone * floor_ * .1 * (.35 + .65 * lamp.z);
+  light += tone * (dust(p, 1.9, .2) * .035 + dust(p + 4.7, 4.6, .1) * .11) * (.3 + exp(-away * .9)) * (.4 + .6 * min(lamp.z, 1.));
   /* The streak of the lens, for as long as the lamp is brighter than it should be. */
   light += tone * exp(-abs(from.y) * 46.) * exp(-abs(from.x) * .7) * (flash * 1.6 + .05 * lamp.z);
 
@@ -238,7 +249,7 @@ export function makeWall(canvas: HTMLCanvasElement, density: number, side: 1 | -
 
   return {
     resize,
-    draw({ time, place, speed, turn, lamp, power, wrong, ready }) {
+    draw({ time, place, speed, turn, lamp, power, wrong, ready, zoom }) {
       if (lost) return;
       const [cx, sx] = [Math.cos(turn[0] * RAD), Math.sin(turn[0] * RAD)];
       const [cy, sy] = [Math.cos(turn[1] * RAD), Math.sin(turn[1] * RAD)];
@@ -258,7 +269,7 @@ export function makeWall(canvas: HTMLCanvasElement, density: number, side: 1 | -
       gl.uniform1f(u.ready, ready);
       gl.uniform1f(u.side, side);
       // On a tall screen the lamps are smaller: as many of them fit across it.
-      gl.uniform1f(u.cell, canvas.width < canvas.height ? 0.047 : 0.062);
+      gl.uniform1f(u.cell, (canvas.width < canvas.height ? 0.047 : 0.062) * zoom);
       gl.uniform3f(u.lamp, ...lamp);
       axes.forEach((axis, i) => gl.uniform3f(u.axes[i as 0 | 1 | 2], ...axis));
       gl.drawArrays(gl.TRIANGLES, 0, 3);

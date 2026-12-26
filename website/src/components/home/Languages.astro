@@ -3,25 +3,18 @@
  * What Celeste POS is written in, told as a film of four shots: Go, Kotlin, TypeScript, Python. A dark
  * studio, an editor at an angle, and in one corner of every shot the emblem of the language, which
  * lights the scene with its own colours. The block pins to the screen and the scroll moves the camera
- * sideways from one editor to the next; behind them stands one long wall of lamps, as in a film
- * studio, and every language has its own picture on it (src/scripts/wall.ts).
- * When a shot comes, its lamp is lit, the code types itself, and then it does what it is about: Go
- * opens into the seven programs of the server, the lines of Kotlin run a terminal, TypeScript turns
- * the light red over a "maybe", Python makes numbers out of a face.
+ * from one editor to the next, every time in another way (src/scripts/langs.ts); behind them stands one
+ * long wall of lamps, as in a film studio, and every language has its own picture on it
+ * (src/scripts/wall.ts).
+ * When a shot comes, its lamp is lit, the code types itself, and then it does what the code says: Go
+ * runs its checks side by side among the programs of the server, the lines of Kotlin run a terminal,
+ * TypeScript turns the light red over a "maybe", Python checks its models file by file.
  * The wheel is never captured. Without JavaScript or with reduced motion the four shots stand one
  * under another, each finished.
  */
-import {
-  CONSOLE_PAGES,
-  LINES,
-  MODELS,
-  SCREEN_LANGS,
-  SERVICES,
-  TESTS,
-  type Lang,
-} from "../../data/facts";
 import { LANGS } from "../../data/langs";
 import { longest, type I18n } from "../../i18n";
+import { stopOf } from "../../lib/slides";
 import Shot from "../langs/Shot.astro";
 import Edge from "../ui/Edge.astro";
 
@@ -30,21 +23,7 @@ interface Props {
 }
 
 const { i18n } = Astro.props;
-const { t, num } = i18n;
-const words = t.langs;
-
-const THIRD: Record<Lang, number> = {
-  go: SERVICES.value,
-  kotlin: SCREEN_LANGS.value,
-  typescript: CONSOLE_PAGES.value,
-  python: MODELS.value,
-};
-
-const figures = (id: Lang) => [
-  `${num(LINES.value[id])} ${words.lines}`,
-  `${num(TESTS.value[id])}+ ${words.tests}`,
-  `${num(THIRD[id])} ${words[id].third}`,
-];
+const words = i18n.t.langs;
 
 /** The four titles are of one size: that of the one with the longest word. */
 const widest = Math.max(...LANGS.map(({ id }) => longest(words[id].title)));
@@ -64,12 +43,15 @@ const widest = Math.max(...LANGS.map(({ id }) => longest(words[id].title)));
   <h2 id="langs-title" class="sr-only">
     {words.title}
   </h2>
-  <p class="sr-only">{words.sample}</p>
+  {LANGS.map((_, i) => (
+    <i class="stop" style={`--at: ${stopOf(i, LANGS.length).toFixed(5)}`} aria-hidden="true" />
+  ))}
   <div class="pin" data-pin>
     <canvas class="wall" data-wall aria-hidden="true"></canvas>
     {LANGS.map((lang) => (
-      <Shot i18n={i18n} lang={lang} figures={figures(lang.id)} longest={widest} />
+      <Shot i18n={i18n} lang={lang} longest={widest} />
     ))}
+    <canvas class="fly" data-fly aria-hidden="true" hidden></canvas>
     <i class="seam" aria-hidden="true"></i>
     <i class="bars" data-bar aria-hidden="true"></i>
     <i class="bars low" data-bar aria-hidden="true"></i>
@@ -83,7 +65,9 @@ const widest = Math.max(...LANGS.map(({ id }) => longest(words[id].title)));
     background: #030305;
   }
 
+  .stop,
   .wall,
+  .fly,
   .seam,
   .bars {
     display: none;
@@ -128,6 +112,34 @@ const widest = Math.max(...LANGS.map(({ id }) => longest(words[id].title)));
     display: block;
     width: 100%;
     height: 100%;
+  }
+
+  /* A finger: one swipe is one language, however hard it was. A wheel stays free, langs.ts leads it. */
+  @media (hover: none) {
+    :global(html.js.motion[data-page="home"]) {
+      scroll-snap-type: y proximity;
+    }
+
+    :global(html.js.motion) .stop {
+      position: absolute;
+      top: calc((100% - 100svh) * var(--at));
+      display: block;
+      width: 1px;
+      height: 1px;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+  }
+
+  /* What flies past the camera on its way (src/scripts/fly.ts). */
+  :global(html.js.motion) .fly:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
 
   /* The hot seam along the floor, over the lower bar. */

@@ -562,14 +562,24 @@ const en = {
   },
   inside: {
     title: "Four languages,\none smile.",
-    ringLabel: "Lines of code by language",
-    total: "lines of code",
-    note: "A rough estimate, counted on {date}, tests included. Generated code, libraries, SQL and shell scripts are left out.",
+    signLabel: "One payment and the four languages behind it",
     jobs: {
-      go: "the server, its tools and tests",
-      kotlin: "the Android app on the terminal",
-      typescript: "the operators’ web console",
-      python: "the models and their tools",
+      python: {
+        when: "Before opening",
+        what: "Downloads the face models, checks every file and gets them ready for the server.",
+      },
+      kotlin: {
+        when: "At the counter",
+        what: "Shows the amount, finds the face and films the smile.",
+      },
+      go: {
+        when: "On the server",
+        what: "Checks that the person is real, who it is and whether they smiled. Then it asks the bank.",
+      },
+      typescript: {
+        when: "Behind the scenes",
+        what: "Shows the operators how the services are doing and how each payment went.",
+      },
     },
     partsTitle: "What it’s made of",
     parts: [
@@ -584,7 +594,7 @@ const en = {
         tech: "Go, mutual TLS",
       },
       {
-        name: "Four services",
+        name: "Services",
         what: "Faces, customers, payments and the audit log",
         tech: "Go, NATS, Protocol Buffers",
       },

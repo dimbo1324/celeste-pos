@@ -1,8 +1,8 @@
 ---
 /** Inside: the four languages, what Celeste POS is made of, what you need to run it. */
 import Closing from "../components/chrome/Closing.astro";
+import Braid from "../components/inside/Braid.astro";
 import Journal from "../components/inside/Journal.astro";
-import Ring from "../components/inside/Ring.astro";
 import Edge from "../components/ui/Edge.astro";
 import { ANDROID_MIN, SERVER } from "../data/facts";
 import Base from "../layouts/Base.astro";
@@ -32,8 +32,8 @@ const need = i18n.rich(t.inside.need, {
           </span>
         ))}
       </h1>
-      <Ring i18n={i18n} />
     </div>
+    <Braid i18n={i18n} />
   </section>
 
   <section class="parts" id="parts" data-anchor aria-labelledby="parts-title">

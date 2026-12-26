@@ -546,14 +546,12 @@ const dict = {
   },
   inside: {
     title: "四种语言，\n一个微笑。",
-    ringLabel: "各语言的代码行数",
-    total: "行代码",
-    note: "粗略估算，统计于 {date}，包含测试。不含生成的代码、第三方库、SQL 和 shell 脚本。",
+    signLabel: "一笔付款，和它背后的四种语言",
     jobs: {
-      go: "服务器及其工具和测试",
-      kotlin: "终端上的 Android 应用",
-      typescript: "运维用的网页控制台",
-      python: "模型及相关工具",
+      python: { when: "开门之前", what: "下载人脸模型，逐个核对文件，为服务器做好准备。" },
+      kotlin: { when: "在收银台", what: "显示金额、找到人脸、拍下微笑。" },
+      go: { when: "在服务器上", what: "确认是不是真人、是谁、有没有微笑，然后去问银行。" },
+      typescript: { when: "在幕后", what: "让运维人员看到各个服务的状态，以及每笔付款的经过。" },
     },
     partsTitle: "由什么组成",
     parts: [
@@ -568,7 +566,7 @@ const dict = {
         tech: "Go，双向 TLS",
       },
       {
-        name: "四个服务",
+        name: "服务",
         what: "人脸、顾客、付款和审计日志",
         tech: "Go、NATS、Protocol Buffers",
       },

@@ -58,7 +58,7 @@ const scenes: [string, (el: HTMLElement) => void][] = [
   ["[data-how]", initHow],
   ["[data-gates]", initSecurity],
   ["[data-morph]", initMorph],
-  ["[data-ring]", initInside],
+  ["[data-braid]", initInside],
   ["[data-journal]", initJournal],
   ["[data-sline]", initScrollLine],
   ["[data-demo]", initDemo],

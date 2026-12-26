@@ -559,14 +559,21 @@ const dict = {
   },
   inside: {
     title: "Quatro linguagens,\num sorriso.",
-    ringLabel: "Linhas de código por linguagem",
-    total: "linhas de código",
-    note: "Estimativa aproximada: contadas em {date}, com os testes. Sem código gerado, bibliotecas, SQL e scripts de shell.",
+    signLabel: "Um pagamento e as quatro linguagens por trás dele",
     jobs: {
-      go: "o servidor, suas ferramentas e testes",
-      kotlin: "o app Android do terminal",
-      typescript: "o console web dos operadores",
-      python: "os modelos e suas ferramentas",
+      python: {
+        when: "Antes de abrir",
+        what: "Baixa os modelos de rosto, confere cada arquivo e os deixa prontos para o servidor.",
+      },
+      kotlin: { when: "No caixa", what: "Mostra o valor, encontra o rosto e filma o sorriso." },
+      go: {
+        when: "No servidor",
+        what: "Verifica se a pessoa é real, quem ela é e se sorriu. Depois pergunta ao banco.",
+      },
+      typescript: {
+        when: "Nos bastidores",
+        what: "Mostra a quem opera o sistema como estão os serviços e como foi cada pagamento.",
+      },
     },
     partsTitle: "Do que é feito",
     parts: [
@@ -581,7 +588,7 @@ const dict = {
         tech: "Go, TLS mútuo",
       },
       {
-        name: "Quatro serviços",
+        name: "Serviços",
         what: "Rostos, clientes, pagamentos e log de auditoria",
         tech: "Go, NATS, Protocol Buffers",
       },

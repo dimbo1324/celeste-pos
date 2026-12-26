@@ -1,0 +1,344 @@
+---
+/**
+ * What each language does, without a single figure that would grow old: four cables, one for each, come in
+ * from the edges of the screen, twist into one rope, and the rope is a smile. Under it one payment
+ * is told from the morning to the operator's screen, language by language. A light runs along the
+ * cable of the language that is at work, and a hand on a language lights its cable
+ * (src/scripts/inside.ts). Without motion the rope is simply there.
+ */
+import type { ImageMetadata } from "astro";
+import gopher from "../../assets/langs/gopher.svg";
+import kotlin from "../../assets/langs/kotlin.svg";
+import python from "../../assets/langs/python.svg";
+import typescript from "../../assets/langs/typescript.svg";
+import type { Lang } from "../../data/facts";
+import { LANGS } from "../../data/langs";
+import type { I18n } from "../../i18n";
+import { type BraidShape, braid } from "../../lib/braid";
+
+interface Props {
+  i18n: I18n;
+}
+
+const { i18n } = Astro.props;
+const { jobs, signLabel } = i18n.t.inside;
+
+/** In the order in which a payment needs them. */
+const ORDER: readonly Lang[] = ["python", "kotlin", "go", "typescript"];
+const EMBLEM: Record<Lang, ImageMetadata> = { go: gopher, kotlin, python, typescript };
+const nameOf = (id: Lang) => LANGS.find((lang) => lang.id === id)?.name;
+
+/** A wide screen and a phone: the rope is as thick as it can be on both. */
+const ROPES: readonly { name: string; view: string; shape: BraidShape; eye: number[] }[] = [
+  {
+    name: "wide",
+    view: "-720 -170 1440 340",
+    shape: { width: 1560, deep: 236, radius: 14, gap: 40, turns: 5.4 },
+    eye: [92, -22, 15],
+  },
+  {
+    name: "slim",
+    view: "-195 -92 390 184",
+    shape: { width: 480, deep: 122, radius: 9, gap: 23, turns: 3.2 },
+    eye: [40, -24, 8.5],
+  },
+];
+---
+
+<figure class="langs-rope" data-braid aria-label={signLabel}>
+  {ROPES.map(({ name, view, shape, eye: [dx = 0, y = 0, r = 0] }) => (
+    <svg
+      class={`rope ${name}`}
+      viewBox={view}
+      data-rope
+      data-shape={JSON.stringify(shape)}
+      aria-hidden="true"
+    >
+      {braid(shape, { twist: 1, turn: 0 }).map((cables, layer) => (
+        <g class={`l${layer}`} data-layer>
+          <defs>
+            {cables.map((d, i) => (
+              <path id={`rope-${name}-${layer}-${i}`} data-way d={d} />
+            ))}
+          </defs>
+          {cables.map((_, i) => (
+            <g class={`cable ${ORDER[i]}`} data-cable={ORDER[i]} style={`--r: ${shape.radius}px`}>
+              {["edge", "body", "light", "dim"].map((part) => (
+                <use class={part} href={`#rope-${name}-${layer}-${i}`} />
+              ))}
+            </g>
+          ))}
+          <circle class="bead" data-bead r={shape.radius * 2.6} />
+        </g>
+      ))}
+      <g class="eyes" data-eyes>
+        <circle cx={-dx} cy={y} r={r} />
+        <circle cx={dx} cy={y} r={r} />
+      </g>
+    </svg>
+  ))}
+  <svg class="defs" width="0" height="0" aria-hidden="true">
+    <radialGradient id="bead">
+      <stop offset="0" stop-color="#ffffff"></stop>
+      <stop offset="0.3" stop-color="#fff3c4" stop-opacity="0.9"></stop>
+      <stop offset="1" stop-color="#ffd35e" stop-opacity="0"></stop>
+    </radialGradient>
+  </svg>
+  <ol class="jobs wrap">
+    {ORDER.map((id) => (
+      <li class={id} data-row={id}>
+        <p class="when">{jobs[id].when}</p>
+        <h2 translate="no">
+          <img
+            src={EMBLEM[id].src}
+            width={EMBLEM[id].width}
+            height={EMBLEM[id].height}
+            alt=""
+            loading="lazy"
+          />
+          {nameOf(id)}
+        </h2>
+        <p class="what">{jobs[id].what}</p>
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  /* The colours of the languages, chosen to stay apart for every eye on both skies. */
+  .langs-rope {
+    --go: #00a0c8;
+    --kotlin: #e0368c;
+    --typescript: #3a5fc8;
+    --python: #e5a800;
+    --deep: #0a1a52;
+    margin: clamp(0.5rem, 2vw, 2rem) 0 0;
+  }
+
+  :global(html[data-theme="dark"]) .langs-rope {
+    --go: #12b1d9;
+    --kotlin: #e84fa2;
+    --typescript: #5c8bf0;
+    --python: #dba41a;
+    --deep: #04071f;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme])) .langs-rope {
+      --go: #12b1d9;
+      --kotlin: #e84fa2;
+      --typescript: #5c8bf0;
+      --python: #dba41a;
+      --deep: #04071f;
+    }
+  }
+
+  .go {
+    --of: var(--go);
+  }
+
+  .kotlin {
+    --of: var(--kotlin);
+  }
+
+  .typescript {
+    --of: var(--typescript);
+  }
+
+  .python {
+    --of: var(--python);
+  }
+
+  .defs {
+    position: absolute;
+  }
+
+  .rope {
+    display: block;
+    width: 100%;
+    /* The ends come from outside the screen. */
+    overflow: hidden;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  .rope.slim {
+    display: none;
+  }
+
+  /* A cable: a dark edge, its colour, and the light along its upper side. */
+  .cable {
+    fill: none;
+    stroke-linejoin: round;
+  }
+
+  .edge {
+    stroke: color-mix(in srgb, var(--of) 46%, var(--deep));
+    stroke-width: calc(var(--r) * 2);
+  }
+
+  /* The parts of a cable run into one another under their round ends. */
+  :is(.body, .light) {
+    stroke-linecap: round;
+  }
+
+  .body {
+    stroke: var(--of);
+    stroke-width: calc(var(--r) * 1.56);
+    transform: translateY(calc(var(--r) * -0.08));
+  }
+
+  .light {
+    stroke: color-mix(in srgb, var(--of) 42%, #ffffff);
+    stroke-width: calc(var(--r) * 0.36);
+    transform: translate(calc(var(--r) * -0.12), calc(var(--r) * -0.42));
+    opacity: 0.85;
+  }
+
+  /* Under the others there is less light. */
+  .l0 .body {
+    stroke: color-mix(in srgb, var(--of) 70%, var(--deep));
+  }
+
+  .l0 .light {
+    opacity: 0.3;
+  }
+
+  .dim {
+    stroke: var(--deep);
+    stroke-width: calc(var(--r) * 2);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .langs-rope[data-on] .cable:not(:global(.on)) .dim {
+    opacity: 0.5;
+  }
+
+  .bead {
+    fill: url("#bead");
+    opacity: 0;
+  }
+
+  .eyes {
+    fill: var(--tx);
+  }
+
+  .eyes circle {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+
+  .langs-rope:global(.winks) .eyes circle {
+    animation: wink 0.42s var(--ease-io);
+  }
+
+  @keyframes wink {
+    50% {
+      transform: scaleY(0.08);
+    }
+  }
+
+  /* ---------- one payment, language by language ---------- */
+
+  .jobs {
+    display: grid;
+    gap: 0 clamp(1.5rem, 3vw, 3.5rem);
+    margin-top: clamp(1.75rem, 4vw, 4rem);
+    padding: 0;
+    list-style: none;
+  }
+
+  .jobs li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: 1.35rem 0 1.6rem;
+    transition: opacity 0.25s;
+  }
+
+  /* Its cable, for a short way. */
+  .jobs li::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 5px;
+    border-radius: 3px;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--of) 60%, #ffffff),
+      var(--of) 45%,
+      color-mix(in srgb, var(--of) 60%, var(--deep))
+    );
+    transform-origin: 0 50%;
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  .jobs li:global(.on)::before {
+    transform: scaleY(1.9);
+  }
+
+  .langs-rope[data-on] .jobs li:not(:global(.on)) {
+    opacity: 0.5;
+  }
+
+  .when {
+    color: var(--tx2);
+    font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1.125rem);
+  }
+
+  .jobs h2 {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    font-size: clamp(1.625rem, 1.35rem + 1vw, 2.375rem);
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+
+  :global([dir="rtl"]) .jobs h2 {
+    direction: rtl;
+  }
+
+  .jobs img {
+    width: auto;
+    height: 1.5em;
+  }
+
+  .what {
+    max-width: 30rem;
+    color: var(--tx2);
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.1875rem);
+    line-height: 1.42;
+  }
+
+  @media (min-width: 40rem) {
+    .jobs {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 72rem) {
+    .jobs {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .rope.wide {
+      display: none;
+    }
+
+    .rope.slim {
+      display: block;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .cable,
+    .jobs li::before {
+      forced-color-adjust: none;
+    }
+  }
+</style>

@@ -31,7 +31,9 @@ behind: a rule improved here is in the next project.
    python .claude/skills/new-project/new_project.py <passport of the new project>
    ```
 
-   Both folders appear next to this one (`--into` names another place). Nothing is overwritten.
+   Both folders appear next to this one (`--into` names another place). Nothing is overwritten. A channel that
+   this project does not have itself, such as Telegram, comes without a profile: start it from
+   `channels/template.md`.
 3. The script ends with the list of places marked "To fill in". Go through them with the owner: what the
    product is, what may be said about it, the licence, the look.
 4. Show the owner both folders. After a yes: first commit in each, then the two repositories on GitHub, the

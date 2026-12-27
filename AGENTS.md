@@ -8,7 +8,7 @@ This is the **public** shop window of Celeste POS and the main working folder of
 itself lives in a private repository next to it. Everything committed here can be read by anyone, forever.
 
 Reports to the owner are in Russian. Everything in the repository is in English; the only other
-languages are the dictionaries of the website and the tags of the Telegram channel.
+languages are the dictionaries of the website.
 
 ## The ecosystem
 
@@ -20,7 +20,6 @@ asked, and reminds the owner about none.
 | **Showcase**  | All that is seen and heard, and the code that makes it: films, animation, 3D, music, brand          | This repository, public                   | Works here by default                                         |
 | **Product**   | Source code and nothing else: the applications, the server, deployment, automated tests             | `../celeste-pos-dev-main_2`, private      | Reads facts there; changes it only when the owner asks        |
 | **Website**   | The business card of the project                                                                    | `website/`, https://celeste-pos.pages.dev | Updates it when asked, about once in two or three months      |
-| **Telegram**  | Short stories for Russian-speaking readers, now and then                                            | `channels/telegram/`                      | Writes a post and draws its picture when asked                |
 | **YouTube**   | Films; heavy video lives there, everything else links to it                                         | `channels/youtube/`                       | Makes films, covers, titles, descriptions, subtitles          |
 | **LinkedIn**  | The personal professional profile of the author                                                     | `channels/linkedin/`                      | Helps with posts, pictures, texts for recruiters and investors |
 | **Downloads** | Ready-made builds: APK, installers, container images                                                | GitHub Releases, `downloads/`             | Prepares a release when asked                                 |
@@ -157,7 +156,7 @@ repository" needs the owner's clear yes.
 | ------------------ | --------------------------------------------------------------------------------------- |
 | `publish-check`    | Before a commit that adds or copies files, and before every push                         |
 | `refresh-from-dev` | When the public text may have fallen behind the product                                  |
-| `channel-post`     | A text or a picture for Telegram, LinkedIn or YouTube                                    |
+| `channel-post`     | A text or a picture for LinkedIn or YouTube                                              |
 | `make-media`       | A film, an animation, a picture, 3D, music or a voice                                    |
 | `new-project`      | Another project with the same setup: two repositories, a website, channels, assistants   |
 

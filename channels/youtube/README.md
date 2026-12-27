@@ -1,7 +1,7 @@
 # YouTube
 
 [youtube.com/@celeste-pos](https://www.youtube.com/@celeste-pos), the home of everything that moves. A
-film lives here and nowhere else: the repository, the website and Telegram carry its link.
+film lives here and nowhere else: the repository and the website carry its link.
 
 | Question              | Answer                                                                                         |
 | --------------------- | ---------------------------------------------------------------------------------------------- |

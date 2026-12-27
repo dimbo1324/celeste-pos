@@ -46,7 +46,6 @@ class Project:
         word = re.sub(r"\W", "", new["short"])
         # the most specific names first: an address before the name that is a part of it
         pairs = [(f"youtube.com/@{OURS['youtube']}", f"youtube.com/@{new['youtube']}"),
-                 (f"t.me/{OURS['telegram']}", f"t.me/{new['telegram']}"),
                  (f"linkedin.com/in/{OURS['linkedin']}", f"linkedin.com/in/{new['linkedin']}"),
                  (f"github.com/{OURS['github']}", f"github.com/{new['github'] or '<account>'}"),
                  (OURS["site"], new["site"] or "<address of the website>"),

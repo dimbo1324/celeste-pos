@@ -4,7 +4,6 @@ import { jsonLd, organization } from "../../src/lib/structured";
 
 const channels = {
   youtube: LINKS.youtube.href,
-  telegram: LINKS.telegramChannel.href,
   github: LINKS.github.href,
   linkedin: LINKS.linkedin.href,
 };
@@ -19,11 +18,7 @@ describe("structured data", () => {
     expect(data.name).toBe("Celeste POS");
     expect(data.url).toBe("https://celeste.example");
     expect(data.logo).toBe("https://celeste.example/logo.png");
-    expect(data.sameAs).toEqual([
-      LINKS.youtube.href,
-      LINKS.telegramChannel.href,
-      LINKS.github.href,
-    ]);
+    expect(data.sameAs).toEqual([LINKS.youtube.href, LINKS.github.href]);
     expect(data.founder.sameAs).toEqual([LINKS.linkedin.href]);
   });
 

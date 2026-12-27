@@ -69,9 +69,9 @@ Each switch is one file; nothing else changes.
 | The domain                    | `src/config/site.ts`  | Set by `PUBLIC_SITE_URL` in Cloudflare, see Hosting. A build without it is `noindex`, with no canonical, sitemap or social image                                       |
 | Sending the form              | `src/config/form.ts`  | On, through Formspree: 50 letters a month on the free plan. `mode: "stub"` turns it off. Another service must be allowed in `public/_headers` and named on `/privacy/` |
 | The newest video from YouTube | `src/config/video.ts` | On: the uploads playlist always plays the channel's latest video, with no rebuild. `mode: "clip"` brings back the film fragment                                        |
-| The channel links             | `src/data/contact.ts` | `LINKS`: YouTube, Telegram, GitHub and LinkedIn, in one place; keep them equal to the bottom of the root README                                                        |
+| The channel links             | `src/data/contact.ts` | `LINKS`: YouTube, GitHub and LinkedIn, in one place; keep them equal to the bottom of the root README                                                                  |
 | Counting visits               | `src/config/stats.ts` | Off. Cloudflare Web Analytics, without cookies: write its `token` there and allow its two addresses in `public/_headers`; a unit test keeps the two together           |
-| A Telegram chat               | `src/data/contact.ts` | On. `mode: "off"` hides it. There is no WhatsApp on purpose: it would show the owner's phone number                                                                    |
+| A Telegram chat               | `src/data/contact.ts` | On: in the footer, beside the form and in the QR code there. `mode: "off"` hides it. No WhatsApp on purpose: it would show the owner's phone number                    |
 | Photos of the gallery         | `src/assets/gallery/` | Our own. To change one, put a photo under the same number, `01.jpg` … `09.jpg`, then the captions                                                                      |
 | "Read my CV"                  | `src/data/contact.ts` | Set `CV_URL`. Check the file first: the site never shows a phone number                                                                                                |
 

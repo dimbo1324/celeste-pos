@@ -1,8 +1,9 @@
 ---
 /** The contacts row and the fine print, at the end of every page. */
-import { LINKS, PRIMARY_EMAIL } from "../../data/contact";
+import { LINKS, PRIMARY_EMAIL, TELEGRAM_CHAT } from "../../data/contact";
 import type { I18n } from "../../i18n";
 import { pathFor } from "../../i18n/routes";
+import { telegramChat } from "../../lib/channels";
 import CalmToggle from "./CalmToggle.astro";
 import Flag from "./Flag.astro";
 
@@ -12,13 +13,12 @@ interface Props {
 
 const { i18n } = Astro.props;
 const { t } = i18n;
+const chat = telegramChat();
 const items = [
   { label: t.footer.email, href: `mailto:${PRIMARY_EMAIL}`, text: PRIMARY_EMAIL },
-  {
-    label: t.footer.telegram,
-    href: LINKS.telegramChannel.href,
-    text: LINKS.telegramChannel.handle,
-  },
+  ...(chat.kind === "link"
+    ? [{ label: t.footer.telegram, href: chat.href, text: `@${TELEGRAM_CHAT.username}` }]
+    : []),
   { label: t.footer.youtube, href: LINKS.youtube.href, text: LINKS.youtube.handle },
   { label: t.footer.github, href: LINKS.github.href, text: LINKS.github.handle },
   { label: t.footer.linkedin, href: LINKS.linkedin.href, text: LINKS.linkedin.handle },

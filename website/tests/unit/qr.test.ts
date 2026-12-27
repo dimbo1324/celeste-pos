@@ -4,9 +4,10 @@ import { type Code, qr, qrPath } from "../../src/lib/qr";
 
 const flat = (code: Code) => code.map((row) => row.map((c) => (c ? "#" : ".")).join("")).join("\n");
 
-/** The code of the Telegram channel in src/assets/brand: made by another program, and scanned. */
-function ofTheChannel(): string {
-  const svg = readFileSync("src/assets/brand/qr-telegram-channel.svg", "utf8");
+/** The address in a code that another program made, and that was scanned. */
+const KNOWN = "https://t.me/celeste_pos";
+function byAnotherProgram(): string {
+  const svg = readFileSync("tests/unit/fixtures/qr-by-another-program.svg", "utf8");
   const rows = Array.from({ length: 25 }, () => new Array<boolean>(25).fill(false));
   for (const [, c, r] of svg.matchAll(/M(\d+) (\d+)h1v1h-1z/g)) {
     const row = rows[Number(r)];
@@ -17,9 +18,9 @@ function ofTheChannel(): string {
 
 describe("a QR code", () => {
   it("is the same, module for module, as another program makes it", () => {
-    const masks = Array.from({ length: 8 }, (_, i) => flat(qr("https://t.me/celeste_pos", i)));
-    expect(masks).toContain(ofTheChannel());
-    expect(masks).toContain(flat(qr("https://t.me/celeste_pos")));
+    const masks = Array.from({ length: 8 }, (_, i) => flat(qr(KNOWN, i)));
+    expect(masks).toContain(byAnotherProgram());
+    expect(masks).toContain(flat(qr(KNOWN)));
   });
 
   it("grows with the address", () => {

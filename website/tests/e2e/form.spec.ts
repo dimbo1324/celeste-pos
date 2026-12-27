@@ -1,5 +1,6 @@
 /** The form on the contact page. How a phone asks its questions: steps.spec.ts. */
 import { type Page, expect } from "@playwright/test";
+import { qr, qrPath } from "../../src/lib/qr";
 import { LANGS, LETTER, ready, test, writeLetter } from "./helpers";
 
 test.describe("the contact form", () => {
@@ -87,6 +88,24 @@ test.describe("the Telegram chat beside the form", () => {
     const [tab] = await Promise.all([context.waitForEvent("page"), chat.click()]);
     await tab.waitForLoadState("domcontentloaded");
     expect(tab.url()).toBe("https://t.me/dimbo1324");
+  });
+
+  test("is the only address in Telegram, in the footer and in the QR code too", async ({
+    page,
+  }) => {
+    for (const path of ["/", "/contact/", "/ru/contact/"]) {
+      await page.goto(path);
+      await ready(page);
+      const links = page.locator('a[href*="t.me/"]');
+      const all = await links.evaluateAll((list) => list.map((a) => a.getAttribute("href")));
+      expect(new Set(all)).toEqual(new Set(["https://t.me/dimbo1324"]));
+      const footer = page.locator('.contacts a[href="https://t.me/dimbo1324"]');
+      await expect(footer.first()).toHaveText("@dimbo1324");
+    }
+    await expect(page.locator(".cf-side .qr path").first()).toHaveAttribute(
+      "d",
+      qrPath(qr("https://t.me/dimbo1324")),
+    );
   });
 
   for (const lang of LANGS)

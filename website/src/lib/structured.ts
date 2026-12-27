@@ -5,7 +5,6 @@
 
 export interface Channels {
   readonly youtube: string;
-  readonly telegram: string;
   readonly github: string;
   readonly linkedin: string;
 }
@@ -19,7 +18,7 @@ export function organization(siteUrl: string, logo: string, channels: Channels) 
     slogan: "Pay with a smile",
     url: siteUrl,
     logo,
-    sameAs: [channels.youtube, channels.telegram, channels.github],
+    sameAs: [channels.youtube, channels.github],
     founder: {
       "@type": "Person",
       name: "Dmitrii Prikhodko",

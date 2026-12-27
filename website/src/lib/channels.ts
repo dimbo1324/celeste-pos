@@ -1,5 +1,5 @@
 /** A deep link to a Telegram chat: a channel never pretends a link exists. */
-import type { ChannelMode } from "../data/contact";
+import { TELEGRAM_CHAT, type ChannelMode } from "../data/contact";
 
 const MAX_MESSAGE_LENGTH = 1000;
 const TELEGRAM_USERNAME = /^[A-Za-z][A-Za-z0-9_]{4,31}$/;
@@ -31,3 +31,7 @@ export function resolveChannel(mode: ChannelMode, link: string | null): ChannelS
   if (mode === "live" && link) return { kind: "link", href: link };
   return { kind: "stub" };
 }
+
+/** The chat of the site, wherever it is offered: in the footer, beside the form and in the QR code. */
+export const telegramChat = (): ChannelState =>
+  resolveChannel(TELEGRAM_CHAT.mode, telegramLink(TELEGRAM_CHAT.username));

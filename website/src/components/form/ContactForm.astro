@@ -10,13 +10,14 @@
  * with every answer, and at the bottom, on the edge of the keyboard, sits the smiley with the coin
  * that leads on.
  */
-import qr from "../../assets/brand/qr-telegram-channel.svg";
 import { FORM } from "../../config/form";
 import { EMAILS, LINKS, PRIMARY_EMAIL, TOPICS } from "../../data/contact";
 import { longest, type I18n } from "../../i18n";
 import Chats from "./Chats.astro";
 import Mate from "./Mate.astro";
 import { pathFor } from "../../i18n/routes";
+import { telegramChat } from "../../lib/channels";
+import { qr, qrPath } from "../../lib/qr";
 
 interface Props {
   i18n: I18n;
@@ -32,6 +33,9 @@ const f = t.form;
 const id = (name: string) => `${prefix}-${name}`;
 const Heading = level === 1 ? "h1" : "h2";
 const live = FORM.mode === "live" && FORM.endpoint !== "";
+// The chat for a phone in the hand: a code that leads to it, where there is a chat to lead to.
+const chat = telegramChat();
+const code = chat.kind === "link" ? qr(chat.href) : null;
 
 type FieldDef = {
   name: string;
@@ -394,22 +398,18 @@ const questions = [
           </a>
         </dd>
       </div>
-      <div>
-        <dt>{f.side.channel}</dt>
-        <dd>
-          <a href={LINKS.telegramChannel.href} rel="noopener" target="_blank" translate="no">
-            {LINKS.telegramChannel.handle}
-          </a>
-        </dd>
-      </div>
     </dl>
-    <div class="qr">
-      <img src={qr.src} width="128" height="128" alt="" loading="lazy" decoding="async" />
-      <p>{f.side.scan}</p>
-    </div>
     <div class="side-chat">
       <Chats i18n={i18n} />
     </div>
+    {code && (
+      <div class="qr">
+        <svg viewBox={`0 0 ${code.length} ${code.length}`} aria-hidden="true">
+          <path d={qrPath(code)}></path>
+        </svg>
+        <p>{f.side.scan}</p>
+      </div>
+    )}
   </aside>
 </div>
 
@@ -855,13 +855,16 @@ const questions = [
     margin-top: 1.5rem;
   }
 
-  .qr img {
+  /* Four modules of white on every side, as a code needs; dark on white in both themes. */
+  .qr svg {
     flex: none;
-    width: 8rem;
-    height: 8rem;
-    padding: 1rem;
+    width: 7.5rem;
+    height: 7.5rem;
+    padding: 1.25rem;
     border-radius: 1.5rem;
-    background: #ffffff;
+    background: var(--white);
+    fill: var(--ink);
+    shape-rendering: crispEdges;
     box-sizing: content-box;
   }
 
@@ -872,7 +875,7 @@ const questions = [
     line-height: 1.4;
   }
 
-  /* A phone or a tablet cannot scan its own screen: the channel is the link just above. */
+  /* A phone or a tablet cannot scan its own screen: the chat is the button just above. */
   @media (hover: none) {
     .qr {
       display: none;

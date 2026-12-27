@@ -3,17 +3,17 @@
  * A chat instead of a letter. On a phone it stands with the first question, where a messenger is one
  * touch away; otherwise among the contacts of the side panel.
  */
-import { TELEGRAM_CHAT } from "../../data/contact";
 import type { I18n } from "../../i18n";
-import { resolveChannel, telegramLink } from "../../lib/channels";
+import { telegramChat } from "../../lib/channels";
 
 interface Props {
   i18n: I18n;
 }
 
 const side = Astro.props.i18n.t.form.side;
-const telegram = resolveChannel(TELEGRAM_CHAT.mode, telegramLink(TELEGRAM_CHAT.username));
-const chats = [{ label: side.telegram, state: telegram }].filter((c) => c.state.kind !== "off");
+const chats = [{ label: side.telegram, state: telegramChat() }].filter(
+  (c) => c.state.kind !== "off",
+);
 ---
 
 {chats.length > 0 && (

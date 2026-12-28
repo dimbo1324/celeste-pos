@@ -57,8 +57,9 @@ page in every language on a computer and a phone and check the theme, the galler
 coin, the four languages and the ways between them, the rope and the receipt of the journal;
 `steps.spec.ts`, `touch.spec.ts` and `phone.spec.ts` check what only a phone has. They run under the
 headers of `public/_headers`, as a host would serve them, with a made-up camera and without one request
-to Formspree. `pay.spec.ts` switches a server off and opens the terminal without it. `E2E_PORT=4410`
-moves them to another port.
+to Formspree. `pay.spec.ts` switches a server off and opens the terminal without it. `overlap.spec.ts`
+keeps apart what once ran into each other (see "What lies over what"). `E2E_PORT=4410` moves them to
+another port.
 
 ## Switches: what is on, and what is still a stub
 
@@ -113,7 +114,12 @@ word for word: see the note at the top of each dictionary.
   keypad of the terminal. Numbers keep Western digits (`intl` in the locale).
 - Big headings fit their column by their longest unbreakable word (`longest()` in
   `src/i18n/index.ts`); Chinese and Japanese break between characters, so only their Latin words
-  count.
+  count. The headline of the first screen keeps two rows on a computer: `heroRow` of the locale says how
+  wide the longer one is.
+- A tick is the same sign in every script and is never mirrored: in Arabic the line of the three words
+  ends before it (`src/lib/steps-line.ts`).
+- "5 US$" is longer than "$5": the letters on a coin get smaller with the length of the price
+  (`priceLength()`).
 
 To add a language: write its dictionary with every key of the English one, add it to
 `src/i18n/locales.ts` and `src/i18n/dictionaries.ts`. A missing string stops the build, which names
@@ -165,6 +171,10 @@ the coin leaves behind, `words.ts` the heading it pushes aside, `rays.ts` the su
 moved: a phone has to keep up with the flight. The coin has no place of its own: at night
 it lies where it stopped, by day it finds the lowest point of the smile.
 
+All of it stands in one window. Below some 900 px of height, which is most laptops, the heading and the
+coin give way a little (`Hero.astro`) and the smile is shallower (`measure()` in `hero.ts`), so that the
+coin keeps off the words and "Paid" stays on the screen.
+
 | What the visitor does                       | What comes of it                                                                 |
 | ------------------------------------------- | -------------------------------------------------------------------------------- |
 | Pulls the line anywhere, or the coin down   | The line throws the coin to the side the fold is steep to, and catches it: day   |
@@ -202,6 +212,20 @@ language; for a finger one swipe is one language (`scroll-snap`, the `stop`s in 
   `Shot.astro`), the blocks are pictures (`paintBlocks` in `fly.ts`), and scenes nobody sees rest. Painted anew in
   every frame they would cost a phone its pace.
 - An emblem is shown whole, in its own colours and never turned: that is what its owner asks for.
+
+## What lies over what
+
+Several things float over the pages. Each has one rule that keeps it off the words, and
+`tests/e2e/overlap.spec.ts` holds it to that.
+
+| What floats                               | Its rule                                                                                                    | Where                                        |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| The header and the panel of the languages | Letters and glass are set together: white letters on night blue, ink on white (`--head-fg`, `--glass-tint`) | `Header.astro`, `LangMenu.astro`             |
+| The glass of a farewell                   | As dark as what lies under it, not as the theme: the first screen is a night in the light theme too         | `LeaveGlass.astro`, `src/scripts/night.ts`   |
+| The line of the scroll                    | On a computer the page goes out of focus under it; on a phone it stays in the strip below the bar of pages  | `ScrollLine.astro`, `scrollline.ts`          |
+| The bar of pages                          | The last part of every page leaves it 6.75rem                                                               | `Footer.astro`, `Closing.astro`, `404.astro` |
+| The small player of the video             | Hangs where a line ends, in Arabic on the left; the contacts keep beside it (`data-mini`, `--mini`)         | `Video.astro`, `Contacts.astro`              |
+| The smiley and its words                  | Looks for free room among all that `THINGS` and `TEXTS` name; a new kind of thing in the form goes there    | `src/scripts/mate.ts`                        |
 
 ## What a phone has of its own
 

@@ -3,9 +3,30 @@
  * two dots ride above it. The sign follows with a little inertia and bends deeper the faster it
  * goes; at the end of the page it opens wide. Over the languages the line is cut, and their emblem goes
  * in the gap. It draws only while something moves. On a touch screen it
- * lies at the very edge and is smaller, so it does not run through the words that are read.
+ * lies at the very edge and is smaller, so it does not run through the words that are read; where the
+ * bar of pages hangs over it, even its widest smile fits below the bar.
  */
 import { clamp, lerp, reducedMotion, smooth, span, touchScreen } from "./motion";
+
+/** Where the bar of pages is: the same query as in the styles of Dock.astro. */
+const DOCK = "(max-width: 47.99rem) and (min-height: 30rem)";
+
+/** A smile, px: how high the line lies over the edge of the window, how deep it bends and how much
+ * deeper in a hurry, half its width; how far apart and how high its eyes are, and how big. */
+interface Smile {
+  lift: number;
+  deep: number;
+  more: number;
+  half: number;
+  apart: number;
+  up: number;
+  eye: number;
+}
+const ON_THE_WAY: Smile = { lift: 17, deep: 9, more: 5, half: 19, apart: 7, up: 8, eye: 2.5 };
+const AT_THE_EDGE: Smile = { lift: 10, deep: 7, more: 2, half: 15, apart: 5.5, up: 6, eye: 2 };
+const WIDE: Smile = { lift: 22, deep: 17, more: 0, half: 27, apart: 9.5, up: 11, eye: 3.3 };
+/** The widest smile below the bar of pages: the strip there is 22 px high. */
+const TUCKED: Smile = { lift: 10.5, deep: 8, more: 0, half: 23, apart: 8, up: 7, eye: 2.3 };
 
 export function initScrollLine(root: HTMLElement): void {
   const rail = root.querySelector<SVGPathElement>("[data-sline-rail]");
@@ -19,13 +40,14 @@ export function initScrollLine(root: HTMLElement): void {
   const reduce = reducedMotion();
 
   const touch = touchScreen();
-  const DEEP = touch ? 7 : 10; // the bend of the resting smile, px
-  const LIFT = touch ? 10 : 22; // px from the edge of the window to the line; at the end of the page 22
+  const dock = matchMedia(DOCK);
+  let way = ON_THE_WAY;
+  let end = WIDE;
   let W = 1;
   let H = 52;
   let max = 0;
   let x = -1;
-  let bend = DEEP;
+  let bend = way.deep;
   let wide = 0; // 0 on the way, 1 at the end of the page
   let sign = 0; // 1 over the languages: the smile lies flat, and the line opens for an emblem
 
@@ -33,10 +55,10 @@ export function initScrollLine(root: HTMLElement): void {
   const goal = () => PAD + (W - 2 * PAD) * clamp(max ? scrollY / max : 0);
 
   const draw = (gap: number) => {
-    const y = H - lerp(lerp(LIFT, 22, wide), touch ? 19 : 24, sign);
+    const y = H - lerp(lerp(way.lift, end.lift, wide), touch ? 19 : 24, sign);
     const f = (n: number) => n.toFixed(1);
-    const s = lerp(lerp(touch ? 15 : 19, 27, wide), touch ? 27 : 32, sign);
-    const q = lerp(bend, 17, wide) * (1 - smooth(span(sign, 0, 0.45)));
+    const s = lerp(lerp(way.half, end.half, wide), touch ? 27 : 32, sign);
+    const q = lerp(bend, end.deep, wide) * (1 - smooth(span(sign, 0, 0.45)));
     // The same curve as in the menu: the line comes in flat, dips between two corners, goes on.
     const dip = (from: number, to: number) =>
       `C${f(from + s * 0.42)} ${f(y + q * 1.33)} ${f(to - s * 0.42)} ${f(y + q * 1.33)} ${f(to)} ${f(y)}`;
@@ -54,9 +76,9 @@ export function initScrollLine(root: HTMLElement): void {
     const lag = clamp(gap * -0.08, -5, 5);
     dots.forEach((dot, i) => {
       const side = i ? 1 : -1;
-      dot.setAttribute("cx", f(x + side * lerp(touch ? 5.5 : 7, 9.5, wide) + lag));
-      dot.setAttribute("cy", f(y - lerp(touch ? 6 : 8, 11, wide)));
-      dot.setAttribute("r", f(lerp(touch ? 2 : 2.5, 3.3, wide)));
+      dot.setAttribute("cx", f(x + side * lerp(way.apart, end.apart, wide) + lag));
+      dot.setAttribute("cy", f(y - lerp(way.up, end.up, wide)));
+      dot.setAttribute("r", f(lerp(way.eye, end.eye, wide)));
       dot.style.opacity = f(1 - span(sign, 0, 0.35));
     });
     // The colours of a language lie on the part that is behind, the brightest at its emblem.
@@ -74,19 +96,19 @@ export function initScrollLine(root: HTMLElement): void {
     const to = goal();
     const gap = to - x;
     x = reduce || x < 0 ? to : x + gap * 0.24;
-    const deep = DEEP + Math.min(touch ? 3 : 8, Math.abs(gap) * 0.12);
+    const deep = way.deep + Math.min(way.more, Math.abs(gap) * 0.12);
     const open = max > 0 && scrollY >= max - 2 ? 1 : 0;
-    bend = reduce ? DEEP : lerp(bend, deep, 0.3);
+    bend = reduce ? way.deep : lerp(bend, deep, 0.3);
     wide = reduce ? open : lerp(wide, open, 0.2);
     const over = html.dataset.shot ? 1 : 0;
     sign = reduce ? over : lerp(sign, over, 0.16);
     const still =
       Math.abs(to - x) < 0.15 &&
-      Math.abs(bend - DEEP) < 0.05 &&
+      Math.abs(bend - way.deep) < 0.05 &&
       Math.abs(wide - open) + Math.abs(sign - over) < 0.01;
     if (still) {
       x = to;
-      bend = DEEP;
+      bend = way.deep;
       wide = open;
       sign = over;
     } else schedule();
@@ -98,6 +120,8 @@ export function initScrollLine(root: HTMLElement): void {
 
   const measure = () => {
     max = html.scrollHeight - innerHeight;
+    way = touch || dock.matches ? AT_THE_EDGE : ON_THE_WAY;
+    end = dock.matches ? TUCKED : WIDE;
     root.hidden = max < 160;
     if (root.hidden) return;
     W = root.clientWidth;

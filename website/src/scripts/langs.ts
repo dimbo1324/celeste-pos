@@ -92,6 +92,9 @@ function dressLine(root: HTMLElement): (id: string | undefined) => void {
 }
 
 export function initLangs(root: HTMLElement): void {
+  // Without motion there is no black bar under the line. A computer blurs the words there; on a phone
+  // an emblem would lie right on them, so the line keeps its small smile.
+  if (reducedMotion() && touchScreen()) return;
   const line = dressLine(root);
   if (reducedMotion()) {
     // The shots stand one under another: the one in the middle of the window counts.

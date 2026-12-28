@@ -5,6 +5,8 @@
  * menu; the faster the page goes, the deeper it bends, and at the end of the page it smiles wide.
  * Over the languages of the home page the line is cut for their emblems, one after another, and takes
  * their colours (see Languages.astro and src/scripts/langs.ts).
+ * On a computer the page goes out of focus just under the line, so it never strikes a word through.
+ * On a phone it stays in the narrow strip below the bar of pages (Dock.astro), at the end too.
  * It replaces the browser's scrollbar, so with a mouse the smile can be dragged and the line
  * clicked. Keyboard, wheel and touch scroll as always; without JavaScript the browser keeps its
  * scrollbar.
@@ -12,6 +14,7 @@
 ---
 
 <div class="sline" data-sline aria-hidden="true" hidden>
+  <div class="sline-mist"></div>
   <svg class="sline-svg">
     <defs>
       <linearGradient id="sline-ink" data-sline-ink gradientUnits="userSpaceOnUse" x1="0" x2="1440">
@@ -39,6 +42,29 @@
     height: 3.25rem;
     overflow: hidden;
     pointer-events: none;
+  }
+
+  /* The words dissolve before they come to the line. */
+  .sline-mist {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2.5rem;
+    backdrop-filter: blur(6px);
+    mask: linear-gradient(0deg, #000000 55%, transparent);
+    transition: opacity 0.3s;
+  }
+
+  /* In the film of the languages the line lies on the black bar of the picture. Without motion there is
+     no bar, and the emblem lies over the words like the smile. */
+  :global(html[data-pinned]) .sline-mist {
+    opacity: 0;
+  }
+
+  /* A phone would blur the page again on every frame of a scroll; its line lies at the very edge. */
+  @media (hover: none), (prefers-reduced-transparency: reduce) {
+    .sline-mist {
+      display: none;
+    }
   }
 
   .sline-svg {

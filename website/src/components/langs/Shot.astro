@@ -1038,7 +1038,8 @@ const sum = (name: string) => createHash("sha256").update(name).digest("hex");
   }
 
   .badge {
-    --lamp: clamp(4rem, 17svh, 19rem);
+    /* On a tablet the column is narrow and the words are long: the emblem leaves them their room. */
+    --lamp: clamp(4rem, min(17svh, 11vw), 19rem);
     display: grid;
     justify-items: start;
     gap: clamp(0.75rem, 2.2svh, 1.5rem);

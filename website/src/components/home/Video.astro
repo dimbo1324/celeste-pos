@@ -586,10 +586,11 @@ const text = VIDEO.mode === "youtube" ? t.video.text : t.video.textClip;
   /* The small player in the corner, wide screens only. */
   .player.mini {
     position: fixed;
-    right: clamp(1rem, 2vw, 2rem);
+    /* Where a line ends, not where it starts: in Arabic that is on the left. */
+    inset-inline-end: clamp(1rem, 2vw, 2rem);
     bottom: clamp(2.75rem, 3.5vw, 3.25rem);
     z-index: 30;
-    width: max(22.25rem, min(26rem, 28vw));
+    width: var(--mini);
   }
 
   .player.mini .mini-bar {

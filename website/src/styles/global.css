@@ -39,6 +39,8 @@
   /* The width of the content column (.wrap), for headings that must fit it. */
   --inner: min(100vw - 2 * var(--gutter), var(--page-max));
   --header-h: 5.5rem;
+  /* The small player that follows the visitor (Video.astro); the end of the page keeps beside it. */
+  --mini: max(22.25rem, min(26rem, 28vw));
 
   --fs-body: clamp(1rem, 0.9rem + 0.36vw, 1.375rem);
   --fs-lead: clamp(1.0625rem, 0.95rem + 0.4vw, 1.4375rem);

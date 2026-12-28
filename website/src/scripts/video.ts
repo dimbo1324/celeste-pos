@@ -3,7 +3,8 @@
  * the video and rolls along it, the track bending a little under it. YouTube loads only now; it has
  * its own controls, so with it the track and the coin are not shown (styles of Video.astro).
  * On wide screens a playing video follows into a corner when its place scrolls away: only the
- * player's position and size change, the iframe is never moved, so it never reloads. On a phone
+ * player's position and size change, the iframe is never moved, so it never reloads. The contacts at
+ * the end of the page make room for it (`data-mini`, Contacts.astro). On a phone
  * the video stays where it is. Our own file has our own controls; they read the picture under them
  * and turn dark over a bright one.
  */
@@ -130,6 +131,7 @@ export function initVideo(root: HTMLElement): void {
     if (on) slot.style.minHeight = `${slot.offsetHeight}px`;
     mini = on;
     player.classList.toggle("mini", on);
+    document.documentElement.toggleAttribute("data-mini", on);
     if (!on) slot.style.minHeight = "";
     flip(player, first);
   };

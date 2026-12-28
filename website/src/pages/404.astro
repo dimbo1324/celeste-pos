@@ -12,7 +12,7 @@ import { NAV_PAGES, pathFor } from "../i18n/routes";
 
 const i18n = useI18n(DEFAULT_LOCALE);
 const blocks = ENABLED_LOCALES.map((locale) => {
-  const { t } = useI18n(locale.code);
+  const { t, fill } = useI18n(locale.code);
   return {
     code: locale.code,
     prefix: locale.prefix,
@@ -24,6 +24,8 @@ const blocks = ENABLED_LOCALES.map((locale) => {
       nav: NAV_PAGES.map((key) => [t.nav[key], pathFor(locale, key)]),
       dock: ([...NAV_PAGES, "contact"] as const).map((key) => [t.dock[key], pathFor(locale, key)]),
       cta: t.cta,
+      short: locale.short,
+      language: fill(t.a11y.language, { name: locale.label }),
     },
   };
 });
@@ -81,6 +83,15 @@ const blocks = ENABLED_LOCALES.map((locale) => {
         for (const link of document.querySelectorAll(".brand")) link.href = menu.nav[0][1];
         for (const link of document.querySelectorAll(".head-cta, .menu-cta"))
           link.href = menu.dock[4][1];
+        // The sign of the language names this one, and it is the marked one of the list.
+        const sign = document.querySelector("[data-lang-menu] summary");
+        if (sign) {
+          sign.setAttribute("aria-label", menu.language);
+          sign.querySelector("span").textContent = menu.short;
+        }
+        for (const link of document.querySelectorAll("[data-lang-link]"))
+          if (link.dataset.langLink === own.lang) link.setAttribute("aria-current", "true");
+          else link.removeAttribute("aria-current");
       }
     })();
   </script>
@@ -154,6 +165,12 @@ const blocks = ENABLED_LOCALES.map((locale) => {
     line-height: 1.45;
   }
 
+  /* Chinese and Japanese come from the system here, and its letters under the normal weight are
+     thin as a hair. */
+  .nf-block:is(:lang(zh-Hans), :lang(ja)) p {
+    font-weight: 400;
+  }
+
   .nf-block:not(:first-child) .btn {
     min-height: 2.75rem;
     padding: 0;
@@ -170,6 +187,13 @@ const blocks = ENABLED_LOCALES.map((locale) => {
   @media (max-width: 63.99rem) {
     .nf-list {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* The bar of pages lies over the end of the page: the last way home stays above it. */
+  @media (max-width: 47.99rem) {
+    .nf {
+      padding-bottom: 6.75rem;
     }
   }
 

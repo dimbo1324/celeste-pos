@@ -76,7 +76,7 @@ const { t } = i18n;
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(180deg, #0b103866 0%, #0b103800 45%, #0b103800 70%, #0b10388c 100%);
+    background: linear-gradient(180deg, #0b103866 0%, #0b10382e 48%, #0b103800 70%, #0b10388c 100%);
   }
 
   /* The contacts and the fine print get a band of night under them, edge to edge, wherever the
@@ -111,6 +111,11 @@ const { t } = i18n;
     margin-top: 1.75rem;
     font-size: var(--fs-lead);
     font-weight: 400;
+    /* On a wide screen a long text comes down to the glow of the horizon: a breath of night goes with
+       it, and the glow stays. */
+    text-shadow:
+      0 0 0.75rem #0b1038b3,
+      0 0 2.25rem #0b1038b3;
   }
 
   @media (max-width: 47.99rem) {

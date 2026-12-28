@@ -167,7 +167,7 @@ export interface Mate {
 
 /** What must not be covered: elements by their box, and texts by the lines they really take. */
 const THINGS =
-  "input:not([type=radio], [type=checkbox]), .ta, .chip, .check, .btn, .qr img, .sent-line";
+  "input:not([type=radio], [type=checkbox]), .ta, .chip, .check, .btn, .qr svg, .sent-line";
 const TEXTS = "h1, h2, h3, p, legend, .field > label:not(.check), dt, dd, a";
 
 export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate | null {
@@ -489,7 +489,11 @@ export function makeMate(root: HTMLElement, scroller: HTMLElement | null): Mate 
       say.style.width = "min-content";
       const word = say.offsetWidth;
       say.style.width = "";
-      if (word > room) say.style.setProperty("--m", clamp(room / word, 0.72, 1).toFixed(3));
+      const m = word > room ? clamp(room / word, 0.72, 1) : 1;
+      say.style.setProperty("--m", m.toFixed(3));
+      // Above the dock are the fields: words of many lines are smaller, which makes them fewer.
+      if (!tall && bubble.size().h > base.height)
+        say.style.setProperty("--m", Math.max(0.72, m * 0.84).toFixed(3));
       const cloud = bubble.size();
       if (tall) {
         const left = rtl ? base.width - 18 - cloud.w : 18;

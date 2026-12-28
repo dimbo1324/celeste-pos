@@ -10,8 +10,9 @@
     if (glass && d.classList.contains("motion") && glass.showPopover) {
       glass.dataset.arrive = note;
       glass.querySelector("[data-leave-line]").setAttribute("d", "M-40 0 Q0 44 40 0");
-      const { text, plays } = JSON.parse(note);
+      const { text, plays, night } = JSON.parse(note);
       glass.querySelector("[data-leave-text]").textContent = text;
+      glass.classList.toggle("night", !!night);
       // On the way to Russian a film played in the place of the sign: its last frame.
       if (plays) {
         const last = glass.querySelector("[data-leave-end]");

@@ -141,8 +141,11 @@ const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, 
 </header>
 
 <style>
+  /* The letters and the glass under them are set together, always: white letters stand on night-blue
+     glass, ink on white. The bar and the panel of the languages both take their glass from here. */
   .site-header {
     --head-fg: #ffffff;
+    --glass-tint: #131a56;
     position: fixed;
     inset: 0 0 auto;
     z-index: 40;
@@ -162,6 +165,7 @@ const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, 
   :global(html[data-theme="light"][data-top="sky"]) .site-header,
   :global(html[data-theme="light"][data-top="plain"]) .site-header {
     --head-fg: var(--ink);
+    --glass-tint: #ffffff;
   }
 
   /* Without JavaScript there is no data-theme: the system decides, and the home page is day. */
@@ -169,6 +173,7 @@ const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, 
     :global(html:not([data-theme]):is([data-top="sky"], [data-top="plain"], [data-page="home"]))
       .site-header {
       --head-fg: var(--ink);
+      --glass-tint: #ffffff;
     }
   }
 
@@ -186,11 +191,9 @@ const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, 
     --glass-tint: #131a56;
   }
 
-  .site-header[data-hidden] {
-    transform: translateY(-110%);
-  }
-
-  /* Farther up, so that not even its shadow falls on the languages. */
+  /* Away while the page goes down, and over the film of the languages: so far up that not even the
+     shadow of the bar falls on the page. */
+  .site-header[data-hidden],
   :global(html[data-pinned]) .site-header {
     transform: translateY(-170%);
   }
@@ -563,6 +566,11 @@ const widest = ENABLED_LOCALES.map((l) => getDictionary(l.code).cta).reduce((a, 
     border-radius: 999px;
     font-size: 1.0625rem;
     text-decoration: none;
+  }
+
+  /* Their letters come from the system here, and below the normal weight they are thin as a hair. */
+  .menu-langs a:is(:lang(zh-Hans), :lang(ja), :lang(ar)) {
+    font-weight: 480;
   }
 
   .menu-langs a {

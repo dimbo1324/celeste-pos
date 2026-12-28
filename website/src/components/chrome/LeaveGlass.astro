@@ -7,6 +7,9 @@
  *
  * On the way to Russian a short silent film takes the place of the sign, looped, and the scene takes
  * longer, so that it can be seen. Until the film is loaded, the sign stands in for it.
+ *
+ * The glass takes the colour of what it covers (`night`, src/scripts/night.ts), not of the theme: the
+ * first screen is a night in the light theme too.
  */
 import type { I18n } from "../../i18n";
 
@@ -56,19 +59,20 @@ const { t } = Astro.props.i18n;
     border: 0;
     overflow: hidden;
     background: none;
+    --pane: var(--bg);
     color: var(--tx);
   }
 
   .leave-drop {
     position: absolute;
     inset: 0;
-    background: color-mix(in srgb, var(--bg) 56%, transparent);
+    background: color-mix(in srgb, var(--pane) 56%, transparent);
     backdrop-filter: blur(20px) saturate(1.7);
   }
 
   @media (hover: none) {
     .leave-drop {
-      background: color-mix(in srgb, var(--bg) 66%, transparent);
+      background: color-mix(in srgb, var(--pane) 66%, transparent);
       backdrop-filter: blur(12px);
     }
   }
@@ -139,8 +143,11 @@ const { t } = Astro.props.i18n;
     --stroke: var(--blue);
   }
 
-  :global(html[data-theme="dark"]) .leave {
+  :global(html[data-theme="dark"]) .leave,
+  .leave:global(.night) {
+    --pane: #0a0e2e;
     --stroke: var(--sun);
+    color: #ffffff;
   }
 
   .leave-line {

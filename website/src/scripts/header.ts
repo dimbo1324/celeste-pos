@@ -3,6 +3,7 @@
  * it the pages at the bottom (Dock.astro), which stand there at the end of the page as well. */
 
 import { clamp } from "./motion";
+import { isNight } from "./night";
 
 /** px of a part that changes with the theme that must show before the theme toggle comes back. */
 const SLIVER = 24;
@@ -45,9 +46,7 @@ export function initHeader(): void {
     sections.forEach((el, i) => {
       if ((tops[i] ?? Infinity) <= scrollY + 8) under = el;
     });
-    if (!under) return "light";
-    const night = under.id === "top" ? html.dataset.top === "night" : "night" in under.dataset;
-    return night ? "dark" : "light";
+    return under && isNight(under) ? "dark" : "light";
   };
 
   // Some parts look the same in both themes (data-one-look; the first screen only while it is

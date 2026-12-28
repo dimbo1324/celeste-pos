@@ -7,10 +7,12 @@
  * - to another language: the new page starts under the same glass (`restore.js`), so the text
  *   changes out of sight and nothing jumps. On the way to Russian a short film plays in the place
  *   of the sign, once it is loaded.
+ * It is as dark as what lies under it: white glass over a night would be milk, not glass.
  */
 import { parsePoint } from "../lib/json";
 import { remember } from "./memory";
 import { animate, back, clamp, easeOut, reducedMotion, span } from "./motion";
+import { nightAt } from "./night";
 
 /** A tab that opened in the background: the glass leaves after this long. */
 const BACKGROUND_TAB = 1100; // ms
@@ -120,6 +122,7 @@ export function initLeave(): void {
   const cover = (words: string, x: number, y: number, go: () => void, plays = false) => {
     busy = true;
     root.classList.toggle("with-film", plays);
+    root.classList.toggle("night", nightAt(innerHeight / 2));
     root.classList.remove("arrived");
     place(x, y);
     text.textContent = "";
@@ -179,7 +182,13 @@ export function initLeave(): void {
       x,
       y,
       () => {
-        remember("glass", { x, y, text: words, plays });
+        remember("glass", {
+          x,
+          y,
+          text: words,
+          plays,
+          night: root.classList.contains("night"),
+        });
         location.href = link.href;
       },
       plays,

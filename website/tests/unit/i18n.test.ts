@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escapeHtml, longest, useI18n } from "../../src/i18n";
+import { escapeHtml, longest, priceLength, useI18n } from "../../src/i18n";
 
 describe("formatting for each language", () => {
   it("formats numbers the language's way", () => {
@@ -21,6 +21,12 @@ describe("formatting for each language", () => {
     expect(ar.startsWith("\u2066")).toBe(true);
     expect(ar.endsWith("\u2069")).toBe(true);
     expect(ar).not.toContain("\u200f");
+  });
+
+  it("counts only what is seen of a price", () => {
+    expect(priceLength(useI18n("en-US").money(5))).toBe(2);
+    expect(priceLength(useI18n("de").money(5))).toBe(3);
+    expect(priceLength(useI18n("ar").money(5))).toBe(5);
   });
 
   it("formats months and dates", () => {

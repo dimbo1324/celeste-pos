@@ -6,13 +6,25 @@
  */
 import { longest, type I18n } from "../../i18n";
 import { pathFor } from "../../i18n/routes";
+import { stepsLine } from "../../lib/steps-line";
 
 interface Props {
   i18n: I18n;
 }
 
-const { t } = Astro.props.i18n;
+const { t, locale } = Astro.props.i18n;
 const size = longest(t.steps.items.map((item) => item.title));
+/** Where the line lies until the script has measured the words (src/scripts/draw.ts). */
+const line = stepsLine({
+  width: 1440,
+  second: 540,
+  third: 1010,
+  y: 400,
+  dip: 100,
+  down: 86,
+  up: 94,
+  rtl: locale.dir === "rtl",
+});
 const PIECES = [
   { viewBox: "0 0 342 20", d: "M4 10 L338 10" },
   { viewBox: "0 0 342 72", d: "M4 8 C86 66 256 66 338 8" },
@@ -28,12 +40,8 @@ const PIECES = [
     preserveAspectRatio="none"
     aria-hidden="true"
   >
-    <path
-      data-steps-path
-      pathLength="1"
-      data-draw
-      d="M-10 400 L440 400 C520 400 545 500 685 500 S850 400 930 400 L1014 400 L1104 486 L1276 306"
-    ></path>
+    <path data-steps-path pathLength="1" data-draw={line.tick ? "0 0.8" : ""} d={line.line}></path>
+    {line.tick && <path data-steps-tick pathLength="1" data-draw="0.8 1" d={line.tick} />}
   </svg>
   <div class="walk" data-walk>
     <div class="stand" data-walk-stand>
@@ -240,9 +248,8 @@ const PIECES = [
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
+    text-decoration: underline 2px var(--line);
     text-underline-offset: 0.3em;
-    text-decoration-color: var(--line);
-    text-decoration-thickness: 2px;
   }
 
   :global(html:not(.js)) .steps-try .btn {

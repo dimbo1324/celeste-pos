@@ -90,6 +90,14 @@ export function useI18n(code: LocaleCode): I18n {
   };
 }
 
+/**
+ * How many characters of a price are seen: the marks that hold "5 US$" together in Arabic are not. On
+ * a coin a longer price gets smaller letters, so that it stays inside the rim.
+ */
+export function priceLength(price: string): number {
+  return price.replace(/[\u2066\u2069]/g, "").length;
+}
+
 /** Chinese and Japanese characters and their punctuation: a line may break between any two. */
 const CJK = /[\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/u;
 /**

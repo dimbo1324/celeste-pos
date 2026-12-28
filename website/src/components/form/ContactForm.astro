@@ -836,7 +836,7 @@ const questions = [
     align-items: center;
     min-height: 2.75rem;
     /* The narrowest phones get a little less, so an email address stays on one line. */
-    font-size: min(0.42rem + 2.75vw, clamp(1.0625rem, 1rem + 0.15vw, 1.1875rem));
+    font-size: min(0.42rem + 2.75vw, clamp(1.0625rem, 1rem + 0.15vw, 1.125rem));
     font-weight: 520;
     letter-spacing: -0.02em;
     text-decoration: none;
@@ -849,15 +849,14 @@ const questions = [
   }
 
   .qr {
-    display: flex;
-    align-items: flex-start;
-    gap: 1.125rem;
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
     margin-top: 1.5rem;
   }
 
   /* Four modules of white on every side, as a code needs; dark on white in both themes. */
   .qr svg {
-    flex: none;
     width: 7.5rem;
     height: 7.5rem;
     padding: 1.25rem;
@@ -868,8 +867,9 @@ const questions = [
     box-sizing: content-box;
   }
 
+  /* Short of the edge of the panel: the cross of the sheet hangs there. */
   .qr p {
-    max-width: 8rem;
+    max-width: 12rem;
     color: var(--tx2);
     font-size: var(--fs-small);
     line-height: 1.4;

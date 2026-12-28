@@ -6,7 +6,7 @@ import FaceMorph from "../components/security/FaceMorph.astro";
 import Edge from "../components/ui/Edge.astro";
 import { EMBEDDING_SIZE } from "../data/facts";
 import Base from "../layouts/Base.astro";
-import { longest, type I18n } from "../i18n";
+import { longest, priceLength, type I18n } from "../i18n";
 
 interface Props {
   i18n: I18n;
@@ -14,6 +14,7 @@ interface Props {
 
 const { i18n } = Astro.props;
 const { t } = i18n;
+const price = i18n.money(5);
 /** What each gate checks, in the order the coin meets them; the smile is drawn, never a face. */
 const GATE_ICONS = [Activity, UserCheck, null, Wallet] as const;
 const NUMS = [
@@ -115,8 +116,14 @@ const START = 1; // a photo on a screen: the first try the page shows
             <span class="name">{t.how.stops[3]?.title}</span>
           </li>
         </ol>
-        <span class="gates-coin" data-gates-coin aria-hidden="true" translate="no">
-          {i18n.money(5)}
+        <span
+          class="gates-coin"
+          data-gates-coin
+          aria-hidden="true"
+          translate="no"
+          style={`--letters: ${priceLength(price)}`}
+        >
+          {price}
         </span>
       </div>
     </div>
@@ -423,8 +430,12 @@ const START = 1; // a photo on a screen: the first try the page shows
     transform: translateX(var(--shake, 0));
   }
 
-  .node.is-missed :is(.disc, .name, .hint, .num) {
-    opacity: 0.42;
+  .node.is-missed :is(.disc, .name, .hint) {
+    opacity: 0.64;
+  }
+
+  .node.is-missed .num {
+    opacity: 0.8;
   }
 
   .bank.is-pass .disc {
@@ -446,7 +457,7 @@ const START = 1; // a photo on a screen: the first try the page shows
     background: var(--sun);
     box-shadow: 0 6px 16px -6px #0b103899;
     color: var(--ink);
-    font-size: 1.0625rem;
+    font-size: min(1.0625rem, 4.2rem / var(--letters));
     font-weight: 640;
     letter-spacing: -0.03em;
     white-space: nowrap;
@@ -647,7 +658,7 @@ const START = 1; // a photo on a screen: the first try the page shows
     .gates-coin {
       width: 3.75rem;
       height: 3.75rem;
-      font-size: 1.25rem;
+      font-size: min(1.25rem, 5rem / var(--letters));
     }
 
     .verdicts {
@@ -760,9 +771,10 @@ const START = 1; // a photo on a screen: the first try the page shows
     stroke-linecap: round;
   }
 
+  /* A shade darker than the line: these are to be read, on white too. */
   .nums {
     display: grid;
-    color: var(--line);
+    color: color-mix(in srgb, var(--line) 76%, var(--tx));
     font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.3125rem);
     font-weight: 420;
     font-feature-settings: "tnum";

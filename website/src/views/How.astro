@@ -6,7 +6,7 @@ import AskSign from "../components/how/AskSign.astro";
 import Demo from "../components/how/Demo.astro";
 import Edge from "../components/ui/Edge.astro";
 import Base from "../layouts/Base.astro";
-import { longest, type I18n } from "../i18n";
+import { longest, priceLength, type I18n } from "../i18n";
 
 interface Props {
   i18n: I18n;
@@ -14,6 +14,7 @@ interface Props {
 
 const { i18n } = Astro.props;
 const { t } = i18n;
+const price = i18n.money(5);
 const ICONS = [Store, Smartphone, Server, Landmark];
 // The route in a 1440 × 260 frame: the stops sit on it.
 const ROUTE =
@@ -80,8 +81,14 @@ const titleLines = t.how.title.split("\n");
           );
         })}
       </ol>
-      <span class="route-coin" data-route-coin aria-hidden="true" translate="no">
-        {i18n.money(5)}
+      <span
+        class="route-coin"
+        data-route-coin
+        aria-hidden="true"
+        translate="no"
+        style={`--letters: ${priceLength(price)}`}
+      >
+        {price}
       </span>
     </div>
   </section>
@@ -216,7 +223,7 @@ const titleLines = t.how.title.split("\n");
       background: var(--sun);
       box-shadow: 0 4px 10px -3px #0b103866;
       color: var(--ink);
-      font-size: 0.9375rem;
+      font-size: min(0.9375rem, 3.375rem / var(--letters));
       font-weight: 640;
       letter-spacing: -0.03em;
       white-space: nowrap;
@@ -251,7 +258,7 @@ const titleLines = t.how.title.split("\n");
     }
 
     :global(html.js.motion) .stop:not(.on) .stop-text {
-      opacity: 0.55;
+      opacity: 0.72;
     }
   }
 
@@ -397,7 +404,7 @@ const titleLines = t.how.title.split("\n");
       border-radius: 50%;
       background: var(--sun);
       color: var(--ink);
-      font-size: 1.125rem;
+      font-size: min(1.125rem, 4.2rem / var(--letters));
       font-weight: 640;
       letter-spacing: -0.03em;
       white-space: nowrap;

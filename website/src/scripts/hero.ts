@@ -38,6 +38,7 @@ const INK = "#12123F";
 const BLUE = "#2E8BFF";
 const KEY = "celeste-hero";
 const FOOT = 34; // px at the bottom of a phone that belong to the line of the scroll
+const EDGE = { touch: 24, mouse: 42 }; // the same under the bare words; a computer blurs the page there
 const LEAD = 450; // ms after the day has come before the page leads on to the button
 const NEAR = 34; // px from the line at which a hand can take hold of it
 const LEAST = 0.22; // of the depth of the smile: a shorter pull says "no"
@@ -137,26 +138,36 @@ export function initHero(root: HTMLElement): void {
     y0 = Math.round(H * 0.28);
     dF = Math.min(H * 0.41, W * 0.19);
     r = coin.offsetWidth / 2 || 40;
-    const button = own.offsetHeight;
-    if (button) {
-      // The words, the button and the line of the scroll fit under the deepest point of the smile,
-      // and the coin on the straight line keeps off the text above the stage.
-      const below = r * 0.45 + paid.offsetHeight + 12 + button + FOOT;
-      const air = parseFloat(getComputedStyle(stage).marginTop) || 0;
-      y0 = Math.round(clamp(H - below - dF, 2 * r - air + 4, y0));
-    }
-    line.style.strokeWidth = "";
-    thick = parseFloat(getComputedStyle(line).strokeWidth) || 8;
     const box = stage.getBoundingClientRect();
     up = box.top - root.getBoundingClientRect().top;
+    const button = own.offsetHeight;
+    // What stands under the deepest point of the smile: the words, on a phone the button as well, and
+    // the line of the scroll.
+    const gapUnder = r * (button ? 0.45 : 0.5);
+    const below =
+      gapUnder +
+      paid.offsetHeight +
+      (button ? 12 + button + FOOT : touch ? EDGE.touch : EDGE.mouse);
+    // The first screen is as high as the least height of the whole part, 100svh.
+    const fold = parseFloat(getComputedStyle(root).minHeight) || innerHeight;
+    const seen = Math.min(H, fold - up);
+    if (button) {
+      // The coin on the straight line keeps off the text above the stage.
+      const air = parseFloat(getComputedStyle(stage).marginTop) || 0;
+      y0 = Math.round(clamp(H - below - dF, 2 * r - air + 8, y0));
+    }
+    // Where that is too much for a low window the smile is shallower, and all of it is seen.
+    dF = clamp(seen - y0 - below, H * (button ? 0.2 : 0.27), dF);
+    line.style.strokeWidth = "";
+    thick = parseFloat(getComputedStyle(line).strokeWidth) || 8;
     high = clamp((box.top + scrollY + y0 - 2 * r - 16) * 0.86, r * 2.5, innerHeight * 0.62);
     it.size({ width: W, level: y0, r, deep: dF * 1.2, high, bead: BEAD });
     sparks.size(W, root.clientHeight, up);
     words?.measure(box);
     scene.setAttribute("viewBox", `0 0 ${W} ${H}`);
     hint.style.top = `${y0 + 28}px`;
-    paid.style.top = `${y0 + dF + r * (button ? 0.45 : 0.6)}px`;
-    if (button) own.style.top = `${y0 + dF + r * 0.45 + paid.offsetHeight + 12}px`;
+    paid.style.top = `${y0 + dF + gapUnder}px`;
+    if (button) own.style.top = `${y0 + dF + gapUnder + paid.offsetHeight + 12}px`;
     strip.style.top = `${y0 - NEAR}px`;
     strip.style.height = `${dF + 2 * NEAR}px`;
   };

@@ -60,7 +60,7 @@ const says = { pull: t.hero.hint, play: t.hero.play, harder: t.hero.harder };
     <h1
       id="hero-title"
       class="hero-title fit"
-      style={`--hero-scale: ${locale.heroScale}; --hero-phone: ${locale.heroPhone}; --longest: ${longest(t.hero.title)}`}
+      style={`--hero-scale: ${locale.heroScale}; --hero-phone: ${locale.heroPhone}; --hero-row: ${locale.heroRow}; --longest: ${longest(t.hero.title)}`}
     >
       {t.hero.title.map((line) => (
         <span class="hl">
@@ -166,7 +166,8 @@ const says = { pull: t.hero.hint, play: t.hero.play, harder: t.hero.harder };
   .hero {
     --day: 0;
     --hero-fg: #ffffff;
-    --r: clamp(34px, min(11vw, 7.4svh), 62px);
+    --r: clamp(34px, min(11vw, 6.9svh), 62px);
+    --stage: clamp(13.5rem, 35svh, 27.5rem);
     position: relative;
     display: flex;
     flex-direction: column;
@@ -276,10 +277,12 @@ const says = { pull: t.hero.hint, play: t.hero.play, harder: t.hero.harder };
     pointer-events: none;
   }
 
+  /* All of it stands in one window, a low one of a laptop too: the words, the coin on the line, the
+     smile and "Paid" under it. Below some 900 px of height everything gives way a little. */
   .hero-copy {
     position: relative;
     z-index: 2;
-    padding-top: clamp(6.5rem, 18svh, 13rem);
+    padding-top: min(clamp(5.875rem, 26svh - 4.5rem, 18svh), 13rem);
   }
 
   /* Every word is a thing of its own: a coin that flies past pushes it (scripts/words.ts). */
@@ -288,15 +291,27 @@ const says = { pull: t.hero.hint, play: t.hero.play, harder: t.hero.harder };
   }
 
   .hero-title {
-    --fit: min(calc(var(--fs-hero) * var(--hero-scale)), 15svh);
+    --fit: min(calc(var(--fs-hero) * var(--hero-scale)), 15svh, 19svh - 2.5rem);
     --glyph: 0.56;
     line-height: 1;
+  }
+
+  /* Two rows in every language: a third one would push the smile out of the window. */
+  @media (min-width: 64rem) {
+    .hero-title {
+      --fit: min(
+        calc(var(--fs-hero) * var(--hero-scale)),
+        calc(var(--inner) / var(--hero-row)),
+        15svh,
+        19svh - 2.5rem
+      );
+    }
   }
 
   .hero-sub {
     max-width: min(36rem, 100%);
     margin-top: clamp(1.25rem, 3svh, 2.25rem);
-    font-size: var(--fs-lead);
+    font-size: clamp(1rem, 2.7svh, var(--fs-lead));
     font-weight: 400;
     line-height: 1.5;
   }
@@ -304,8 +319,9 @@ const says = { pull: t.hero.hint, play: t.hero.play, harder: t.hero.harder };
   .stage {
     position: relative;
     flex: 1 0 auto;
-    min-height: clamp(13.5rem, 37svh, 27.5rem);
-    margin-top: 1.5rem;
+    min-height: var(--stage);
+    /* So much air that the coin, which stands on the line higher than the stage, is off the words. */
+    margin-top: max(1.5rem, 2 * var(--r) + 0.5rem - 0.28 * var(--stage));
   }
 
   .scene {
@@ -834,7 +850,7 @@ const says = { pull: t.hero.hint, play: t.hero.play, harder: t.hero.harder };
       grid-template-columns: auto minmax(11rem, 1fr);
       align-items: start;
       gap: 0 clamp(1.25rem, 4vw, 2.5rem);
-      padding-top: 4.25rem;
+      padding-top: 4.75rem;
     }
 
     .hero-title {
@@ -849,7 +865,7 @@ const says = { pull: t.hero.hint, play: t.hero.play, harder: t.hero.harder };
 
     .stage {
       min-height: 45svh;
-      margin-top: 0.25rem;
+      margin-top: max(0.25rem, 2 * var(--r) + 0.25rem - 0.28 * 45svh);
     }
 
     .paid {

@@ -49,7 +49,7 @@ npm run test:coverage  # the same with coverage: 100% of the logic is required
 npm run test:e2e   # end-to-end tests in the installed Chrome (Playwright), on the built site
 ```
 
-The unit tests cover what needs no browser: the dictionaries of all nine languages (same keys,
+The unit tests cover what needs no browser: the dictionaries of all ten languages (same keys,
 same values, no machine typography), formatting, routes, data, the rules of the form, the gallery, the
 smiley (its face, its gestures, where it finds room and how it runs), the physics of the first screen, the
 room the languages stand in and the rope they are twisted into (`src/lib`). The end-to-end tests open every
@@ -100,18 +100,21 @@ a file), dead links, what must not be public, and that a build is wholly closed 
 
 ## Languages
 
-The site speaks nine languages, all enabled, in this menu order: English (US) at `/`, then Spanish
+The site speaks ten languages, all enabled, in this menu order: English (US) at `/`, then Spanish
 (Latin America) `/es/`, Portuguese (Brazil) `/pt/`, French `/fr/`, German `/de/`, Russian `/ru/`,
-Chinese (Simplified) `/zh/`, Japanese `/ja/` and Arabic `/ar/`. `src/i18n/locales.ts` lists them;
-the menu, the addresses, the sitemap and `hreflang` are built from that list. All text lives in
+Chinese (Simplified) `/zh/`, Japanese `/ja/`, Arabic `/ar/` and Hindi `/hi/`. `src/i18n/locales.ts`
+lists them; the menu, the addresses, the sitemap and `hreflang` are built from that list. All text lives in
 `src/i18n/dict/<code>.ts`, and components hold none. Each language is written for its readers, not
 word for word: see the note at the top of each dictionary.
 
-- Chinese, Japanese and Arabic bring their own font (`@fontsource-variable/noto-sans-sc`, `-jp`,
-  `-arabic`), loaded on that language only.
+- Chinese, Japanese, Arabic and Hindi bring their own font (`@fontsource-variable/noto-sans-sc`,
+  `-jp`, `-arabic`, `-devanagari`), loaded on that language only.
 - Arabic is written right to left: the page has `dir="rtl"` and mirrors. Code, sums, handles and
   figures (everything marked `translate="no"`) stay left to right, and so do the photo strip and the
   keypad of the terminal. Numbers keep Western digits (`intl` in the locale).
+- The letters of Hindi hang from one line, with vowels over and under them. So nothing on its pages is
+  tracked, its rows are higher (the `:lang(hi)` rules), and these vowels are not counted where a text is
+  measured by its letters (`bare()` in `src/lib/code.ts`).
 - Big headings fit their column by their longest unbreakable word (`longest()` in
   `src/i18n/index.ts`); Chinese and Japanese break between characters, so only their Latin words
   count. The headline of the first screen keeps two rows on a computer: `heroRow` of the locale says how
@@ -123,7 +126,8 @@ word for word: see the note at the top of each dictionary.
 
 To add a language: write its dictionary with every key of the English one, add it to
 `src/i18n/locales.ts` and `src/i18n/dictionaries.ts`. A missing string stops the build, which names
-it.
+it. A script that Geologica does not have needs a font as well (`src/config/font-vars.ts`,
+`src/config/fonts.ts`). The tests in a browser have their own list: `LANGS` in `tests/e2e/helpers.ts`.
 
 ## The terminal mode
 
@@ -279,7 +283,8 @@ motion asked for, everything stands still and is seen at once.
 
 - Sunset: "Anochecer en Colonia del Sacramento" by Mx. Granger, CC0,
   [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Anochecer_en_Colonia_del_Sacramento.jpg).
-- Fonts: Geologica and JetBrains Mono, SIL Open Font License 1.1 (`src/assets/fonts/*/OFL.txt`).
+- Fonts: Geologica and JetBrains Mono (`src/assets/fonts/*/OFL.txt`) and the Noto Sans families of Google
+  from the npm packages of Fontsource, all under the SIL Open Font License 1.1.
 - Icons: [Lucide](https://lucide.dev), ISC.
 - The emblems of the four languages in `src/assets/langs/`, taken from their own sites and not changed:
 

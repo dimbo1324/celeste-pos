@@ -21,6 +21,6 @@ description: Use when the public text may have fallen behind the product, when t
    - the published films in `channels/youtube/README.md`: a film cannot be corrected, so name to the owner
      every sentence in it that is no longer true.
 4. Change only what is stale, in the README and on the website together. In the website follow
-   `website/AGENTS.md`; a changed sentence changes in all nine languages.
+   `website/AGENTS.md`; a changed sentence changes in all ten languages.
 5. Run `publish-check`, commit to `main`, and tell the owner in Russian what was stale, what it says
    now and what you could not confirm.

@@ -124,7 +124,7 @@ This is the public side of the project. The source code of the product itself is
 
 | Folder                     | What you find there                                                                       |
 | -------------------------- | ----------------------------------------------------------------------------------------- |
-| [`website/`](website/)     | The code of [the website][website]: Astro, nine languages, a terminal for your own camera |
+| [`website/`](website/)     | The code of [the website][website]: Astro, ten languages, a terminal for your own camera  |
 | [`studio/`](studio/)       | Films, music, sound design, voices, 3D and the emblem, all made by code                   |
 | [`brand/`](brand/)         | The emblem, the mascot, fonts and icons                                                   |
 | [`channels/`](channels/)   | Where the project speaks: YouTube and LinkedIn, and how a post looks there                |
@@ -177,7 +177,7 @@ with those stripes.
 Celeste POS is built by a small team. [Dmitrii Prikhodko][author], in Montevideo, Uruguay, is its chief
 architect and the author of the idea. Banks, payment companies, investors and curious people are welcome.
 
-- Visit: [celeste-pos.pages.dev][website], in nine languages
+- Visit: [celeste-pos.pages.dev][website], in ten languages
 - Watch: [YouTube][youtube]
 - Write: [LinkedIn][linkedin] or [Telegram][telegram]
 

@@ -9,8 +9,8 @@ means no, a curved line means yes. The product's source code is private and is n
 repository.
 
 - Code, names, comments and commit messages are in English.
-- Site copy is in nine languages, all enabled: en-US at `/`, then es-419, pt-BR, fr, de, ru, zh-Hans,
-  ja and ar under their prefixes. All text lives in `src/i18n/dict/<code>.ts`; components hold no
+- Site copy is in ten languages, all enabled: en-US at `/`, then es-419, pt-BR, fr, de, ru, zh-Hans,
+  ja, ar and hi under their prefixes. All text lives in `src/i18n/dict/<code>.ts`; components hold no
   strings. An enabled language with gaps fails the build and names the missing strings. Arabic is
   right to left, with LTR islands for anything marked `translate="no"`. Every language reads as if a
   native speaker wrote it.

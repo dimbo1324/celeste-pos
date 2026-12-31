@@ -5,7 +5,7 @@ on the line, `09.jpg` the last. To change one, put your photo here under the sam
 the old file. JPG, PNG, WebP and AVIF all work; about 2000 px on the long side is enough, the site
 makes the smaller sizes.
 
-- Captions and descriptions: `gallery.items` in all nine dictionaries, `src/i18n/dict/`.
+- Captions and descriptions: `gallery.items` in all ten dictionaries, `src/i18n/dict/`.
 - The line under the title: `gallery.text` in the same files.
 - The shape of each frame and the number of places: `src/data/gallery.ts`.
 

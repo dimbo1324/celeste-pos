@@ -4,7 +4,7 @@ import { NAV_PAGES, PAGES, alternates, pathFor, routeParam, slugOf } from "../..
 import { EXTRA_FONT_VARIABLE } from "../../src/config/font-vars";
 
 describe("languages", () => {
-  it("are the nine of the mockup's menu, in its order", () => {
+  it("are the nine of the mockup's menu in its order, and Hindi after them", () => {
     expect(LOCALES.map((l) => l.code)).toEqual([
       "en-US",
       "es-419",
@@ -15,6 +15,7 @@ describe("languages", () => {
       "zh-Hans",
       "ja",
       "ar",
+      "hi",
     ]);
   });
 

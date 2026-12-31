@@ -29,7 +29,7 @@ describe("dictionaries", () => {
   it("are complete for every enabled language", () => {
     expect(() => assertComplete()).not.toThrow();
     expect(() => assertComplete()).not.toThrow();
-    expect(ENABLED_LOCALES).toHaveLength(9);
+    expect(ENABLED_LOCALES).toHaveLength(10);
     for (const locale of ENABLED_LOCALES) expect(getDictionary(locale.code)).toBeTruthy();
   });
 
@@ -43,6 +43,14 @@ describe("dictionaries", () => {
       /de misses \d+ string/,
     );
     expect(() => assertComplete([getLocale("de")], { de: DICTIONARIES.de })).not.toThrow();
+  });
+
+  it("spell Hindi one way: its own full stop, Western digits, a letter and its dot as two signs", () => {
+    for (const [path, text] of strings(DICTIONARIES.hi as unknown as Tree)) {
+      expect(text, path).not.toMatch(/[\u0900-\u097f][”)]*\.(?:\s|$)/);
+      expect(text, path).not.toMatch(/[\u0966-\u096f]/);
+      expect(text, path).toBe(text.normalize("NFC"));
+    }
   });
 
   const reference = new Map(strings(en as unknown as Tree));

@@ -77,9 +77,9 @@ test.describe("the folder that goes to the host", () => {
       expect(/<meta name="robots" content="noindex/.test(html), page).toBe(!open);
       const canonical = /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1];
       expect(canonical, page).toBe(open ? `${site}${address}` : undefined);
-      // Nine languages and the default one.
+      // Every language and the default one.
       expect(html.match(/<link rel="alternate" hreflang=/g) ?? [], page).toHaveLength(
-        open ? 10 : 0,
+        open ? LANGS.length + 1 : 0,
       );
       const image = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1];
       if (open) expect(existsSync(DIST + (image ?? "").slice(site?.length)), page).toBe(true);
@@ -112,7 +112,7 @@ test.describe("under the headers of the host", () => {
     expect((await page.request.get("/_headers")).status()).toBe(404);
   });
 
-  for (const slug of [...PAGES, "ar/", "ja/", "no-such-page/"])
+  for (const slug of [...PAGES, "ar/", "ja/", "hi/", "no-such-page/"])
     test(`the policy has nothing to block on /${slug}`, async ({ page }) => {
       const blocked = await watchPolicy(page);
       if (slug === "pay/") await savesTraffic(page);

@@ -187,7 +187,7 @@ describe("the domain switch", () => {
     expect(xml).toContain('hreflang="ar" href="https://celeste.example/ar/how-it-works/"');
     expect(xml).toContain("<loc>https://celeste.example/ru/privacy/</loc>");
     expect(xml).toContain("<loc>https://celeste.example/pay/</loc>");
-    // Seven pages in nine languages.
-    expect(xml.match(/<url>/g)).toHaveLength(63);
+    // Seven pages in ten languages.
+    expect(xml.match(/<url>/g)).toHaveLength(70);
   });
 });

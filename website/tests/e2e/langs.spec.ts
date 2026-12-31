@@ -174,6 +174,28 @@ for (const lang of LANGS)
     }
   });
 
+test("the light that runs over a title cuts no letter off, in any language", async ({ page }) => {
+  for (const { prefix } of LANGS) {
+    await goTo(page, `/${prefix}`);
+    const cut = await page.locator("#langs h3").evaluateAll((titles) =>
+      (titles as HTMLElement[]).map((title) => {
+        // A sign without height stands on the line of the first row.
+        const sign = document.createElement("i");
+        sign.style.cssText = "display:inline-block;width:0;height:0";
+        title.prepend(sign);
+        const line = sign.offsetTop - title.offsetTop;
+        sign.remove();
+        const { fontWeight, fontSize, fontFamily } = getComputedStyle(title);
+        const pen = document.createElement("canvas").getContext("2d") as CanvasRenderingContext2D;
+        pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+        return pen.measureText(title.textContent ?? "").actualBoundingBoxAscent - line;
+      }),
+    );
+    expect(cut, prefix).toHaveLength(4);
+    expect(Math.max(...cut), prefix).toBeLessThanOrEqual(0.5);
+  }
+});
+
 /** Holds the page as a finger does: nothing goes on by itself until it is let go. */
 const hold = (page: Page) =>
   page.locator("[data-pin]").evaluate((pin) => {
@@ -321,10 +343,10 @@ test("nothing says that the code was written for the page, and nothing counts it
       const html = await (await page.request.get(`/${prefix}${slug}`)).text();
       const text = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
       expect(text, `/${prefix}${slug}`).not.toMatch(
-        /lines of code|строк кода|líneas de código|linhas de código|lignes de code|Zeilen Code|行代码|行のコード|سطر من الكود/i,
+        /lines of code|строк кода|líneas de código|linhas de código|lignes de code|Zeilen Code|行代码|行のコード|سطر من الكود|कोड की (लाइन|पंक्ति)/i,
       );
       expect(text, `/${prefix}${slug}`).not.toMatch(
-        /written for this page|для этой страницы|para esta página|pour cette page|für diese Seite|为本页|このページ用|لهذه الصفحة/i,
+        /written for this page|для этой страницы|para esta página|pour cette page|für diese Seite|为本页|このページ用|لهذه الصفحة|इस पेज के लिए/i,
       );
     }
 });

@@ -27,7 +27,7 @@ test("the theme changes at once, and only the toggle animates", async ({ page },
   expect(stored).toBe(await html.getAttribute("data-theme"));
 });
 
-test("the language menu offers all nine languages", async ({ page }) => {
+test("the language menu offers every language", async ({ page }) => {
   await page.goto("/security/");
   await ready(page);
   const hrefs = await page
@@ -46,4 +46,26 @@ test("Arabic reads right to left with its own font", async ({ page }) => {
     .first()
     .evaluate((el) => getComputedStyle(el).direction);
   expect(coin).toBe("ltr");
+});
+
+test("Hindi has its own font, among code as well, and nothing tears its letters apart", async ({
+  page,
+}) => {
+  await page.goto("/hi/");
+  await ready(page);
+  const looks = await page.evaluate(() => {
+    const style = (sel: string) => getComputedStyle(document.querySelector(sel) as Element);
+    return {
+      text: style("body").fontFamily,
+      code: style("#langs .code").fontFamily,
+      here: [...document.fonts].some((f) => /Devanagari/.test(f.family) && f.status === "loaded"),
+      // The letters hang from one line: any space between them would break it.
+      apart: [...document.querySelectorAll("body *")].filter(
+        (el) => !["normal", "0px"].includes(getComputedStyle(el).letterSpacing),
+      ).length,
+    };
+  });
+  expect(looks.text).toMatch(/^"?Noto Sans Devanagari/);
+  expect(looks.code).toMatch(/JetBrains Mono.*Noto Sans Devanagari/);
+  expect(looks).toMatchObject({ here: true, apart: 0 });
 });

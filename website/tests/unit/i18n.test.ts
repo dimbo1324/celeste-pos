@@ -15,6 +15,13 @@ describe("formatting for each language", () => {
     expect(ar.date("2026-12-03")).toMatch(/3.*2026/);
   });
 
+  it("counts in Hindi as India does, with Western digits", () => {
+    const hi = useI18n("hi");
+    expect(hi.num(115000)).toBe("1,15,000");
+    expect(hi.money(5)).toBe("$5");
+    expect(hi.month("2026-12-18")).toBe("दिसंबर\u00a02026");
+  });
+
   it("writes money short, and as one left-to-right piece in a right-to-left page", () => {
     expect(useI18n("en-US").money(5)).toBe("$5");
     const ar = useI18n("ar").money(5);
@@ -64,6 +71,11 @@ describe("the longest unbreakable run", () => {
     expect(longest("Any doubt means no.")).toBe(5);
     expect(longest(["No\u00a0card. No\u00a0phone.", "Just a\u00a0smile."])).toBe(9);
     expect(longest("")).toBe(1);
+  });
+
+  it("counts no vowel that stands over or under a letter of Hindi", () => {
+    expect(longest("मुस्कान")).toBe(5);
+    expect(longest("नहीं है")).toBe(3);
   });
 
   it("lets Chinese and Japanese break between characters", () => {

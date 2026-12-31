@@ -62,6 +62,11 @@ describe("a comment in the editor", () => {
     expect(columns("Go 语言。")).toBe(9);
   });
 
+  it("gives the vowels over and under the letters of Hindi no column", () => {
+    expect(columns("मुस्कान")).toBe(5);
+    expect(columns("// हाँ")).toBe(5);
+  });
+
   it("breaks between words, never wider than it may be", () => {
     const text = "All three checks run at once, and none of them waits for another.";
     const lines = wrap(text, 24, "en-US");

@@ -39,6 +39,7 @@ export const LANGS = [
   { code: "zh-Hans", prefix: "zh/", dir: "ltr" },
   { code: "ja", prefix: "ja/", dir: "ltr" },
   { code: "ar", prefix: "ar/", dir: "rtl" },
+  { code: "hi", prefix: "hi/", dir: "ltr" },
 ] as const;
 
 export const PAGES = [

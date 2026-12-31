@@ -78,7 +78,7 @@ test.describe("on a computer", () => {
           await page.waitForTimeout(350);
           await menu.locator("summary").click();
           await expect(menu.locator(".lang-list")).toBeVisible();
-          for (const code of ["es-419", "ar"])
+          for (const code of ["es-419", "ar", "hi"])
             expect(
               await standsOut(lab, menu.locator(`[data-lang-link="${code}"]`)),
               `${code} on ${path}, ${down} px down`,
@@ -161,7 +161,7 @@ test.describe("on a computer", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const day of [false, true]) {
       if (day) await page.addInitScript(() => sessionStorage.setItem("celeste-hero", "day"));
-      for (const path of ["/", "/de/", "/ar/"]) {
+      for (const path of ["/", "/de/", "/ar/", "/hi/"]) {
         await goTo(page, path);
         for (const [width, height] of [
           [1366, 650],
@@ -238,6 +238,29 @@ test.describe("on a computer", () => {
     ] as const) {
       await page.setViewportSize({ width, height: 900 });
       expect(await rows(), `${width} px`).toEqual(wanted);
+    }
+  });
+
+  test("no language stands alone in a row of the page that is not there", async ({ page }) => {
+    await goTo(page, "/no-such-page/");
+    for (const [width, columns] of [
+      [1440, 3],
+      [820, 3],
+      [390, 2],
+    ] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      const rows = await page.locator("[data-nf-list] > :not(:first-child)").evaluateAll((all) => {
+        const list = (all[0]?.parentElement as Element).getBoundingClientRect().width;
+        const seen = new Map<number, { count: number; full: boolean }>();
+        for (const el of all) {
+          const { top, width } = el.getBoundingClientRect();
+          const row = seen.get(Math.round(top)) ?? { count: 0, full: width > list - 2 };
+          seen.set(Math.round(top), { ...row, count: row.count + 1 });
+        }
+        return [...seen.values()];
+      });
+      for (const { count, full } of rows)
+        expect(full ? columns : count, `${width} px`).toBe(columns);
     }
   });
 

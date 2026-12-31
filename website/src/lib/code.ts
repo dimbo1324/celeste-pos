@@ -29,12 +29,15 @@ export function tokens(line: string): Token[] {
   });
 }
 
+/** A text without the marks over and under its letters (vowels of Hindi, a dot, an accent): they take no room. */
+export const bare = (text: string): string => text.replace(/\p{Mn}/gu, "");
+
 /** Signs that take two columns of a fixed-width font: Chinese, Japanese and their punctuation. */
 const WIDE = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uff60]/;
 
 /** Columns a text takes in an editor; the stars of `**bold**` are not seen. */
 export const columns = (text: string): number =>
-  [...text.replaceAll("**", "")].reduce((sum, sign) => sum + (WIDE.test(sign) ? 2 : 1), 0);
+  [...bare(text.replaceAll("**", ""))].reduce((sum, sign) => sum + (WIDE.test(sign) ? 2 : 1), 0);
 
 /** What never begins a line: closing signs, and the short words that belong to the one before. */
 const CLOSES = /^(?:[^\p{L}\p{N}“「（(]|[ぁ-ん]{1,2}$)/u;

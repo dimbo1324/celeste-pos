@@ -191,6 +191,10 @@ const LOOK: { topic: Topic; kind: Kind; sky: string[]; ground: string; ink: stri
     text-wrap: balance;
   }
 
+  :global(:lang(hi)) .card-title {
+    line-height: 1.26;
+  }
+
   .card-text {
     max-width: 21rem;
     /* Room for the view: the text never runs into it. */

@@ -1087,11 +1087,13 @@ const sum = (name: string) => createHash("sha256").update(name).digest("hex");
   }
 
   .title {
-    --fit: min(1.9rem + 4.6vw, 25svh / var(--high));
+    /* How high a row is, in sizes of its letters. */
+    --row: 1;
+    --fit: min(1.9rem + 4.6vw, 25svh / var(--high) / var(--row));
     --fit-width: var(--col);
     font-weight: 620;
     letter-spacing: -0.04em;
-    line-height: 1;
+    line-height: var(--row);
     text-wrap: balance;
     margin-bottom: -0.24em;
     padding-bottom: 0.24em;
@@ -1099,6 +1101,19 @@ const sum = (name: string) => createHash("sha256").update(name).digest("hex");
 
   .title :global(.name) {
     white-space: nowrap;
+  }
+
+  /* The vowels of Hindi stand over and under the letters: they need higher rows, and room over the first
+     one, or the light that runs over the title would cut them off. */
+  :global(:lang(hi)) .title {
+    --row: 1.18;
+    margin-top: -0.2em;
+    padding-top: 0.2em;
+  }
+
+  /* The longest title is meant for three rows: in two, the first would run into the editor. */
+  :global(:lang(hi)) .typescript .title {
+    max-width: 7.4em;
   }
 
   /* A line of Chinese or Japanese ends where a word does, not inside it. */
@@ -1515,7 +1530,7 @@ const sum = (name: string) => createHash("sha256").update(name).digest("hex");
     }
 
     .title {
-      --fit: min(1.4rem + 2.6vw, 21svh / var(--high));
+      --fit: min(1.4rem + 2.6vw, 21svh / var(--high) / var(--row));
     }
 
     .words p {
@@ -1712,7 +1727,7 @@ const sum = (name: string) => createHash("sha256").update(name).digest("hex");
     }
 
     .title {
-      --fit: min(clamp(2.375rem, 11.4vw, 5rem), 8.4svh);
+      --fit: min(clamp(2.375rem, 11.4vw, 5rem), 8.4svh / var(--row));
       --fit-width: var(--inner);
     }
 

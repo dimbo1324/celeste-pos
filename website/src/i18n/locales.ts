@@ -182,6 +182,21 @@ export const LOCALES = [
     // Western digits, as most Arabic sites about technology write them, in every browser.
     intl: "ar-u-nu-latn",
   },
+  {
+    code: "hi",
+    enabled: true,
+    prefix: "hi",
+    label: "हिन्दी",
+    short: "हिन्दी",
+    og: "hi_IN",
+    nameOrder: "given-first",
+    heroScale: 1,
+    heroPhone: 0.151,
+    heroRow: 6.5,
+    preload: ["latin"],
+    fonts: ["noto-sans-devanagari"],
+    dir: "ltr",
+  },
 ] as const satisfies readonly LocaleDef[];
 
 export type Locale = (typeof LOCALES)[number];

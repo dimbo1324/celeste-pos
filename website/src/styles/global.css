@@ -203,8 +203,23 @@ body {
   line-height: 1.7;
 }
 
-/* A joined script: any tracking breaks the joins between its letters. */
-:lang(ar) :is(*, *::before, *::after) {
+/* Hindi: its own family first (only the letters of Devanagari), Geologica after it for the Latin ones.
+   On the 404 page, which has no such family, the letters come from the system. Vowels stand over and
+   under the letters, so the lines need more air between them. */
+:lang(hi) body {
+  font-family: var(--font-noto-sans-devanagari, var(--font-geologica)), var(--font-sans);
+  line-height: 1.65;
+}
+
+/* The same letters among code and on the slips: no font of fixed width has them. */
+:root:lang(hi) {
+  --font-mono:
+    var(--font-jetbrains-mono), var(--font-noto-sans-devanagari, monospace), ui-monospace, monospace;
+}
+
+/* Joined scripts: any tracking breaks the joins between the letters of Arabic, and tears the line that
+   the letters of Hindi hang from. */
+:is(:lang(ar), :lang(hi)) :is(*, *::before, *::after) {
   letter-spacing: 0 !important;
 }
 
@@ -238,8 +253,9 @@ h3 {
   scale: -1 1;
 }
 
-/* Arabic letters reach higher and lower than Latin ones: the big headings need more room. */
-:lang(ar) :is(h1, h2, h3) {
+/* The letters of Arabic and of Hindi reach higher and lower than Latin ones: the big headings need more
+   room. */
+:is(:lang(ar), :lang(hi)) :is(h1, h2, h3) {
   line-height: 1.32;
 }
 
@@ -454,6 +470,10 @@ html.motion.lang-in [data-lang-fade] {
   transition:
     transform 0.2s var(--ease-out),
     background-color 0.2s;
+}
+
+:lang(hi) .btn {
+  line-height: 1.32;
 }
 
 .btn:active {

@@ -3,6 +3,7 @@ export const EXTRA_FONT_VARIABLE = {
   "noto-sans-sc": "--font-noto-sans-sc",
   "noto-sans-jp": "--font-noto-sans-jp",
   "noto-sans-arabic": "--font-noto-sans-arabic",
+  "noto-sans-devanagari": "--font-noto-sans-devanagari",
 } as const;
 
 export type ExtraFont = keyof typeof EXTRA_FONT_VARIABLE;

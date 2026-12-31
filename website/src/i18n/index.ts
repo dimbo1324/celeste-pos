@@ -1,3 +1,4 @@
+import { bare } from "../lib/code.ts";
 import { getDictionary } from "./dictionaries.ts";
 import { type Locale, type LocaleCode, getLocale } from "./locales.ts";
 import type { Dictionary } from "./types.ts";
@@ -109,12 +110,13 @@ const CJK_PIECE = 3.2;
 /**
  * The longest run of a text that cannot break (words joined by no-break spaces count as one), in
  * Latin letters. Big headings use it to stay within their column in any language: see `.fit` in
- * global.css. Chinese and Japanese break between characters, so only their Latin words are long.
+ * global.css. Chinese and Japanese break between characters, so only their Latin words are long; in
+ * Hindi half of the vowels stand over and under a letter and make no word longer.
  */
 export function longest(text: string | readonly string[]): number {
   const all = typeof text === "string" ? [text] : text;
   let most = 1;
-  for (const word of all.flatMap((t) => t.split(/[ \n]+/))) {
+  for (const word of all.flatMap((t) => bare(t).split(/[ \n]+/))) {
     let run = 0;
     for (const char of word) {
       if (CJK.test(char)) {

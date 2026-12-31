@@ -2,8 +2,8 @@
  * Font families for Astro's font API. All files are served from the site itself (SIL OFL fonts),
  * never from a third-party server.
  *
- * Geologica (text) and JetBrains Mono (code) live in `src/assets/fonts`. Chinese, Japanese and
- * Arabic need families that come as npm packages together with their language: when a language
+ * Geologica (text) and JetBrains Mono (code) live in `src/assets/fonts`. Chinese, Japanese, Arabic
+ * and Hindi need families that come as npm packages together with their language: when a language
  * with `fonts: ["noto-sans-sc"]` is enabled, run `npm install @fontsource-variable/noto-sans-sc`
  * and the family is registered here by itself, loaded only on that language.
  */
@@ -71,8 +71,8 @@ const CJK_SLICES = /-\d+-wght-normal\.woff2$/;
 
 /**
  * npm packages of the families a language may ask for in `LocaleDef.fonts`. `files` picks the
- * slices that are needed: all of a CJK family, only the Arabic subset of Noto Sans Arabic (its
- * Latin letters stay Geologica's).
+ * slices that are needed: all of a CJK family, only the own script of Noto Sans Arabic and Noto Sans
+ * Devanagari (their Latin letters stay Geologica's).
  */
 const PACKAGES: Record<
   ExtraFont,
@@ -95,6 +95,12 @@ const PACKAGES: Record<
     name: "Noto Sans Arabic",
     cssVariable: EXTRA_FONT_VARIABLE["noto-sans-arabic"],
     files: /-arabic-wght-normal\.woff2$/,
+  },
+  "noto-sans-devanagari": {
+    pkg: "@fontsource-variable/noto-sans-devanagari",
+    name: "Noto Sans Devanagari",
+    cssVariable: EXTRA_FONT_VARIABLE["noto-sans-devanagari"],
+    files: /-devanagari-wght-normal\.woff2$/,
   },
 };
 

@@ -215,6 +215,11 @@ const { uid, lines } = Astro.props;
     stroke-width: 3.6;
   }
 
+  /* The letters of Hindi have vowels over and under them. */
+  .say:global(:lang(hi)) .words {
+    line-height: 1.34;
+  }
+
   :global(html.motion) .say:global([data-voice="shout"].here) {
     animation: say-loud 0.17s 0.5s ease-in-out infinite alternate;
   }

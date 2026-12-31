@@ -296,6 +296,11 @@ const says = { pull: t.hero.hint, play: t.hero.play, harder: t.hero.harder };
     line-height: 1;
   }
 
+  /* The vowel under the last row of Hindi hangs low: the words below keep off it. */
+  :global(:lang(hi)) .hero-title {
+    padding-bottom: 0.08em;
+  }
+
   /* Two rows in every language: a third one would push the smile out of the window. */
   @media (min-width: 64rem) {
     .hero-title {
@@ -786,6 +791,11 @@ const says = { pull: t.hero.hint, play: t.hero.play, harder: t.hero.harder };
     /* A line of Chinese ends where a thought does, not inside a word. */
     :global(:lang(zh-Hans)) .hero-title {
       word-break: keep-all;
+    }
+
+    /* In Hindi the first line is the shorter one and would fit in a row: its two thoughts take two. */
+    :global(:lang(hi)) .hl:first-child {
+      width: min-content;
     }
 
     .hero-sub {

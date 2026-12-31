@@ -3,6 +3,7 @@ import de from "./dict/de.ts";
 import en from "./dict/en-US.ts";
 import es from "./dict/es-419.ts";
 import fr from "./dict/fr.ts";
+import hi from "./dict/hi.ts";
 import ja from "./dict/ja.ts";
 import pt from "./dict/pt-BR.ts";
 import ru from "./dict/ru.ts";
@@ -34,6 +35,7 @@ export const DICTIONARIES = {
   "zh-Hans": zh,
   ja,
   ar,
+  hi,
 } satisfies Registry;
 
 /** Paths of strings the reference has and `dict` lacks; arrays must keep the same length. */
